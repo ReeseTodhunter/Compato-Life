@@ -20,5 +20,4 @@ enum class EItemType : uint8
 	Head,
 	Torso,
 	Legs,
-	Special
 };
