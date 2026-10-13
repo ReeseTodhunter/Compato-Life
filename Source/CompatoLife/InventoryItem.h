@@ -9,10 +9,10 @@ struct FInventoryItem
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly, Category = "Inventory")
+	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
 	TObjectPtr<UItemDefinition> ItemDefinition = nullptr;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Inventory")
+	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
 	int32 Quantity = 0;
 
 };

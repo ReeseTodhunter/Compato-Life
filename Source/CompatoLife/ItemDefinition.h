@@ -11,7 +11,7 @@
 /**
  * 
  */
-UCLASS(BlueprintType)
+UCLASS(BlueprintType, Blueprintable)
 class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
