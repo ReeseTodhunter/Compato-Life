@@ -14,6 +14,8 @@ class COMPATOLIFE_API AGridManager : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AGridManager();
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	FIntPoint WorldToGrid(FVector2D GridPos);
 
 protected:
 	// Called when the game starts or when spawned

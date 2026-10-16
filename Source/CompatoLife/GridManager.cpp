@@ -25,3 +25,8 @@ void AGridManager::Tick(float DeltaTime)
 
 }
 
+void RemoveFromInventory()
+{
+	
+}
+
