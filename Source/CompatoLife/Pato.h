@@ -6,6 +6,11 @@
 #include "GameFramework/Pawn.h"
 #include "Pato.generated.h"
 
+//Forward Declarations
+class USceneComponent;
+class UStaticMeshComponent;
+class UCapsuleComponent;
+
 UCLASS()
 class COMPATOLIFE_API APato : public APawn
 {
@@ -16,8 +21,22 @@ public:
 	APato();
 
 protected:
-	// Called when the game starts or when spawned
+	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	//Components
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UCapsuleComponent> HitBox;
+
+	//Variables
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	float MoveSpeed = 600.0f;
 
 public:	
 	// Called every frame
