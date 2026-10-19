@@ -31,7 +31,25 @@ APato::APato()
 void APato::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
+	/*
+	UE_LOG(LogTemp, Log, TEXT("%s Charisma: %d"), *GetActorLabel(), PatoTraits.Charisma);
+	UE_LOG(LogTemp, Log, TEXT("%s Creativity: %d"), *GetActorLabel(), PatoTraits.Creativity);
+	UE_LOG(LogTemp, Log, TEXT("%s Intelligence: %d"), *GetActorLabel(), PatoTraits.Intelligence);
+	UE_LOG(LogTemp, Log, TEXT("%s Dexterity: %d"), *GetActorLabel(), PatoTraits.Dexterity);
+	UE_LOG(LogTemp, Log, TEXT("%s Resilience: %d"), *GetActorLabel(), PatoTraits.Resilience);
+	*/
+	if (!NeighbourPatos.IsEmpty())
+	{
+		for (APato* Pato : NeighbourPatos)
+		{
+			if (IsValid(Pato))
+			{
+				int32 tempCompatibility = CalculateCompatibilityWithPato(Pato);
+				UE_LOG(LogTemp, Log, TEXT("%s Compatibility with %s: %d"), *GetActorLabel(), *Pato->GetActorLabel(), tempCompatibility);
+			}
+		}
+	}
 }
 
 // Called every frame
@@ -41,28 +59,79 @@ void APato::Tick(float DeltaTime)
 
 }
 
+void APato::Init(ABlock* Block)
+{
+	//Check if the block reference is a valid reference
+	if (!IsValid(Block)) 
+	{
+		//If not exit the initalisation early and log an error
+		UE_LOG(LogTemp, Error, TEXT("Bad initialisation block reference invalid"));
+		return;
+	}
+	//If having a valid reference setup the block reference
+	Home = Block;
+
+	//TimeTillInteraction = FMath::FRandRange(MinTimeTillInteraction, MaxTimeTillInteraction);
+}
+
 FST_PatoStats APato::GetPatoStats() const
 {
+	//Getter for the Pato traits structure
 	return PatoTraits;
 }
 
 int32 APato::CalculateCompatibilityWithPato(const APato* OtherPato) const
 {
+	//Check the reference to the other Pato is valid
 	if (!IsValid(OtherPato) || OtherPato == this)
 	{
+		//If not valid return early and log an error
+		UE_LOG(LogTemp, Error, TEXT("Invalid reference to Pato in Compatibility Calculation"));
 		return 0;
 	}
-	return 0;
+	
+	float Similarity = GetSimilarityScoreWithPato(OtherPato->GetPatoStats());
+	float Complimentary = GetComplimentaryScoreWithPato(OtherPato->GetPatoStats());
+
+	float RawCompatibility = (Similarity * 0.6) + (Complimentary * 0.4);
+
+	float Compatibility = ((RawCompatibility - 0.5f) * 2.5f) + 0.5f;
+	Compatibility = FMath::Clamp(Compatibility, 0.0f, 1.0f);
+
+	return FMath::RoundToInt32(Compatibility * 100);
 }
 
 float APato::GetSimilarityScoreWithPato(const FST_PatoStats& OtherPatoStats) const
 {
-	return 0;
+	float tempSimilarity = GetTraitSimilarityScore(PatoTraits.Charisma, OtherPatoStats.Charisma);
+	tempSimilarity += GetTraitSimilarityScore(PatoTraits.Creativity, OtherPatoStats.Creativity);
+	tempSimilarity += GetTraitSimilarityScore(PatoTraits.Intelligence, OtherPatoStats.Intelligence);
+	tempSimilarity += GetTraitSimilarityScore(PatoTraits.Dexterity, OtherPatoStats.Dexterity);
+	tempSimilarity += GetTraitSimilarityScore(PatoTraits.Resilience, OtherPatoStats.Resilience);
+
+	return tempSimilarity / 5;
+}
+
+float APato::GetTraitSimilarityScore(const int32 TraitA, const int32 TraitB) const
+{
+	//Return a value between 0 and 1 of how close the 2 traits are
+	return 1 - ((abs(TraitA - TraitB)) / 10);
 }
 
 float APato::GetComplimentaryScoreWithPato(const FST_PatoStats& OtherPatoStats) const
 {
-	return 0;
+	float tempComplimentary = GetTraitComplimentaryScore(PatoTraits.Charisma, PatoTraits.Creativity, OtherPatoStats.Charisma, OtherPatoStats.Creativity);
+	tempComplimentary += GetTraitComplimentaryScore(PatoTraits.Charisma, PatoTraits.Intelligence, OtherPatoStats.Charisma, OtherPatoStats.Intelligence);
+	tempComplimentary += GetTraitComplimentaryScore(PatoTraits.Creativity, PatoTraits.Dexterity, OtherPatoStats.Creativity, OtherPatoStats.Dexterity);
+	tempComplimentary += GetTraitComplimentaryScore(PatoTraits.Dexterity, PatoTraits.Resilience, OtherPatoStats.Dexterity, OtherPatoStats.Resilience);
+	tempComplimentary += GetTraitComplimentaryScore(PatoTraits.Intelligence, PatoTraits.Resilience, OtherPatoStats.Intelligence, OtherPatoStats.Resilience);
+	
+	return tempComplimentary / 5;
+}
+
+float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 PatoATraitB, const int32 PatoBTraitA, const int32 PatoBTraitB) const
+{
+	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
 // Called to bind functionality to input
