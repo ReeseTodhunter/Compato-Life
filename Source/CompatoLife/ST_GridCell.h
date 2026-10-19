@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Block.h"
 #include "ST_GridCell.generated.h"
 
 USTRUCT(BlueprintType)
@@ -12,5 +13,5 @@ struct FST_GridCell
     FIntPoint Coordinates = FIntPoint::ZeroValue;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grid")
-    TObjectPtr<AActor> Block = nullptr;
+    TObjectPtr<ABlock> Block = nullptr;
 };

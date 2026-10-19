@@ -95,5 +95,141 @@ void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
 		return;
 
 	FVector WorldPos = GridToWorld(Coordinates);
+	FTransform SpawnTransform(FRotator::ZeroRotator, WorldPos, FVector(1.0f, 1.0f, 1.0f));
+	ABlock* SpawnedBlock = GetWorld()->SpawnActor<ABlock>(BlockClass, SpawnTransform);
 
+	if (SpawnedBlock)
+	{
+		SpawnedBlock->InitializeBlock(NextBlockID, Coordinates, this);
+		++NextBlockID;
+	}
+	FST_GridCell NewCell;
+	NewCell.Coordinates = Coordinates;
+	NewCell.Block = SpawnedBlock;
+
+	GridCells.Add(NewCell);
+}
+
+void AGridManager::SwapBlocks(ABlock* A, ABlock* B)
+{
+	if (!IsValid(A) || !IsValid(B) || A == B)
+		return;
+
+	TArray<ABlock*> AffectedBlocks;
+
+	// Collect A and its neighbours before swapping
+	AffectedBlocks.AddUnique(A);
+	AffectedBlocks.AddUnique(B);
+
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	FIntPoint PosA = A->GetGridPos();
+	FIntPoint PosB = B->GetGridPos();
+
+	int32 IndexA = FindCellIndex(PosA);
+	int32 IndexB = FindCellIndex(PosB);
+
+	if (IndexA == -1 || IndexB == -1)
+		return;
+
+	// Swap grid positions
+	A->SetGridPos(PosB);
+	B->SetGridPos(PosA);
+
+	// Update cell data
+	GridCells[IndexA].Block = B;
+	GridCells[IndexA].Coordinates = PosB;
+	GridCells[IndexB].Block = A;
+	GridCells[IndexB].Coordinates = PosA;
+
+	UpdateBlockLocation(A);
+	UpdateBlockLocation(B);
+
+	// Collect A and its neighbours after swapping
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	// Refresh neighbours for every affected block
+	for (ABlock* Block : AffectedBlocks)
+	{
+		if (IsValid(Block))
+			Block->FindNeighbours();
+	}
+}
+
+void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
+{
+	if (!IsValid(A))
+		return;
+
+	FIntPoint OldPos = A->GetGridPos();
+
+	if (OldPos == Destination)
+		return;
+
+	// The destination must be placeable
+	if (!IsBlockPlaceable(Destination))
+		return;
+
+	// Find the block's existing grid cell
+	int32 Index = FindCellIndex(OldPos);
+
+	if (Index == -1)
+		return;
+
+	// Collect the block and its neighbours
+	TArray<ABlock*> AffectedBlocks;
+	AffectedBlocks.AddUnique(A);
+
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+		{
+			AffectedBlocks.AddUnique(Neighbour);
+		}
+	}
+
+	// Update the block's grid position and cell data
+	A->SetGridPos(Destination);
+
+	GridCells[Index].Coordinates = Destination;
+	GridCells[Index].Block = A;
+
+	UpdateBlockLocation(A);
+
+	// Collect the block and its neighbours
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+		{
+			AffectedBlocks.AddUnique(Neighbour);
+		}
+	}
+
+	// Refresh neighbour data for every affected block
+	for (ABlock* Block : AffectedBlocks)
+	{
+		if (IsValid(Block))
+		{
+			Block->FindNeighbours();
+		}
+	}
+}
+
+
+void AGridManager::UpdateBlockLocation(ABlock* Block)
+{
+	if (!IsValid(Block))
+		return;
+
+	FVector WorldPos = GridToWorld(Block->GetGridPos());
+
+	Block->SetActorLocation(WorldPos);
 }

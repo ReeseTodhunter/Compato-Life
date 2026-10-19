@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "ST_GridCell.h"
+#include "Block.h"
 #include "GridManager.generated.h"
 
 UCLASS()
@@ -21,7 +22,7 @@ public:
 	//=================================================
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
-	TSubclassOf<AActor> BlockClass;
+	TSubclassOf<ABlock> BlockClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
 	float CellSize = 100.0f;
@@ -31,6 +32,8 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
 	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
+
+	int32 NextBlockID = 0;
 
 	//=================================================
 	//--------------------FUCNTIONS--------------------
@@ -53,6 +56,15 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	void AddBlockAtCell(FIntPoint Coordinates);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void SwapBlocks(ABlock* A, ABlock* B);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void SwapBlockEmpty(ABlock* A, FIntPoint Destination);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void UpdateBlockLocation(ABlock* Block);
 
 protected:
 	// Called when the game starts or when spawned
