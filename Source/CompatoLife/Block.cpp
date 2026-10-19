@@ -36,3 +36,8 @@ void ABlock::Tick(float DeltaTime)
 
 }
 
+TArray<ABlock*> ABlock::FindNeighbours() const
+{
+	TArray<ABlock*> blocks;
+	return blocks;
+}
