@@ -3,6 +3,7 @@
 
 #include "Pato.h"
 
+#include "Block.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -40,10 +41,35 @@ void APato::Tick(float DeltaTime)
 
 }
 
+FST_PatoStats APato::GetPatoStats() const
+{
+	return PatoTraits;
+}
+
+int32 APato::CalculateCompatibilityWithPato(const APato* OtherPato) const
+{
+	if (!IsValid(OtherPato) || OtherPato == this)
+	{
+		return 0;
+	}
+	return 0;
+}
+
+float APato::GetSimilarityScoreWithPato(const FST_PatoStats& OtherPatoStats) const
+{
+	return 0;
+}
+
+float APato::GetComplimentaryScoreWithPato(const FST_PatoStats& OtherPatoStats) const
+{
+	return 0;
+}
+
 // Called to bind functionality to input
+/*
 void APato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-}
+}*/
 
