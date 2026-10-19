@@ -6,6 +6,12 @@
 #include "GameFramework/Actor.h"
 #include "Block.generated.h"
 
+//Forward declaration
+class USceneComponent;
+class UStaticMeshComponent;
+class APato;
+class AGridManager;
+
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
 {
@@ -15,9 +21,63 @@ public:
 	// Sets default values for this actor's properties
 	ABlock();
 
+	//====================================================================
+	//==========================Public functions==========================
+	//====================================================================
+	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
+	TArray<ABlock*> FindNeighbours() const;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	//====================================================================
+	//=======================Component Declaration========================
+	//====================================================================
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USceneComponent> DoorPosition;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	//====================================================================
+	//======================Variable Declaration==========================
+	//====================================================================
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
+	int32 BlockID = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
+	FIntPoint GridPos = FIntPoint(0, 0);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
+	bool IsSelected = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
+	TObjectPtr<AGridManager> GridManager = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
+	TObjectPtr<APato> Pato = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Neighbours")
+	TArray<TObjectPtr<ABlock>> NeighbouringBlocks;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Neighbours")
+	TArray<FIntPoint> NeighbourOffsets;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
+	float FloorOffset = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
+	FVector DoorPos = FVector(0.0f, 0.0f, 0.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
+	FVector2D RoomUpperBounds = FVector2D(0.0f, 0.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
+	FVector2D RoomLowerBounds = FVector2D(0.0f, 0.0f);
 
 public:	
 	// Called every frame

@@ -43,7 +43,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	//====================================================================
-	//=======================Components declared==========================
+	//=======================Component Declaration========================
 	//====================================================================
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> Root;
