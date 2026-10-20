@@ -13,6 +13,17 @@ class UStaticMeshComponent;
 class UCapsuleComponent;
 class ABlock;
 
+//Setup enum
+UENUM(BlueprintType)
+enum class EPatoState : uint8
+{
+	PAUSED,
+	IDLE,
+	MOVING_ROOM,
+	INTERACTION_TARGET,
+	INTERACTING
+};
+
 UCLASS()
 class COMPATOLIFE_API APato : public APawn
 {
@@ -32,6 +43,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
 	FST_PatoStats GetPatoStats() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
+	void SetPatoCompatibility(APato* Pato, const int32 Compatibility);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
+	void UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain);
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
 	int32 CalculateCompatibilityWithPato(const APato* OtherPato) const;
 
@@ -48,7 +65,19 @@ public:
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	TMap<TObjectPtr<APato>, int32> SetupInteraction(const TArray<APato*> Patos) const;
+	TMap<APato*, int32> SetupInteraction(const TArray<APato*> Patos);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	EPatoState GetPatoState() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void CheckCompatibilities(const TArray<APato*> Patos);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void ResetInteractionTimer();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
 
 protected:
 	//Called when the game starts or when spawned
@@ -69,6 +98,9 @@ protected:
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
+	EPatoState CurrentState = EPatoState::IDLE;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<ABlock> Home = nullptr;
 
@@ -79,7 +111,7 @@ protected:
 	TArray<TObjectPtr<APato>> NeighbourPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	TMap<TObjectPtr<APato>, int32> InteractionTarget;
+	TMap<APato*, int32> InteractionTarget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	float TimeTillInteraction = 0.0f;
@@ -89,6 +121,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	float MinTimeTillInteraction = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	TObjectPtr<ABlock> CurrentBlock = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	TObjectPtr<ABlock> TargetBlock = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float MoveSpeed = 600.0f;

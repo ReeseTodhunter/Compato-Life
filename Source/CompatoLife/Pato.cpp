@@ -32,6 +32,8 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
+	CurrentState = EPatoState::IDLE;
+
 	/*
 	UE_LOG(LogTemp, Log, TEXT("%s Charisma: %d"), *GetActorLabel(), PatoTraits.Charisma);
 	UE_LOG(LogTemp, Log, TEXT("%s Creativity: %d"), *GetActorLabel(), PatoTraits.Creativity);
@@ -50,6 +52,8 @@ void APato::BeginPlay()
 			}
 		}
 	}
+	//Remove once init is setup properly
+	ResetInteractionTimer();
 }
 
 // Called every frame
@@ -57,6 +61,35 @@ void APato::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	switch (CurrentState)
+	{
+		case EPatoState::PAUSED:
+			break;
+
+		case EPatoState::IDLE:
+
+			if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
+			{
+				InteractionTarget = SetupInteraction(NeighbourPatos);
+			}
+			else
+			{
+				TimeTillInteraction -= DeltaTime;
+			}
+			break;
+
+		case EPatoState::MOVING_ROOM:
+			break;
+		
+		case EPatoState::INTERACTION_TARGET:
+			break;
+
+		case EPatoState::INTERACTING:
+			break;
+	}
+
+
+	
 }
 
 void APato::Init(ABlock* Block)
@@ -71,13 +104,35 @@ void APato::Init(ABlock* Block)
 	//If having a valid reference setup the block reference
 	Home = Block;
 
-	//TimeTillInteraction = FMath::FRandRange(MinTimeTillInteraction, MaxTimeTillInteraction);
+	ResetInteractionTimer();
 }
 
 FST_PatoStats APato::GetPatoStats() const
 {
 	//Getter for the Pato traits structure
 	return PatoTraits;
+}
+
+EPatoState APato::GetPatoState() const
+{
+	return CurrentState;
+}
+
+void APato::SetPatoCompatibility(APato* Pato, const int32 Compatibility)
+{
+	PatoTraits.Compatibility.Add(Pato, Compatibility);
+}
+
+void APato::UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain)
+{
+	if (PatoTraits.Chemistry.Contains(Pato))
+	{
+		PatoTraits.Chemistry[Pato] += ChemistryGain;
+	}
+	else
+	{
+		PatoTraits.Chemistry.Add(Pato, ChemistryGain);
+	}
 }
 
 int32 APato::CalculateCompatibilityWithPato(const APato* OtherPato) const
@@ -134,9 +189,60 @@ float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 Pat
 	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
-TMap<TObjectPtr<APato>, int32> APato::SetupInteraction(const TArray<APato*> Patos) const
+void APato::ResetInteractionTimer()
 {
-	return TMap<TObjectPtr<APato>, int32>{};
+	TimeTillInteraction = FMath::FRandRange(MinTimeTillInteraction, MaxTimeTillInteraction);
+}
+
+TMap<APato*, int32> APato::SetupInteraction(const TArray<APato*> Patos)
+{
+	if (Patos.IsEmpty())
+	{
+		ResetInteractionTimer();
+		return;
+	}
+
+	TArray<APato*> AvailablePatos;
+
+	for (APato* Pato : Patos)
+	{
+		if (Pato->GetPatoState() != EPatoState::INTERACTING)
+		{
+			AvailablePatos.Add(Pato);
+		}
+	}
+
+	if (AvailablePatos.IsEmpty())
+	{
+		ResetInteractionTimer();
+		return;
+	}
+
+	CheckCompatibilities(Patos);
+
+	AvailablePatos = SortPatosByCompatibility(AvailablePatos);
+
+	return TMap<APato*, int32>{};
+}
+
+void APato::CheckCompatibilities(const TArray<APato*> Patos)
+{
+	for (APato* Pato : Patos)
+	{
+		if (!PatoTraits.Compatibility.Contains(Pato))
+		{
+			int32 Compatibility = CalculateCompatibilityWithPato(Pato);
+
+			SetPatoCompatibility(Pato, Compatibility);
+			
+			Pato->SetPatoCompatibility(this, Compatibility);
+		}
+	}
+}
+
+TArray<APato*> APato::SortPatosByCompatibility(const TArray<APato*> Patos) const
+{
+	return TArray<APato*>{};
 }
 // Called to bind functionality to input
 /*
