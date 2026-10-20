@@ -47,7 +47,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
-
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	TMap<TObjectPtr<APato>, int32> SetupInteraction(const TArray<APato*> Patos) const;
 
 protected:
 	//Called when the game starts or when spawned

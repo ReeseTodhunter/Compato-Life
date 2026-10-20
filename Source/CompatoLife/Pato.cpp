@@ -134,6 +134,10 @@ float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 Pat
 	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
+TMap<TObjectPtr<APato>, int32> APato::SetupInteraction(const TArray<APato*> Patos) const
+{
+	return TMap<TObjectPtr<APato>, int32>{};
+}
 // Called to bind functionality to input
 /*
 void APato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
