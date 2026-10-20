@@ -18,27 +18,6 @@ public:
 	AGridManager();
 
 	//=================================================
-	//--------------------VARIABLES--------------------
-	//=================================================
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
-	TSubclassOf<ABlock> BlockClass;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	TArray<UMaterialInterface*> Materials;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	float CellSize = 200.0f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	TArray<FST_GridCell> GridCells;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
-
-	int32 NextBlockID = 0;
-
-	//=================================================
 	//--------------------FUCNTIONS--------------------
 	//=================================================
 
@@ -72,6 +51,28 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+
+	//=================================================
+	//--------------------VARIABLES--------------------
+	//=================================================
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
+	TSubclassOf<ABlock> BlockClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TArray<UMaterialInterface*> Materials;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	float CellSize = 200.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TArray<FST_GridCell> GridCells;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
+
+	int32 NextBlockID = 0;
 
 public:	
 	// Called every frame
