@@ -25,7 +25,10 @@ public:
 	TSubclassOf<ABlock> BlockClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	float CellSize = 100.0f;
+	TArray<UMaterialInterface*> Materials;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	float CellSize = 200.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
 	TArray<FST_GridCell> GridCells;

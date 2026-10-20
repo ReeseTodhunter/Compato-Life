@@ -16,6 +16,14 @@ void AGridManager::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	for (int32 i = 0; i < MinMaxGridWidth.X; i++)
+	{
+		for (int32 j = 0; j < 3; j++)
+		{
+			AddBlockAtCell(FIntPoint(i, j));
+		}
+	}
+	
 }
 
 // Called every frame
@@ -27,11 +35,13 @@ void AGridManager::Tick(float DeltaTime)
 
 FIntPoint AGridManager::WorldToGrid(FVector WorldPos)
 {
-	float X = WorldPos.X;
-	float Y = WorldPos.Z;
+	FVector LocalPos = GetActorTransform().InverseTransformPosition(WorldPos);
 
-	int32 GridX = FMath::FloorToInt(X / (CellSize * 1.17)); // * by 1.17 to account for object dimensions
-	int32 GridY = FMath::FloorToInt(Y / CellSize);
+	float X = LocalPos.X;
+	float Y = LocalPos.Z;
+
+	int32 GridX = FMath::RoundToInt32(X / (CellSize * 1.17)); // * by 1.17 to account for object dimensions
+	int32 GridY = FMath::RoundToInt32(Y / CellSize);
 
 	return FIntPoint(GridX, GridY);
 }
@@ -106,6 +116,10 @@ void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
 	FST_GridCell NewCell;
 	NewCell.Coordinates = Coordinates;
 	NewCell.Block = SpawnedBlock;
+
+	int32 randomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
+
+	SpawnedBlock->GetBlockMesh()->SetMaterial(2, Materials[randomColorIndex]);
 
 	GridCells.Add(NewCell);
 }

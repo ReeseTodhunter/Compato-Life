@@ -36,6 +36,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
 	void SetGridPos(FIntPoint NewGridPos) { GridPos = NewGridPos; }
 
+	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
