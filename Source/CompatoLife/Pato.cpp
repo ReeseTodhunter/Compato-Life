@@ -199,7 +199,7 @@ TMap<APato*, int32> APato::SetupInteraction(const TArray<APato*> Patos)
 	if (Patos.IsEmpty())
 	{
 		ResetInteractionTimer();
-		return;
+		return TMap<APato*, int32>{};
 	}
 
 	TArray<APato*> AvailablePatos;
@@ -215,7 +215,7 @@ TMap<APato*, int32> APato::SetupInteraction(const TArray<APato*> Patos)
 	if (AvailablePatos.IsEmpty())
 	{
 		ResetInteractionTimer();
-		return;
+		return TMap<APato*, int32>{};
 	}
 
 	CheckCompatibilities(Patos);
