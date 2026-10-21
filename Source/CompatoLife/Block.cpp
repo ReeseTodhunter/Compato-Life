@@ -95,6 +95,5 @@ TArray<ABlock*> ABlock::FindNeighbours() const
 	}
 
 	Pato->FindNeighbours();
-
 	return TempBlocks;
 }
