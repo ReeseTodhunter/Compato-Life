@@ -73,13 +73,23 @@ void AGridManager::OnLeftClickCompleted()
 	if(PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, Hit))
 		TargetBlock = Cast<ABlock>(Hit.GetActor());
 
+	UE_LOG(LogTemp, Warning, TEXT("TargetBlock: %s"), *TargetBlock->GetName());
+	UE_LOG(LogTemp, Warning, TEXT("SelectedBlock: %s"), *SelectedBlock->GetName());
+
+	if (IsValid(TargetBlock) && IsValid(SelectedBlock))
+	{
+		SwapBlocks(SelectedBlock, GetBlockAtPos(WorldToGrid(Hit.Location)));
+	}
+	else
+		SwapBlockEmpty(SelectedBlock, WorldToGrid(Hit.Location));
+
 	IsDragging = false;
 
-	if (IsValid(SelectedBlock))
-	{
-		SelectedBlock->SetActorLocation(OriginalLocation);
-		SelectedBlock = nullptr;
-	}
+	//if (IsValid(SelectedBlock))
+	//{
+	//	SelectedBlock->SetActorLocation(OriginalLocation);
+	//	SelectedBlock = nullptr;
+	//}
 
 	OriginalLocation = FVector::ZeroVector;
 }
@@ -127,7 +137,7 @@ bool AGridManager::IsGridSpaceOccupied(FIntPoint Coordinates) const
 		return false;
 }
 
-AActor* AGridManager::GetBlockAtPos(FIntPoint Coordinates) const
+ABlock* AGridManager::GetBlockAtPos(FIntPoint Coordinates) const
 {
 	int32 blockindex = FindCellIndex(Coordinates);
 	
@@ -235,6 +245,8 @@ void AGridManager::SwapBlocks(ABlock* A, ABlock* B)
 		if (IsValid(Block))
 			Block->FindNeighbours();
 	}
+
+	SelectedBlock = nullptr;
 }
 
 void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
@@ -288,6 +300,8 @@ void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 		if (IsValid(Block))
 			Block->FindNeighbours();
 	}
+
+	SelectedBlock = nullptr;
 }
 
 void AGridManager::UpdateBlockLocation(ABlock* Block)
