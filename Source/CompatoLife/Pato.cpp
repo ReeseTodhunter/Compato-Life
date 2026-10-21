@@ -236,7 +236,7 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 
 	//Setup Temporary Array of available patos and the total compatibility of all Patos in the array
 	TArray<APato*> AvailablePatos;
-	int32 TotalCompatibility;
+	int32 TotalCompatibility = 0;
 
 	//For each pato in the array of patos
 	for (APato* Pato : Patos)
@@ -265,7 +265,7 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 	//Setup temporary variables for randomising which pato we interact with
 	int32 HighestOrLowestCompatibilityRoll = FMath::RandRange(0, 99);
 	int32 InteractionRandomRoll = FMath::RandRange(0, TotalCompatibility);
-	int32 AccumulatedCompatibility;
+	int32 AccumulatedCompatibility = 0;
 
 	//Setup a temporary variable for the target pato
 	APato* TargetPato;
