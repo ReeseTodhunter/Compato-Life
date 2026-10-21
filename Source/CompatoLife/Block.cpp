@@ -3,6 +3,7 @@
 #include "Block.h"
 
 #include "Pato.h"
+#include "GridManager.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -58,9 +59,42 @@ void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager*
 {
 	BlockID = InBlockID;
 	GridPos = InGridPos;
+	GridManager = InGridManager;
 }
 
 TArray<ABlock*> ABlock::FindNeighbours() const
 {
-	return TArray<ABlock*>{};
+	if (NeighbourOffsets.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("No neighbour offsets set on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	if (GridManager == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No reference to GridManager on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	TArray<ABlock*> TempBlocks;
+
+	for (int i = 0; i < NeighbourOffsets.Num(); ++i)
+	{
+		FIntPoint TempPosition = NeighbourOffsets[i] + GridPos;
+		ABlock* Block = GridManager->GetBlockAtPos(TempPosition);
+		if (Block != nullptr)
+		{
+			TempBlocks.Add(Block);
+		}
+	}
+
+	if (Pato == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No reference to Pato on the block!"));
+		return TempBlocks;
+	}
+
+	Pato->FindNeighbours();
+
+	return TempBlocks;
 }
