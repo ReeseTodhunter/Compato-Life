@@ -54,6 +54,12 @@ TArray<ABlock*> ABlock::GetNeighbours() const
 	return Neighbours;
 }
 
+void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager* InGridManager)
+{
+	BlockID = InBlockID;
+	GridPos = InGridPos;
+}
+
 TArray<ABlock*> ABlock::FindNeighbours() const
 {
 	return TArray<ABlock*>{};

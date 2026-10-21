@@ -31,8 +31,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> FindNeighbours() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Block")
+	void InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager* InGridManager);
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
+	FIntPoint GetGridPos() const { return GridPos; }
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
+	void SetGridPos(FIntPoint NewGridPos) { GridPos = NewGridPos; }
+
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
+
+	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
 
 protected:
 	// Called when the game starts or when spawned
