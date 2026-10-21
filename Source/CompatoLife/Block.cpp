@@ -1,7 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Block.h"
+
+#include "Pato.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -36,14 +37,24 @@ void ABlock::Tick(float DeltaTime)
 
 }
 
-void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager* InGridManager)
+APato* ABlock::GetPato() const
 {
-	BlockID = InBlockID;
-	GridPos = InGridPos;
+	return Pato;
+}
+
+TArray<ABlock*> ABlock::GetNeighbours() const
+{
+	TArray<ABlock*> Neighbours;
+
+	for (const TObjectPtr<ABlock>& Block : NeighbouringBlocks)
+	{
+		Neighbours.Add(Block);
+	}
+
+	return Neighbours;
 }
 
 TArray<ABlock*> ABlock::FindNeighbours() const
 {
-	TArray<ABlock*> blocks;
-	return blocks;
+	return TArray<ABlock*>{};
 }
