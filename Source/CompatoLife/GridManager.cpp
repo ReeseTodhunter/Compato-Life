@@ -2,6 +2,10 @@
 
 
 #include "GridManager.h"
+#include "EnhancedInputComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "Block.h"
 
 // Sets default values
 AGridManager::AGridManager()
@@ -15,15 +19,23 @@ AGridManager::AGridManager()
 void AGridManager::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	for (int32 i = 0; i < MinMaxGridWidth.X; i++)
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
 	{
-		for (int32 j = 0; j < 3; j++)
+		for (int32 j = 0; j < 3; ++j)
 		{
 			AddBlockAtCell(FIntPoint(i, j));
 		}
 	}
-	
+
+	if (UEnhancedInputComponent* EIC =
+		Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started,this, &AGridManager::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGridManager::OnLeftClickCompleted);
+	}	
 }
 
 // Called every frame
@@ -31,6 +43,39 @@ void AGridManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (IsDragging)
+		RefreshDraggingBlockVisual();
+
+}
+
+void AGridManager::OnLeftClickStarted()
+{
+	FHitResult Hit;
+
+	if (PC && PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, Hit))
+		SelectedBlock = Cast<ABlock>(Hit.GetActor());
+
+	if (IsValid(SelectedBlock) && isBuildMode)
+	{
+		OriginalLocation = SelectedBlock->GetActorLocation();
+		IsDragging = true;
+	}
+}
+
+void AGridManager::OnLeftClickCompleted()
+{
+	if (!isBuildMode)
+		return;
+	
+	IsDragging = false;
+
+	if (IsValid(SelectedBlock))
+	{
+		SelectedBlock->SetActorLocation(OriginalLocation);
+		SelectedBlock = nullptr;
+	}
+
+	OriginalLocation = FVector::ZeroVector;
 }
 
 FIntPoint AGridManager::WorldToGrid(FVector WorldPos)
@@ -64,8 +109,16 @@ int32 AGridManager::FindCellIndex(FIntPoint Coordinates) const
 		if (GridCells[i].Coordinates == Coordinates)
 			return i;
 	}
-
 	return -1;
+}
+
+
+bool AGridManager::IsGridSpaceOccupied(FIntPoint Coordinates) const
+{
+	if (FindCellIndex(Coordinates) != -1)
+		return true;
+	else
+		return false;
 }
 
 AActor* AGridManager::GetBlockAtPos(FIntPoint Coordinates) const
@@ -88,12 +141,12 @@ bool AGridManager::IsBlockPlaceable(FIntPoint Coordinates) const
 	if ((Coordinates.Y < 0) || (Coordinates.X > (((MinMaxGridWidth.Y - MinMaxGridWidth.X) / 2) + (MinMaxGridWidth.X - 1))) || (Coordinates.X < (0 - ((MinMaxGridWidth.Y - MinMaxGridWidth.X) / 2))))
 		return false;
 
-	if (FindCellIndex(Coordinates) != -1)
+	if (IsGridSpaceOccupied(Coordinates))
 		return false;
 
-	if ((FindCellIndex(FIntPoint(Coordinates.X - 1, Coordinates.Y)) != -1) || (FindCellIndex(FIntPoint(Coordinates.X + 1, Coordinates.Y)) != -1))
+	if ((IsGridSpaceOccupied(FIntPoint(Coordinates.X - 1, Coordinates.Y))) || (IsGridSpaceOccupied(FIntPoint(Coordinates.X + 1, Coordinates.Y))))
 		return true;
-	else if (FindCellIndex(FIntPoint(Coordinates.X, Coordinates.Y - 1)) != -1)
+	else if (IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y - 1)) || IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y + 1)))
 		return true;
 	else
 		return false;
@@ -101,7 +154,7 @@ bool AGridManager::IsBlockPlaceable(FIntPoint Coordinates) const
 
 void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
 {
-	if (FindCellIndex(Coordinates) != -1)
+	if (IsGridSpaceOccupied(Coordinates))
 		return;
 
 	FVector WorldPos = GridToWorld(Coordinates);
@@ -237,7 +290,6 @@ void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 	}
 }
 
-
 void AGridManager::UpdateBlockLocation(ABlock* Block)
 {
 	if (!IsValid(Block))
@@ -246,4 +298,24 @@ void AGridManager::UpdateBlockLocation(ABlock* Block)
 	FVector WorldPos = GridToWorld(Block->GetGridPos());
 
 	Block->SetActorLocation(WorldPos);
+}
+
+void AGridManager::RefreshDraggingBlockVisual()
+{
+	if (!(IsValid(SelectedBlock)))
+		return;
+
+	FHitResult Hit;
+	FVector NewLocation;
+
+	if (PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, Hit))
+	{
+		FVector TargetLocation = Hit.Location;
+		//FIntPoint GridTargetPosition = WorldToGrid(TargetLocation);
+		//TargetLocation = GridToWorld(GridTargetPosition);
+		TargetLocation.Y = OriginalLocation.Y - 200;
+		
+		NewLocation = FMath::VInterpTo(SelectedBlock->GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), 10.0f);
+	}
+	SelectedBlock->SetActorLocation(NewLocation);
 }

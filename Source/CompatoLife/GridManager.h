@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Components/BoxComponent.h"
+#include "InputAction.h"
 #include "ST_GridCell.h"
 #include "Block.h"
 #include "GridManager.generated.h"
@@ -16,6 +18,13 @@ class COMPATOLIFE_API AGridManager : public AActor
 public:	
 	// Sets default values for this actor's properties
 	AGridManager();
+
+	//=================================================
+	//--------------------VARIABLES--------------------
+	//=================================================
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	bool isBuildMode = false;
 
 	//=================================================
 	//--------------------FUCNTIONS--------------------
@@ -37,6 +46,9 @@ public:
 	bool IsBlockPlaceable(FIntPoint Coordinates) const;
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool IsGridSpaceOccupied(FIntPoint Coordinates) const;
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	void AddBlockAtCell(FIntPoint Coordinates);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
@@ -48,10 +60,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	void UpdateBlockLocation(ABlock* Block);
 
+	void RefreshDraggingBlockVisual();
+
+	void OnLeftClickStarted();
+
+	void OnLeftClickCompleted();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
 
 	//=================================================
 	//--------------------VARIABLES--------------------
@@ -72,7 +89,18 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
 	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
 
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	ABlock* SelectedBlock = nullptr;
+
 	int32 NextBlockID = 0;
+
+	bool IsDragging = false;
+
+	APlayerController* PC;
+
+	FVector OriginalLocation = FVector::ZeroVector;
 
 public:	
 	// Called every frame
