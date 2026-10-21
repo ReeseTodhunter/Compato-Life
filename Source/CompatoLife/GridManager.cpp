@@ -67,6 +67,12 @@ void AGridManager::OnLeftClickCompleted()
 	if (!isBuildMode)
 		return;
 	
+	FHitResult Hit;
+	ABlock* TargetBlock = nullptr;
+
+	if(PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, Hit))
+		TargetBlock = Cast<ABlock>(Hit.GetActor());
+
 	IsDragging = false;
 
 	if (IsValid(SelectedBlock))
@@ -258,9 +264,7 @@ void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 	for (ABlock* Neighbour : A->FindNeighbours())
 	{
 		if (IsValid(Neighbour))
-		{
 			AffectedBlocks.AddUnique(Neighbour);
-		}
 	}
 
 	// Update the block's grid position and cell data
@@ -275,18 +279,14 @@ void AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 	for (ABlock* Neighbour : A->FindNeighbours())
 	{
 		if (IsValid(Neighbour))
-		{
 			AffectedBlocks.AddUnique(Neighbour);
-		}
 	}
 
 	// Refresh neighbour data for every affected block
 	for (ABlock* Block : AffectedBlocks)
 	{
 		if (IsValid(Block))
-		{
 			Block->FindNeighbours();
-		}
 	}
 }
 
@@ -300,7 +300,7 @@ void AGridManager::UpdateBlockLocation(ABlock* Block)
 	Block->SetActorLocation(WorldPos);
 }
 
-void AGridManager::RefreshDraggingBlockVisual()
+void AGridManager::RefreshDraggingBlockVisual() // remove clipping on initital move thru 
 {
 	if (!(IsValid(SelectedBlock)))
 		return;
@@ -311,8 +311,6 @@ void AGridManager::RefreshDraggingBlockVisual()
 	if (PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, Hit))
 	{
 		FVector TargetLocation = Hit.Location;
-		//FIntPoint GridTargetPosition = WorldToGrid(TargetLocation);
-		//TargetLocation = GridToWorld(GridTargetPosition);
 		TargetLocation.Y = OriginalLocation.Y - 200;
 		
 		NewLocation = FMath::VInterpTo(SelectedBlock->GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), 10.0f);
