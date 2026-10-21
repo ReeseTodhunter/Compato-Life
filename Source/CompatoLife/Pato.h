@@ -65,10 +65,16 @@ public:
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	TMap<APato*, int32> SetupInteraction(const TArray<APato*> Patos);
+	APato* SetupInteraction(const TArray<APato*> Patos);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	EPatoState GetPatoState() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetPatoState(const EPatoState State);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	TArray<APato*> FindNeighbours() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void CheckCompatibilities(const TArray<APato*> Patos);
@@ -111,7 +117,7 @@ protected:
 	TArray<TObjectPtr<APato>> NeighbourPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	TMap<APato*, int32> InteractionTarget;
+	APato* InteractionTarget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	float TimeTillInteraction = 0.0f;
@@ -127,6 +133,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TObjectPtr<ABlock> TargetBlock = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	int32 ChanceToInteractWithLowCompatibility = 50;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float MoveSpeed = 600.0f;

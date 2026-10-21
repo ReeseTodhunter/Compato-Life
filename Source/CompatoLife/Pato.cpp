@@ -118,6 +118,11 @@ EPatoState APato::GetPatoState() const
 	return CurrentState;
 }
 
+void APato::SetPatoState(const EPatoState State)
+{
+	CurrentState = State;
+}
+
 void APato::SetPatoCompatibility(APato* Pato, const int32 Compatibility)
 {
 	PatoTraits.Compatibility.Add(Pato, Compatibility);
@@ -189,40 +194,118 @@ float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 Pat
 	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
+TArray<APato*> APato::FindNeighbours() const
+{
+	if (Home == nullptr)
+	{
+		return TArray<APato*>{};
+	}
+
+	TArray<ABlock*> BlockNeighbours = Home->GetNeighbours();
+	TArray<APato*> PatoNeighbours;
+
+	for (ABlock* Block : BlockNeighbours)
+	{
+		APato* Pato = Block->GetPato();
+		if (Pato != nullptr)
+		{
+			PatoNeighbours.Add(Pato);
+		}
+	}
+
+	return PatoNeighbours;
+}
+
 void APato::ResetInteractionTimer()
 {
 	TimeTillInteraction = FMath::FRandRange(MinTimeTillInteraction, MaxTimeTillInteraction);
 }
 
-TMap<APato*, int32> APato::SetupInteraction(const TArray<APato*> Patos)
+APato* APato::SetupInteraction(const TArray<APato*> Patos)
 {
+	//Check the array of patos is not empty
 	if (Patos.IsEmpty())
 	{
+		//If it is empty reset the timer until the next interaction and return
 		ResetInteractionTimer();
-		return TMap<APato*, int32>{};
+		return nullptr;
 	}
 
-	TArray<APato*> AvailablePatos;
+	//Check all pato's Compatibilities
+	CheckCompatibilities(Patos);
 
+	//Setup Temporary Array of available patos and the total compatibility of all Patos in the array
+	TArray<APato*> AvailablePatos;
+	int32 TotalCompatibility;
+
+	//For each pato in the array of patos
 	for (APato* Pato : Patos)
 	{
+		//If the pato is not interacting
 		if (Pato->GetPatoState() != EPatoState::INTERACTING)
 		{
+			//Add the pato to the array of available patos
 			AvailablePatos.Add(Pato);
+			//Increment the total compatibility by the pato's compatibility
+			TotalCompatibility += PatoTraits.Compatibility[Pato];
 		}
 	}
 
+	//Check if the available patos array is empty
 	if (AvailablePatos.IsEmpty())
 	{
+		//If it is empty reset the timer until the next interaction and return
 		ResetInteractionTimer();
-		return TMap<APato*, int32>{};
+		return nullptr;
 	}
 
-	CheckCompatibilities(Patos);
-
+	//Sort the available patos by their compatibility
 	AvailablePatos = SortPatosByCompatibility(AvailablePatos);
 
-	return TMap<APato*, int32>{};
+	//Setup temporary variables for randomising which pato we interact with
+	int32 HighestOrLowestCompatibilityRoll = FMath::RandRange(0, 99);
+	int32 InteractionRandomRoll = FMath::RandRange(0, TotalCompatibility);
+	int32 AccumulatedCompatibility;
+
+	//Setup a temporary variable for the target pato
+	APato* TargetPato;
+
+	//for each pato in the available patos array
+	for (int32 i = 0; i < AvailablePatos.Num(); ++i)
+	{
+		//Increment the accumulated compatibility by the pato's compatibility
+		AccumulatedCompatibility += PatoTraits.Compatibility[AvailablePatos[i]];
+		
+		//If the accumulated compatibility is greater than the randomly rolled interaction
+		if (InteractionRandomRoll <= AccumulatedCompatibility)
+		{
+			//If the roll for favouring interacting with a low compatibility pato is less than the chance to interact with the low compativility pato and the pato is not interacting
+			if ((HighestOrLowestCompatibilityRoll < ChanceToInteractWithLowCompatibility) && (AvailablePatos[AvailablePatos.Num() - i - 1]->GetPatoState() != EPatoState::INTERACTING))
+			{
+				//Flip the available patos array and set the target pato to the equvailent pato in the flipped array
+				TargetPato = AvailablePatos[AvailablePatos.Num() - i - 1];
+				//Update the target pato's state to be the interaction target
+				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
+				//Update this pato's state to moving room in prep to move to the target's room
+				SetPatoState(EPatoState::MOVING_ROOM);
+				//return the target pato
+				return TargetPato;
+			}
+			else if(AvailablePatos[i]->GetPatoState() != EPatoState::INTERACTING)
+			{
+				//Set the target pato to the current pato
+				TargetPato = AvailablePatos[i];
+				//Update the target pato's state to be the interaction target
+				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
+				//Update this pato's state to moving room in prep to move to the target's room
+				SetPatoState(EPatoState::MOVING_ROOM);
+				//return the target pato
+				return TargetPato;
+			}
+		}
+	}
+
+	return nullptr;
 }
 
 void APato::CheckCompatibilities(const TArray<APato*> Patos)
@@ -242,8 +325,33 @@ void APato::CheckCompatibilities(const TArray<APato*> Patos)
 
 TArray<APato*> APato::SortPatosByCompatibility(const TArray<APato*> Patos) const
 {
-	return TArray<APato*>{};
+	//Setup a temporary array of sorted patos
+	TArray<APato*> SortedPatos = Patos;
+
+	//Check that there is more than 1 pato in the array to sort
+	if (SortedPatos.Num() > 1)
+	{
+		//Setup bubble sort for loops
+		for (int32 i = 0; i < SortedPatos.Num() - 1; ++i)
+		{
+			for (int32 j = 0; j < SortedPatos.Num() - 1 - i; ++j)
+			{
+				//if the current pato compatibility and the next 
+				if (PatoTraits.Compatibility[SortedPatos[j]] > PatoTraits.Compatibility[SortedPatos[j + 1]])
+				{
+					APato* TempPato = SortedPatos[j];
+					SortedPatos[j] = SortedPatos[j + 1];
+					SortedPatos[j + 1] = TempPato;
+				}
+			}
+		}
+	}
+	
+	return SortedPatos;
 }
+
+
+
 // Called to bind functionality to input
 /*
 void APato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

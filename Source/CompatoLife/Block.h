@@ -24,8 +24,15 @@ public:
 	//====================================================================
 	//==========================Public functions==========================
 	//====================================================================
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
+	APato* GetPato() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> FindNeighbours() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
+	TArray<ABlock*> GetNeighbours() const;
 
 protected:
 	// Called when the game starts or when spawned
