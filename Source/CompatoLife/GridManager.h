@@ -40,7 +40,7 @@ public:
 	int32 FindCellIndex(FIntPoint Coordinates) const;
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
-	AActor* GetBlockAtPos(FIntPoint Coordinates) const;
+	ABlock* GetBlockAtPos(FIntPoint Coordinates) const;
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	bool IsBlockPlaceable(FIntPoint Coordinates) const;
