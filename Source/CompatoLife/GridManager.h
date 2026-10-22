@@ -37,9 +37,6 @@ public:
 	FVector GridToWorld(FIntPoint GridPos);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
-	int32 FindCellIndex(FIntPoint Coordinates) const;
-
-	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	ABlock* GetBlockAtPos(FIntPoint Coordinates) const;
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
@@ -55,10 +52,14 @@ public:
 	void SwapBlocks(ABlock* A, ABlock* B);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
-	void SwapBlockEmpty(ABlock* A, FIntPoint Destination);
+	bool SwapBlockEmpty(ABlock* A, FIntPoint Destination);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	void UpdateBlockLocation(ABlock* Block);
+
+	bool GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection);
+
+	FVector GetInteractionPlane() const;
 
 	void RefreshDraggingBlockVisual();
 
@@ -77,6 +78,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
 	TSubclassOf<ABlock> BlockClass;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
+	TMap<FIntPoint, ABlock*> Blocks;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
 	TArray<UMaterialInterface*> Materials;
 
@@ -84,10 +88,10 @@ protected:
 	float CellSize = 200.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	TArray<FST_GridCell> GridCells;
+	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
+	float PlaneOffset = 100.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> IA_LeftClick;
@@ -101,6 +105,8 @@ protected:
 	APlayerController* PC;
 
 	FVector OriginalLocation = FVector::ZeroVector;
+	
+	FVector DragOffset = FVector::ZeroVector;
 
 public:	
 	// Called every frame
