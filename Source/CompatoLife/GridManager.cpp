@@ -95,59 +95,64 @@ void AGridManager::OnLeftClickStarted()
 
 	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
 		return;
+
 	FVector AdjIntersection = Intersection - GetActorUpVector() * 99.9f;
 	FIntPoint GridPos = WorldToGrid(AdjIntersection);
-	
+
 	SelectedBlock = GetBlockAtPos(GridPos);
 
 	if (IsValid(SelectedBlock) && isBuildMode)
 	{
-		DrawDebugSphere(GetWorld(), Intersection, 12.0f, 12, FColor::Red, false, 5.0f);
-		DrawDebugSphere(GetWorld(), GridToWorld(SelectedBlock->GetGridPos()), 12.0f, 12, FColor::Green, false, 5.0f);
-		UE_LOG(LogTemp, Warning, TEXT("Intersection %s | Selected cell: %s"), *Intersection.ToString(), *GridPos.ToString());
-		FVector MeshExtent = SelectedBlock->GetBlockMesh()->Bounds.BoxExtent;
-		UE_LOG(LogTemp, Warning, TEXT("Box Half Extents: %s"), *MeshExtent.ToString());
 		OriginalLocation = SelectedBlock->GetActorLocation();
+		DragOffset = OriginalLocation - Intersection;
+		DragOffset.Y -= 200.0f;
 		IsDragging = true;
 	}
 	else
+	{
 		SelectedBlock = nullptr;
+		IsDragging = false;
+	}
 }
 
 void AGridManager::OnLeftClickCompleted()
 {
-	if (!isBuildMode)
+	if (!isBuildMode || !IsValid(SelectedBlock))
 	{
 		SelectedBlock = nullptr;
 		IsDragging = false;
 		OriginalLocation = FVector::ZeroVector;
+		DragOffset = FVector::ZeroVector;
 		return;
 	}
-	if (!IsValid(SelectedBlock))
-	{
-		IsDragging = false;
-		OriginalLocation = FVector::ZeroVector;
-		return;
-	}
-	ABlock* DraggedBlock = SelectedBlock; // Just to snap selected block to new/old location
+
+	ABlock* DraggedBlock = SelectedBlock;
 
 	FVector Intersection;
 
-	if (!GetMousePlaneIntersection(GetActorLocation(), Intersection))
+	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
 	{
+		UpdateBlockLocation(DraggedBlock);
 		SelectedBlock = nullptr;
 		IsDragging = false;
 		OriginalLocation = FVector::ZeroVector;
+		DragOffset = FVector::ZeroVector;
 		return;
 	}
 
-	FIntPoint TargetPos = WorldToGrid(Intersection);
+	FVector AdjIntersection = Intersection - GetActorUpVector() * 99.9f;
+	FIntPoint TargetPos = WorldToGrid(AdjIntersection);
+
 	ABlock* TargetBlock = GetBlockAtPos(TargetPos);
 
-	if (IsValid(TargetBlock) && IsValid(SelectedBlock))
-		SwapBlocks(SelectedBlock, TargetBlock);
-	else if (!SwapBlockEmpty(SelectedBlock, WorldToGrid(Intersection)))
-		SelectedBlock = nullptr;
+	if (IsValid(TargetBlock))
+	{
+		SwapBlocks(DraggedBlock, TargetBlock);
+	}
+	else if (!SwapBlockEmpty(DraggedBlock, TargetPos))
+	{
+		UpdateBlockLocation(DraggedBlock);
+	}
 
 	if (IsValid(DraggedBlock))
 		UpdateBlockLocation(DraggedBlock);
@@ -155,6 +160,7 @@ void AGridManager::OnLeftClickCompleted()
 	SelectedBlock = nullptr;
 	IsDragging = false;
 	OriginalLocation = FVector::ZeroVector;
+	DragOffset = FVector::ZeroVector;
 }
 
 FIntPoint AGridManager::WorldToGrid(FVector WorldPos)
@@ -371,17 +377,15 @@ void AGridManager::UpdateBlockLocation(ABlock* Block)
 	Block->SetActorLocation(WorldPos);
 }
 
-void AGridManager::RefreshDraggingBlockVisual() // remove clipping on initital move thru 
+void AGridManager::RefreshDraggingBlockVisual()
 {
-	if (!(IsValid(SelectedBlock)))
+	if (!IsDragging || !IsValid(SelectedBlock))
 		return;
 
 	FVector Intersection;
 
-	if(!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
+	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
 		return;
 
-	FVector GrabOffset = SelectedBlock->GetActorLocation() - Intersection;
-
-	SelectedBlock->SetActorLocation(Intersection + GrabOffset);
+	SelectedBlock->SetActorLocation(Intersection + DragOffset);
 }

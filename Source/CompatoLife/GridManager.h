@@ -105,6 +105,8 @@ protected:
 	APlayerController* PC;
 
 	FVector OriginalLocation = FVector::ZeroVector;
+	
+	FVector DragOffset = FVector::ZeroVector;
 
 public:	
 	// Called every frame
