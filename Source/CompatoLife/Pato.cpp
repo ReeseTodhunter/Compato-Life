@@ -6,7 +6,7 @@
 #include "Block.h"
 #include "LevelManager.h"
 #include "Components/SceneComponent.h"
-#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 
 // Sets default values
@@ -20,8 +20,8 @@ APato::APato()
 	SetRootComponent(Root);
 
 	//Setup the Pato's Mesh component
-	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
-	Mesh -> SetupAttachment(Root);
+	PatoMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("PatoMesh"));
+	PatoMesh-> SetupAttachment(Root);
 
 	//Setup the Pato's collider
 	HitBox = CreateDefaultSubobject<UCapsuleComponent>(TEXT("HitBox"));
@@ -42,6 +42,8 @@ void APato::BeginPlay()
 void APato::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	CurrentVelocity = 0.0f;
 
 	switch (CurrentState)
 	{
@@ -362,17 +364,43 @@ void APato::Wander(float DeltaTime, FVector Target)
 		return;
 	}
 
+	if (WanderWaitTimer > 0.0f)
+	{
+		WanderWaitTimer -= DeltaTime;
+		return;
+	}
+
 	CurrentLocation = Root->GetRelativeLocation();
 
 	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
 	{
+		FVector Direction = (Target - CurrentLocation).GetSafeNormal();
+		FRotator TargetRotation = ((Target - CurrentLocation).GetSafeNormal()).Rotation();
+		
+		FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
 		FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
+		SetActorRelativeRotation(NewRot);
 		SetActorRelativeLocation(NewPos);
+
+		if (DeltaTime > 0.0f)
+		{
+			CurrentVelocity = FVector::Dist2D(
+				CurrentLocation,
+				NewPos
+			) / DeltaTime;
+		}
 	}
 	else
 	{
 		TargetLocation = GetWanderTarget();
+
+		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
 	}
+}
+
+float APato::GetCurrentVelocity() const
+{
+	return CurrentVelocity;
 }
 
 void APato::SetHomeBlock(ABlock* Block)
