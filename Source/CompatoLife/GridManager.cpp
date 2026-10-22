@@ -149,7 +149,7 @@ void AGridManager::OnLeftClickCompleted()
 	{
 		SwapBlocks(DraggedBlock, TargetBlock);
 	}
-	else if (!SwapBlockEmpty(DraggedBlock, TargetPos))
+	else if (SwapBlockEmpty(DraggedBlock, TargetPos))
 	{
 		UpdateBlockLocation(DraggedBlock);
 	}
@@ -328,7 +328,8 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 			if (IsValid(Neighbouring))
 				tempBlocks.AddUnique(Neighbouring);
 		}
-		if (tempBlocks.Num() < 2)
+		tempBlocks.Remove(A);
+		if (tempBlocks.Num() >= 1)
 			return false;
 	}
 
