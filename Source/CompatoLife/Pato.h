@@ -38,7 +38,7 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
-	void Init(ABlock* Block);
+	void Init();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
 	FST_PatoStats GetPatoStats() const;
@@ -48,6 +48,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
 	void UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Spawning")
+	void SetHomeBlock(ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
 	int32 CalculateCompatibilityWithPato(const APato* OtherPato) const;
@@ -63,6 +66,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	void Wander(FVector Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	FVector GetWanderTarget()const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
@@ -84,6 +93,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void MoveToBlock(ABlock* Block);
 
 protected:
 	//Called when the game starts or when spawned

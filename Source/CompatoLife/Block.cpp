@@ -3,6 +3,7 @@
 #include "Block.h"
 
 #include "Pato.h"
+#include "GridManager.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -27,7 +28,7 @@ ABlock::ABlock()
 void ABlock::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
 }
 
 // Called every frame
@@ -58,9 +59,65 @@ void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager*
 {
 	BlockID = InBlockID;
 	GridPos = InGridPos;
+	GridManager = InGridManager;
 }
 
 TArray<ABlock*> ABlock::FindNeighbours() const
 {
-	return TArray<ABlock*>{};
+	if (NeighbourOffsets.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("No neighbour offsets set on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	if (GridManager == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No reference to GridManager on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	TArray<ABlock*> TempBlocks;
+
+	for (int i = 0; i < NeighbourOffsets.Num(); ++i)
+	{
+		FIntPoint TempPosition = NeighbourOffsets[i] + GridPos;
+		ABlock* Block = GridManager->GetBlockAtPos(TempPosition);
+		if (Block != nullptr)
+		{
+			TempBlocks.Add(Block);
+		}
+	}
+
+	if (Pato == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No reference to Pato on the block!"));
+		return TempBlocks;
+	}
+
+	Pato->FindNeighbours();
+	return TempBlocks;
+}
+
+void ABlock::AddPatoToBlock(APato* NewPato)
+{
+	if (!IsValid(NewPato))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Adding Invalid Pato to Block!"));
+		return;
+	}
+	Pato = NewPato;
+	Pato->SetHomeBlock(this);
+}
+
+FVector2D ABlock::GetRandomPositionInBlock() const
+{
+	float RandX = FMath::FRandRange(RoomLowerBounds.X, RoomUpperBounds.X);
+	float RandY = FMath::FRandRange(RoomLowerBounds.Y, RoomUpperBounds.Y);
+
+	return FVector2D(RandX, RandY);
+}
+
+FVector ABlock::GetExitPosition() const
+{
+	return ExitPos;
 }
