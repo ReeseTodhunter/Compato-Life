@@ -4,6 +4,7 @@
 #include "Pato.h"
 
 #include "Block.h"
+#include "LevelManager.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -32,28 +33,9 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	CurrentState = EPatoState::IDLE;
-
-	/*
-	UE_LOG(LogTemp, Log, TEXT("%s Charisma: %d"), *GetActorLabel(), PatoTraits.Charisma);
-	UE_LOG(LogTemp, Log, TEXT("%s Creativity: %d"), *GetActorLabel(), PatoTraits.Creativity);
-	UE_LOG(LogTemp, Log, TEXT("%s Intelligence: %d"), *GetActorLabel(), PatoTraits.Intelligence);
-	UE_LOG(LogTemp, Log, TEXT("%s Dexterity: %d"), *GetActorLabel(), PatoTraits.Dexterity);
-	UE_LOG(LogTemp, Log, TEXT("%s Resilience: %d"), *GetActorLabel(), PatoTraits.Resilience);
-	*/
-	if (!NeighbourPatos.IsEmpty())
-	{
-		for (APato* Pato : NeighbourPatos)
-		{
-			if (IsValid(Pato))
-			{
-				int32 tempCompatibility = CalculateCompatibilityWithPato(Pato);
-				UE_LOG(LogTemp, Log, TEXT("%s Compatibility with %s: %d"), *GetActorLabel(), *Pato->GetActorLabel(), tempCompatibility);
-			}
-		}
-	}
-	//Remove once init is setup properly
 	ResetInteractionTimer();
+
+	CurrentState = EPatoState::IDLE;
 }
 
 // Called every frame
@@ -71,6 +53,10 @@ void APato::Tick(float DeltaTime)
 			if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
 			{
 				InteractionTarget = SetupInteraction(NeighbourPatos);
+			}
+			else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
+			{
+				ResetInteractionTimer();
 			}
 			else
 			{
@@ -92,18 +78,8 @@ void APato::Tick(float DeltaTime)
 	
 }
 
-void APato::Init(ABlock* Block)
+void APato::Init()
 {
-	//Check if the block reference is a valid reference
-	if (!IsValid(Block)) 
-	{
-		//If not exit the initalisation early and log an error
-		UE_LOG(LogTemp, Error, TEXT("Bad initialisation block reference invalid"));
-		return;
-	}
-	//If having a valid reference setup the block reference
-	Home = Block;
-
 	ResetInteractionTimer();
 }
 
@@ -241,6 +217,13 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 	//For each pato in the array of patos
 	for (APato* Pato : Patos)
 	{
+		//Check the current pato is valid
+		if (!IsValid(Pato) || Pato == this)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Invalid Pato in Neighbour Patos put into Setup Interaction"));
+			continue;
+		}
+
 		//If the pato is not interacting
 		if (Pato->GetPatoState() != EPatoState::INTERACTING)
 		{
@@ -288,6 +271,11 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
 				//Update this pato's state to moving room in prep to move to the target's room
 				SetPatoState(EPatoState::MOVING_ROOM);
+
+
+				//GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(1000);
+
+
 				//return the target pato
 				return TargetPato;
 			}
@@ -299,6 +287,11 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
 				//Update this pato's state to moving room in prep to move to the target's room
 				SetPatoState(EPatoState::MOVING_ROOM);
+
+
+				//GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(1000);
+
+
 				//return the target pato
 				return TargetPato;
 			}
@@ -350,7 +343,52 @@ TArray<APato*> APato::SortPatosByCompatibility(const TArray<APato*> Patos) const
 	return SortedPatos;
 }
 
+FVector APato::GetWanderTarget()const
+{
+	return FVector(0.0f, 0.0f, 0.0f);
+}
 
+void APato::Wander(FVector Target)
+{
+	//CurrentBlock->GetActorLocation()-
+	//GetActorRelativeLocation();
+	//CurrentLocation = GetRelativeLocation()
+
+	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
+	{
+
+	}
+}
+
+void APato::SetHomeBlock(ABlock* Block)
+{
+	//Check if the block reference is a valid reference
+	if (!IsValid(Block))
+	{
+		//If not exit the initalisation early and log an error
+		UE_LOG(LogTemp, Error, TEXT("Block reference invalid when setting block"));
+		return;
+	}
+	//If having a valid reference setup the block reference
+	Home = Block;
+	CurrentBlock = Home;
+
+	AttachToActor(Home, FAttachmentTransformRules::KeepRelativeTransform);
+	SetActorRelativeLocation(Home->GetExitPosition());
+}
+
+void APato::MoveToBlock(ABlock* Block)
+{
+	if (!IsValid(Block))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Block reference invalid when moving block"));
+		return;
+	}
+
+	CurrentBlock = Block;
+	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
+	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
+}
 
 // Called to bind functionality to input
 /*

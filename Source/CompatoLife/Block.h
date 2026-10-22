@@ -31,6 +31,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> FindNeighbours() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
+	FVector2D GetRandomPositionInBlock() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Block")
 	void InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager* InGridManager);
 
@@ -44,6 +47,12 @@ public:
 	TArray<ABlock*> GetNeighbours() const;
 
 	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
+	FVector GetExitPosition() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
+	void AddPatoToBlock(APato* NewPato);
 
 protected:
 	// Called when the game starts or when spawned
@@ -89,7 +98,7 @@ protected:
 	float FloorOffset = 0.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
-	FVector DoorPos = FVector(0.0f, 0.0f, 0.0f);
+	FVector ExitPos = FVector(0.0f, 0.0f, 0.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
 	FVector2D RoomUpperBounds = FVector2D(0.0f, 0.0f);
