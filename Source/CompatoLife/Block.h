@@ -29,7 +29,7 @@ public:
 	APato* GetPato() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
-	TArray<ABlock*> FindNeighbours() const;
+	TArray<ABlock*> FindNeighbours();
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
 	FVector2D GetRandomPositionInBlock() const;
