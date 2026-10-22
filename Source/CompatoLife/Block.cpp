@@ -62,8 +62,10 @@ void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager*
 	GridManager = InGridManager;
 }
 
-TArray<ABlock*> ABlock::FindNeighbours() const
+TArray<ABlock*> ABlock::FindNeighbours()
 {
+	NeighbouringBlocks.Empty();
+
 	if (NeighbourOffsets.IsEmpty())
 	{
 		UE_LOG(LogTemp, Error, TEXT("No neighbour offsets set on the block!"));
@@ -76,26 +78,22 @@ TArray<ABlock*> ABlock::FindNeighbours() const
 		return TArray<ABlock*>{};
 	}
 
-	TArray<ABlock*> TempBlocks;
-
 	for (int i = 0; i < NeighbourOffsets.Num(); ++i)
 	{
 		FIntPoint TempPosition = NeighbourOffsets[i] + GridPos;
 		ABlock* Block = GridManager->GetBlockAtPos(TempPosition);
 		if (Block != nullptr)
 		{
-			TempBlocks.Add(Block);
+			NeighbouringBlocks.Add(Block);
 		}
 	}
 
-	if (Pato == nullptr)
+	if (IsValid(Pato))
 	{
-		UE_LOG(LogTemp, Error, TEXT("No reference to Pato on the block!"));
-		return TempBlocks;
+		Pato->FindNeighbours();
+		return NeighbouringBlocks;
 	}
-
-	Pato->FindNeighbours();
-	return TempBlocks;
+	return NeighbouringBlocks;
 }
 
 void ABlock::AddPatoToBlock(APato* NewPato)
