@@ -33,7 +33,7 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	ResetInteractionTimer();
+	TargetLocation = GetWanderTarget();
 
 	CurrentState = EPatoState::IDLE;
 }
@@ -61,6 +61,7 @@ void APato::Tick(float DeltaTime)
 			else
 			{
 				TimeTillInteraction -= DeltaTime;
+				Wander(DeltaTime, TargetLocation);
 			}
 			break;
 
@@ -345,18 +346,32 @@ TArray<APato*> APato::SortPatosByCompatibility(const TArray<APato*> Patos) const
 
 FVector APato::GetWanderTarget()const
 {
-	return FVector(0.0f, 0.0f, 0.0f);
+	if (!IsValid(CurrentBlock))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Trying to find wander target but no current block"));
+		return FVector(0.0f, 0.0f, 0.0f);
+	}
+
+	return CurrentBlock->GetRandomPositionInBlock();
 }
 
-void APato::Wander(FVector Target)
+void APato::Wander(float DeltaTime, FVector Target)
 {
-	//CurrentBlock->GetActorLocation()-
-	//GetActorRelativeLocation();
-	//CurrentLocation = GetRelativeLocation()
+	if (!IsValid(CurrentBlock))
+	{
+		return;
+	}
+
+	CurrentLocation = Root->GetRelativeLocation();
 
 	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
 	{
-
+		FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
+		SetActorRelativeLocation(NewPos);
+	}
+	else
+	{
+		TargetLocation = GetWanderTarget();
 	}
 }
 
@@ -375,6 +390,8 @@ void APato::SetHomeBlock(ABlock* Block)
 
 	AttachToActor(Home, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(Home->GetExitPosition());
+	FindNeighbours();
+	TargetLocation = GetWanderTarget();
 }
 
 void APato::MoveToBlock(ABlock* Block)

@@ -107,12 +107,12 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	Pato->SetHomeBlock(this);
 }
 
-FVector2D ABlock::GetRandomPositionInBlock() const
+FVector ABlock::GetRandomPositionInBlock() const
 {
 	float RandX = FMath::FRandRange(RoomLowerBounds.X, RoomUpperBounds.X);
 	float RandY = FMath::FRandRange(RoomLowerBounds.Y, RoomUpperBounds.Y);
 
-	return FVector2D(RandX, RandY);
+	return FVector(RandX, RandY, FloorOffset);
 }
 
 FVector ABlock::GetExitPosition() const

@@ -68,7 +68,7 @@ public:
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
-	void Wander(FVector Target);
+	void Wander(float DeltaTime, FVector Target);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	FVector GetWanderTarget()const;
@@ -135,10 +135,10 @@ protected:
 	float TimeTillInteraction = 0.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	float MaxTimeTillInteraction = 0.0f;
+	float MaxTimeTillInteraction = 30.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	float MinTimeTillInteraction = 0.0f;
+	float MinTimeTillInteraction = 15.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TObjectPtr<ABlock> CurrentBlock = nullptr;
