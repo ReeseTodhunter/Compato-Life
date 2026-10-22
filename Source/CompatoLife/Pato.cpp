@@ -34,7 +34,7 @@ void APato::BeginPlay()
 	Super::BeginPlay();
 
 	TargetLocation = GetWanderTarget();
-
+	ResetInteractionTimer();
 	CurrentState = EPatoState::IDLE;
 }
 
