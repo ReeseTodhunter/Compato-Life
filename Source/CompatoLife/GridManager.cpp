@@ -33,6 +33,14 @@ void AGridManager::BeginPlay()
 		}
 	}
 
+	for (const auto& Block : Blocks)
+	{
+		if (IsValid(Block.Value))
+		{
+			Block.Value->FindNeighbours();
+		}
+	}
+
 	if (UEnhancedInputComponent* EIC =
 		Cast<UEnhancedInputComponent>(InputComponent))
 	{
