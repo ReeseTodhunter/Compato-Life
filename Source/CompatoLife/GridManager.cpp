@@ -216,12 +216,14 @@ bool AGridManager::IsBlockPlaceable(FIntPoint Coordinates) const
 	if (IsGridSpaceOccupied(Coordinates))
 		return false;
 
-	if ((IsGridSpaceOccupied(FIntPoint(Coordinates.X - 1, Coordinates.Y))) || (IsGridSpaceOccupied(FIntPoint(Coordinates.X + 1, Coordinates.Y))))
+	if (Coordinates.Y == 0)
 		return true;
-	else if (IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y - 1)) || IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y + 1)))
-		return true;
-	else
-		return false;
+		if ((IsGridSpaceOccupied(FIntPoint(Coordinates.X - 1, Coordinates.Y))) || (IsGridSpaceOccupied(FIntPoint(Coordinates.X + 1, Coordinates.Y))))
+			return true;
+		else if (IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y - 1)) || IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y + 1)))
+			return true;
+		else
+			return false;
 }
 
 void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
@@ -307,13 +309,11 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 	if (OldPos == Destination)
 		return false;
 
-	// The destination must be placeable
-	if (!IsBlockPlaceable(Destination))
-		return false;
+	Blocks.Remove(OldPos);
 
 	//Removing from original shouldnt break placement rules
 	TArray<ABlock*> AffectedBlocks;
-	
+
 	for (ABlock* Neighbour : A->FindNeighbours())
 	{
 		if (IsValid(Neighbour))
@@ -329,8 +329,17 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 				tempBlocks.AddUnique(Neighbouring);
 		}
 		tempBlocks.Remove(A);
-		if (tempBlocks.Num() >= 1)
+		if (tempBlocks.Num() < 1)
+		{
+			Blocks.Add(OldPos, A);
 			return false;
+		}
+	}
+	// The destination must be placeable
+	if (!IsBlockPlaceable(Destination))
+	{
+		Blocks.Add(OldPos, A);
+		return false;
 	}
 
 	// Collect the block and its neighbours
@@ -346,7 +355,6 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 	// Update the block's grid position and cell data
 	Blocks.Add(Destination, A);
 	A->SetGridPos(Destination);
-	Blocks.Remove(OldPos);
 
 	UpdateBlockLocation(A);
 
