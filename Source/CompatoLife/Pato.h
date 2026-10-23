@@ -9,7 +9,7 @@
 
 //Forward Declarations
 class USceneComponent;
-class UStaticMeshComponent;
+class USkeletalMeshComponent;
 class UCapsuleComponent;
 class ABlock;
 
@@ -68,10 +68,19 @@ public:
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
-	void Wander(FVector Target);
+	void Wander(float DeltaTime, FVector Target);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
-	FVector GetWanderTarget()const;
+	FVector GetWanderTarget() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	float GetCurrentVelocity() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	void MovePato(float DeltaTime, FVector Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|MoveRoom")
+	void ChangeRoom(float DeltaTime, ABlock* TargetRoom);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
@@ -108,7 +117,7 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> Mesh;
+	TObjectPtr<USkeletalMeshComponent> PatoMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UCapsuleComponent> HitBox;
@@ -129,16 +138,19 @@ protected:
 	TArray<TObjectPtr<APato>> NeighbourPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	float InteractionTimer = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	APato* InteractionTarget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	float TimeTillInteraction = 0.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	float MaxTimeTillInteraction = 0.0f;
+	float MaxTimeTillInteraction = 30.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	float MinTimeTillInteraction = 0.0f;
+	float MinTimeTillInteraction = 15.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TObjectPtr<ABlock> CurrentBlock = nullptr;
@@ -153,6 +165,15 @@ protected:
 	float MoveSpeed = 600.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	float MinWanderWaitTime = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	float MaxWanderWaitTime = 5.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	float WanderWaitTimer = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float ThresholdDistance = 1.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
@@ -160,6 +181,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	FVector TargetLocation = FVector(0.0f, 0.0f, 0.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	float CurrentVelocity = 0.0f;
 
 public:	
 	// Called every frame
