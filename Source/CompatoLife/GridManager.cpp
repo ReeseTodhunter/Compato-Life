@@ -321,28 +321,17 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 
 	//Removing from original shouldnt break placement rules
 	TArray<ABlock*> AffectedBlocks;
-
+	
 	for (ABlock* Neighbour : A->FindNeighbours())
 	{
-		if (IsValid(Neighbour))
-			AffectedBlocks.AddUnique(Neighbour);
-	}
-
-	for (ABlock* Neighbour : AffectedBlocks)
-	{
-		TArray<ABlock*> tempBlocks;
-		for (ABlock* Neighbouring : Neighbour->FindNeighbours())
-		{
-			if (IsValid(Neighbouring))
-				tempBlocks.AddUnique(Neighbouring);
-		}
-		tempBlocks.Remove(A);
-		if (tempBlocks.Num() < 1)
+		TSet<ABlock*> VisitedBlocks;
+		if (!CheckHasReachedGround(Neighbour, A, VisitedBlocks))
 		{
 			Blocks.Add(OldPos, A);
 			return false;
 		}
 	}
+
 	// The destination must be placeable
 	if (!IsBlockPlaceable(Destination))
 	{
@@ -382,6 +371,33 @@ bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
 
 	SelectedBlock = nullptr;
 	return true;
+}
+
+bool AGridManager::CheckHasReachedGround(ABlock* CurrentBlock, ABlock* RemovedBlock, TSet<ABlock*>& VisitedBlocks)
+{
+	if (!IsValid(CurrentBlock))
+		return false;
+
+	if (CurrentBlock == RemovedBlock)
+		return false;
+	
+	if (VisitedBlocks.Contains(CurrentBlock))
+		return false;
+
+	//Check if block is at 0
+	if (CurrentBlock->GetGridPos().Y == 0)
+		return true;
+
+	//Add to Visited to avoid revisting same blocks through other checks
+	VisitedBlocks.Add(CurrentBlock);
+
+	for (ABlock* Neighbour : CurrentBlock->FindNeighbours())
+	{
+		if (CheckHasReachedGround(Neighbour, RemovedBlock, VisitedBlocks))//Does Check for each neighbour that sprawls into its own checks untill it reaches the ground if, it cant it will return false
+			return true;
+	}
+
+	return false;
 }
 
 void AGridManager::UpdateBlockLocation(ABlock* Block)
