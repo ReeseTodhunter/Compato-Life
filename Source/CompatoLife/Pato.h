@@ -76,6 +76,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	float GetCurrentVelocity() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	void MovePato(float DeltaTime, FVector Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|MoveRoom")
+	void ChangeRoom(float DeltaTime, ABlock* TargetRoom);
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
 
@@ -130,6 +136,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TArray<TObjectPtr<APato>> NeighbourPatos;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	float InteractionTimer = 0.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	APato* InteractionTarget;

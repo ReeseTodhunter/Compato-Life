@@ -44,6 +44,7 @@ void APato::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	CurrentVelocity = 0.0f;
+	CurrentLocation = Root->GetRelativeLocation();
 
 	switch (CurrentState)
 	{
@@ -55,6 +56,14 @@ void APato::Tick(float DeltaTime)
 			if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
 			{
 				InteractionTarget = SetupInteraction(NeighbourPatos);
+
+				if (!IsValid(InteractionTarget))
+				{
+					UE_LOG(LogTemp, Error, TEXT("No valid interaction target"));
+					break;
+				}
+
+				TargetBlock = InteractionTarget->Home;
 			}
 			else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
 			{
@@ -68,12 +77,36 @@ void APato::Tick(float DeltaTime)
 			break;
 
 		case EPatoState::MOVING_ROOM:
+			ChangeRoom(DeltaTime, TargetBlock);
 			break;
 		
 		case EPatoState::INTERACTION_TARGET:
+			Wander(DeltaTime, TargetLocation);
 			break;
 
 		case EPatoState::INTERACTING:
+			if (InteractionTimer > 0.0f)
+			{
+				InteractionTimer -= DeltaTime;
+			}
+			else
+			{
+				if (GEngine)
+				{
+					GEngine->AddOnScreenDebugMessage(
+						-1,                 // Message ID (-1 = new message)
+						5.0f,               // Duration in seconds
+						FColor::Green,      // Text colour
+						FString::Printf(TEXT("%s interacted with: %s"),
+						*GetActorLabel(),
+						*InteractionTarget->GetActorLabel())
+					);
+				}
+				InteractionTarget = nullptr;
+				TargetBlock = Home;
+				CurrentState = EPatoState::MOVING_ROOM;
+				ResetInteractionTimer();
+			}
 			break;
 	}
 
@@ -228,7 +261,7 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 		}
 
 		//If the pato is not interacting
-		if (Pato->GetPatoState() != EPatoState::INTERACTING)
+		if (Pato->GetPatoState() == EPatoState::IDLE)
 		{
 			//Add the pato to the array of available patos
 			AvailablePatos.Add(Pato);
@@ -282,7 +315,7 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 				//return the target pato
 				return TargetPato;
 			}
-			else if(AvailablePatos[i]->GetPatoState() != EPatoState::INTERACTING)
+			else if(AvailablePatos[i]->GetPatoState() == EPatoState::IDLE)
 			{
 				//Set the target pato to the current pato
 				TargetPato = AvailablePatos[i];
@@ -359,36 +392,15 @@ FVector APato::GetWanderTarget()const
 
 void APato::Wander(float DeltaTime, FVector Target)
 {
-	if (!IsValid(CurrentBlock))
-	{
-		return;
-	}
-
 	if (WanderWaitTimer > 0.0f)
 	{
 		WanderWaitTimer -= DeltaTime;
 		return;
 	}
 
-	CurrentLocation = Root->GetRelativeLocation();
-
 	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
 	{
-		FVector Direction = (Target - CurrentLocation).GetSafeNormal();
-		FRotator TargetRotation = ((Target - CurrentLocation).GetSafeNormal()).Rotation();
-		
-		FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
-		FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
-		SetActorRelativeRotation(NewRot);
-		SetActorRelativeLocation(NewPos);
-
-		if (DeltaTime > 0.0f)
-		{
-			CurrentVelocity = FVector::Dist2D(
-				CurrentLocation,
-				NewPos
-			) / DeltaTime;
-		}
+		MovePato(DeltaTime, Target);
 	}
 	else
 	{
@@ -398,9 +410,62 @@ void APato::Wander(float DeltaTime, FVector Target)
 	}
 }
 
+void APato::MovePato(float DeltaTime, FVector Target)
+{
+	FVector Direction = (Target - CurrentLocation).GetSafeNormal();
+	FRotator TargetRotation = ((Target - CurrentLocation).GetSafeNormal()).Rotation();
+
+	FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
+	FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
+	SetActorRelativeRotation(NewRot);
+	SetActorRelativeLocation(NewPos);
+	
+	if (DeltaTime > 0.0f)
+	{
+		CurrentVelocity = FVector::Dist2D(CurrentLocation, NewPos) / DeltaTime;
+	}
+	
+}
+
 float APato::GetCurrentVelocity() const
 {
 	return CurrentVelocity;
+}
+
+void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
+{
+	if (!IsValid(TargetRoom)) return;
+	
+	if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
+	{
+		MovePato(DeltaTime, CurrentBlock->GetExitPosition());
+	}
+	else
+	{
+		MoveToBlock(TargetBlock);
+	}
+	
+	if(TargetBlock == CurrentBlock)
+	{
+		if (FVector::Distance(CurrentLocation, FVector(0.0f, 0.0f, 16.6f)) > ThresholdDistance)
+		{
+			MovePato(DeltaTime, FVector(0.0f, 0.0f, 16.6f));
+		}
+		else
+		{
+			if (TargetBlock == Home)
+			{
+				CurrentState = EPatoState::IDLE;
+			}
+			else if(!(FVector::Distance(InteractionTarget->Root->GetRelativeLocation(), InteractionTarget->TargetLocation) > ThresholdDistance))
+			{
+				CurrentState = EPatoState::INTERACTING;
+				InteractionTimer = 5.0f;
+				InteractionTarget->SetPatoState(EPatoState::INTERACTING);
+				InteractionTarget->InteractionTimer = 5.0f;
+			}
+		}
+	}
 }
 
 void APato::SetHomeBlock(ABlock* Block)
