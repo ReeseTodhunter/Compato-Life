@@ -91,16 +91,13 @@ void APato::Tick(float DeltaTime)
 			}
 			else
 			{
+				GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(5);
 				if (GEngine)
 				{
-					GEngine->AddOnScreenDebugMessage(
-						-1,                 // Message ID (-1 = new message)
-						5.0f,               // Duration in seconds
-						FColor::Green,      // Text colour
-						FString::Printf(TEXT("%s interacted with: %s"),
-						*GetActorLabel(),
-						*InteractionTarget->GetActorLabel())
-					);
+					const FString PatoName = GetActorLabel();
+					const FString TargetName = IsValid(InteractionTarget) ? InteractionTarget->GetActorLabel() : TEXT("INVALID TARGET");
+
+					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("%s interacted with: %s"), *PatoName, *TargetName));
 				}
 				InteractionTarget = nullptr;
 				TargetBlock = Home;
