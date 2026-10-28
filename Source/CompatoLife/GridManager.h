@@ -59,9 +59,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	bool CheckHasReachedGround(ABlock* CurrentBlock, ABlock* RemovedBlock, TSet<ABlock*>& VisitedBlocks);
-
+	
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	bool GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection);
 
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	FVector GetInteractionPlane() const;
 
 	void RefreshDraggingBlockVisual();

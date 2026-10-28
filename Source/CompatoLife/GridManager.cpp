@@ -86,6 +86,8 @@ bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector&
 	FPlane GridPlane(PlanePoint, PlaneNormal);
 
 	OutIntersection = FMath::RayPlaneIntersection(RayOrigin, RayDirection, GridPlane);
+
+	OutIntersection -=  GetActorUpVector() * 99.9f;
 	
 	return true;
 }
@@ -104,8 +106,7 @@ void AGridManager::OnLeftClickStarted()
 	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
 		return;
 
-	FVector AdjIntersection = Intersection - GetActorUpVector() * 99.9f;
-	FIntPoint GridPos = WorldToGrid(AdjIntersection);
+	FIntPoint GridPos = WorldToGrid(Intersection);
 
 	SelectedBlock = GetBlockAtPos(GridPos);
 
@@ -148,8 +149,7 @@ void AGridManager::OnLeftClickCompleted()
 		return;
 	}
 
-	FVector AdjIntersection = Intersection - GetActorUpVector() * 99.9f;
-	FIntPoint TargetPos = WorldToGrid(AdjIntersection);
+	FIntPoint TargetPos = WorldToGrid(Intersection);
 
 	ABlock* TargetBlock = GetBlockAtPos(TargetPos);
 
