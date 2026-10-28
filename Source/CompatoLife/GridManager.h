@@ -63,6 +63,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	bool GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection);
 
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	FVector GetInteractionPlane() const;
 
 	void RefreshDraggingBlockVisual();
