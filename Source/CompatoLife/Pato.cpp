@@ -51,6 +51,10 @@ void APato::Tick(float DeltaTime)
 		case EPatoState::PAUSED:
 			break;
 
+		case EPatoState::SPAWNED:
+			MovePato(DeltaTime, TargetLocation);
+			break;
+
 		case EPatoState::IDLE:
 
 			if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
@@ -387,6 +391,11 @@ FVector APato::GetWanderTarget()const
 	return CurrentBlock->GetRandomPositionInBlock();
 }
 
+void APato::SetTargetLocation(FVector Target)
+{
+	TargetLocation = Target;
+}
+
 void APato::Wander(float DeltaTime, FVector Target)
 {
 	if (WanderWaitTimer > 0.0f)
@@ -495,6 +504,7 @@ void APato::MoveToBlock(ABlock* Block)
 	CurrentBlock = Block;
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
+	SetActorRotation(FRotator(0.0f, 0.0f, -90.0f));
 }
 
 // Called to bind functionality to input

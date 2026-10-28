@@ -18,6 +18,7 @@ UENUM(BlueprintType)
 enum class EPatoState : uint8
 {
 	PAUSED,
+	SPAWNED,
 	IDLE,
 	MOVING_ROOM,
 	INTERACTION_TARGET,
@@ -105,6 +106,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void MoveToBlock(ABlock* Block);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	void SetTargetLocation(FVector Target);
 
 protected:
 	//Called when the game starts or when spawned
