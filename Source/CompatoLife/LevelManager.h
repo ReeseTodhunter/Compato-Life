@@ -17,8 +17,8 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 	
 	public:
 
-		UPROPERTY()
-		TObjectPtr<UInventory> InventoryRef;
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+		TObjectPtr<UInventory> InventoryRef = nullptr;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 		TArray<TObjectPtr<UItemDefinition>> GlobalLootPool;

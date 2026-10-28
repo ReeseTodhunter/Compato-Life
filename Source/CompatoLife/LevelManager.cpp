@@ -14,6 +14,7 @@ void ULevelManager::AddSocialScore(int32 XP)
     {
         CurrentLevelThreshold = CalculateLevelThreshold(CurrentLevel);
         UpdateLootPool(5);
+        ItemSpin();
     }
 }
 
@@ -66,6 +67,7 @@ void ULevelManager::UpdateLootPool(int32 NumberOfItemsToAdd)
 
 void ULevelManager::ItemSpin()
 {
+
     if (!IsValid(InventoryRef))
     {
         APawn* TestPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
@@ -76,13 +78,13 @@ void ULevelManager::ItemSpin()
         InventoryRef = TestPawn->FindComponentByClass<UInventory>();
     }
 
-    if (!IsValid(InventoryRef))
-        return;
+    UE_LOG(LogTemp, Warning, TEXT("CurrentLootPool size: %d"), CurrentLootPool.Num());
 
-    if (CurrentLootPool.Num() < 0)
+    if (!IsValid(InventoryRef) || CurrentLootPool.IsEmpty())
         return;
 
     const int32 RandomIndex = FMath::RandRange(0, CurrentLootPool.Num() - 1);
+    UItemDefinition* SelectedItem = CurrentLootPool[RandomIndex];
 
     InventoryRef->AddToInventory(CurrentLootPool[RandomIndex], 2);
 
