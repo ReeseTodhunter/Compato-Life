@@ -36,8 +36,9 @@ APato* APatoManager::SpawnPato()
 	}
 
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
-	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, -1000.0f, 0.0f), FVector(1.0f, 1.0f, 1.0f));
-	ADraggablePato* NewDraggablePato = GetWorld()->SpawnActor<ADraggablePato>(PatoClass, SpawnTransform);
+	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0, -1000.0f), FVector(1.0f, 1.0f, 1.0f));
+
+	ADraggablePato* NewDraggablePato = GetWorld()->SpawnActor<ADraggablePato>(DraggablePatoClass, SpawnTransform);
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, HiddenSpawnTransform);
 
 	AddToPatoList(NewPato);
@@ -124,6 +125,7 @@ void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
 }
+
 void APatoManager::RemoveFromDraggablePatoList(ADraggablePato* Pato)
 {
 	if (!IsValid(Pato) || !DraggablePatoList.Contains(Pato))

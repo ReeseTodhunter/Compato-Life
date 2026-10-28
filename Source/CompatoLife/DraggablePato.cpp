@@ -41,6 +41,7 @@ void ADraggablePato::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	CurrentVelocity = 0.0f;
+	CurrentLocation = Root->GetRelativeLocation();
 
 	MovePato(DeltaTime, TargetLocation);
 }
