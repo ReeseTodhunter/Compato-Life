@@ -5,6 +5,7 @@
 
 #include "Pato.h"
 #include "Block.h"
+#include "DraggablePato.h"
 
 // Sets default values
 APatoManager::APatoManager()
@@ -35,11 +36,13 @@ APato* APatoManager::SpawnPato()
 	}
 
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
-	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
+	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, -1000.0f, 0.0f), FVector(1.0f, 1.0f, 1.0f));
+	ADraggablePato* NewDraggablePato = GetWorld()->SpawnActor<ADraggablePato>(PatoClass, SpawnTransform);
+	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, HiddenSpawnTransform);
 
 	AddToPatoList(NewPato);
-	AddToPatoQueue(NewPato);
-	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
+	AddToPatoQueue(NewDraggablePato);
+	NewDraggablePato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewDraggablePato)), 0.0f, 0.0f));
 	NewPato->SetPatoState(EPatoState::SPAWNED);
 
 	return NewPato;
@@ -86,25 +89,20 @@ void APatoManager::ClearPatoList()
 	PatoList.Empty();
 }
 
-TArray<APato*> APatoManager::GetPatoQueue() const
+TArray<ADraggablePato*> APatoManager::GetPatoQueue() const
 {
 	return QueuingPatos;
 }
 
-void APatoManager::AddToPatoQueue(APato* Pato)
+void APatoManager::AddToPatoQueue(ADraggablePato* Pato)
 {
-	if (!IsValid(Pato))
+	if (IsValid(Pato))
 	{
-		return;
-	}
-
-	if (!QueuingPatos.Contains(Pato))
-	{
-		QueuingPatos.Add(Pato);
+		QueuingPatos.AddUnique(Pato);
 	}
 }
 
-void APatoManager::RemoveFromPatoQueue(APato* Pato)
+void APatoManager::RemoveFromPatoQueue(ADraggablePato* Pato)
 {
 	if (!IsValid(Pato))
 	{
@@ -125,4 +123,25 @@ void APatoManager::RemoveFromPatoQueue(APato* Pato)
 void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
+}
+void APatoManager::RemoveFromDraggablePatoList(ADraggablePato* Pato)
+{
+	if (!IsValid(Pato) || !DraggablePatoList.Contains(Pato))
+	{
+		return;
+	}
+	DraggablePatoList.Remove(Pato);
+}
+
+void APatoManager::AddToDraggablePatoList(ADraggablePato* Pato)
+{
+	if (IsValid(Pato))
+	{
+		DraggablePatoList.AddUnique(Pato);
+	}
+}
+
+TArray<ADraggablePato*> APatoManager::GetDraggablePatoList() const
+{
+	return DraggablePatoList;
 }

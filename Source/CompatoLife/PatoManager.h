@@ -8,6 +8,7 @@
 
 class APato;
 class ABlock;
+class DraggablePato;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor
@@ -31,19 +32,28 @@ public:
 	void AddToPatoList(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	void AddToDraggablePatoList(ADraggablePato* Pato);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void RemoveFromPatoList(APato* Pato);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	void RemoveFromDraggablePatoList(ADraggablePato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	TArray<APato*> GetPatoList() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	TArray<APato*> GetPatoQueue() const;
+	TArray<ADraggablePato*> GetDraggablePatoList() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void AddToPatoQueue(APato* Pato);
+	TArray<ADraggablePato*> GetPatoQueue() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void RemoveFromPatoQueue(APato* Pato);
+	void AddToPatoQueue(ADraggablePato* Pato);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	void RemoveFromPatoQueue(ADraggablePato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void ClearPatoQueue();
@@ -56,11 +66,17 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
 	TSubclassOf<APato> PatoClass;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
+	TSubclassOf <ADraggablePato> DraggablePatoClass;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	TArray<TObjectPtr<APato>> PatoList;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	TArray<TObjectPtr<APato>> QueuingPatos;
+	TArray<TObjectPtr<ADraggablePato>> DraggablePatoList;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
+	TArray<TObjectPtr<ADraggablePato>> QueuingPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	FVector SpawnLocation;
