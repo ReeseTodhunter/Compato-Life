@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "ItemDefinition.h"
+#include "EggLootBox.h"
 #include "LevelManager.generated.h"
 
 //Forward Declarations
@@ -25,6 +26,9 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 		TArray<TObjectPtr<UItemDefinition>> CurrentLootPool;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+		TSubclassOf<AEggLootBox> EggLootBoxClass;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 		int32 CurrentLevel = 1;

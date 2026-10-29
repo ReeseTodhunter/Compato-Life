@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "ItemDefinition.h"
 #include "EggLootBox.generated.h"
 
 //Forward Declaration
@@ -19,6 +20,12 @@ public:
 	// Sets default values for this actor's properties
 	AEggLootBox();
 
+	//====================================================================
+	//=======================Public Functions=============================
+	//====================================================================
+	UFUNCTION(BlueprintCallable, Category = "Egg")
+	void InitializeEgg(UItemDefinition* ItemDefinition);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -26,11 +33,19 @@ protected:
 	//====================================================================
 	//=======================Component Declaration========================
 	//====================================================================
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> EggMesh;
+
+	//====================================================================
+	//=======================Variable Declaration=========================
+	//====================================================================
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Egg")
+	TObjectPtr<UItemDefinition> DroppedItem = nullptr;
 
 public:	
 	// Called every frame

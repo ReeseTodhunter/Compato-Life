@@ -3,6 +3,7 @@
 
 #include "LevelManager.h"
 #include "Inventory.h"
+#include "EggLootBox.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
@@ -78,13 +79,17 @@ void ULevelManager::ItemSpin()
         InventoryRef = TestPawn->FindComponentByClass<UInventory>();
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("CurrentLootPool size: %d"), CurrentLootPool.Num());
-
     if (!IsValid(InventoryRef) || CurrentLootPool.IsEmpty())
         return;
 
     const int32 RandomIndex = FMath::RandRange(0, CurrentLootPool.Num() - 1);
-    UItemDefinition* SelectedItem = CurrentLootPool[RandomIndex];
+    UItemDefinition* SelectedItem = CurrentLootPool[RandomIndex]; 
+    FVector SpawnLocation = FVector(FMath::RandRange(-200, 200), -200.0f, 1000.0f);
+
+    AEggLootBox* SpawnedEgg = GetWorld()->SpawnActor<AEggLootBox>(EggLootBoxClass, SpawnLocation, FRotator::ZeroRotator);
+
+    if (IsValid(SpawnedEgg))
+        SpawnedEgg->InitializeEgg(SelectedItem);
 
     InventoryRef->AddToInventory(CurrentLootPool[RandomIndex], 2);
 

@@ -16,6 +16,8 @@ AEggLootBox::AEggLootBox()
 	//Setup the Pato's Mesh component
 	EggMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EggMesh"));
 	EggMesh->SetupAttachment(Root);
+	EggMesh->SetSimulatePhysics(true);
+	EggMesh->SetEnableGravity(true);
 
 }
 
@@ -30,6 +32,11 @@ void AEggLootBox::BeginPlay()
 void AEggLootBox::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+}
+
+void AEggLootBox::InitializeEgg(UItemDefinition* ItemDefinition)
+{
 
 }
 
