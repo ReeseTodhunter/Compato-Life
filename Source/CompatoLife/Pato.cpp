@@ -4,7 +4,10 @@
 #include "Pato.h"
 
 #include "Block.h"
+#include "ItemDefinition.h"
+#include "Inventory.h"
 #include "LevelManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -504,6 +507,90 @@ void APato::MoveToBlock(ABlock* Block)
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
 	SetActorRotation(FRotator(0.0f, 0.0f, -90.0f));
+}
+
+void APato::ReceiveItem(UItemDefinition* Item)
+{
+	//Check the item passed in is a valid item definition
+	if (!IsValid(Item))
+	{
+		//Throw an error if it is not
+		UE_LOG(LogTemp, Error, TEXT("Item reference is not valid"));
+		return;
+	}
+	
+	//Create a pointer for a temporary item definition for swaping items out
+	UItemDefinition* TempItem = nullptr;
+
+	//Get the items type and run the assignment/swap according to the item type
+	switch (Item->ItemType)
+	{
+		case EItemType::Head:
+			//If the slot is already occupied
+			if (IsValid(HeadSlot))
+			{
+				//Assign the item in the slot to the temporary pointer
+				TempItem = HeadSlot;
+			}
+			//Update the item slot with the input item
+			HeadSlot = Item;
+			break;
+
+		case EItemType::Torso:
+			//If the slot is already occupied
+			if (IsValid(TorsoSlot))
+			{
+				//Assign the item in the slot to the temporary pointer
+				TempItem = TorsoSlot;
+			}
+			//Update the item slot with the input item
+			TorsoSlot = Item;
+			break;
+
+		case EItemType::Legs:
+			//If the slot is already occupied
+			if (IsValid(LegSlot))
+			{
+				//Assign the item in the slot to the temporary pointer
+				TempItem = LegSlot;
+			}
+			//Update the item slot with the input item
+			LegSlot = Item;
+			break;
+	}
+
+	//Check if we have a reference to the inventory
+	if (!IsValid(InventoryReference))
+	{
+		//Get a reference to the Player Pawn 
+		APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+
+		//If we can't get a reference to the Player Pawn throw an error
+		if (!IsValid(PlayerPawn))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Couldn't find Player Pawn when Pato received item"));
+			return;
+		}
+
+		//Get a reference to the Inventory from the Player Pawn
+		InventoryReference = PlayerPawn->FindComponentByClass<UInventory>();
+
+		//If we can't get a reference to the Inventory throw an error
+		if (!IsValid(InventoryReference))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Couldn't get reference to Inventory when Pato received item"));
+			return;
+		}
+	}
+
+	//If the Pato already had an item
+	if (IsValid(TempItem))
+	{
+		//Add the item back into the inventory
+		InventoryReference->AddToInventory(TempItem);
+	}
+	//Remove the item added to the Pato from the inventory
+	InventoryReference->RemoveFromInventory(Item);
 }
 
 // Called to bind functionality to input

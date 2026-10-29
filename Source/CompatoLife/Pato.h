@@ -12,6 +12,8 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class ABlock;
+class UItemDefinition;
+class UInventory;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -110,6 +112,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
+	void ReceiveItem(UItemDefinition* Item);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -135,10 +140,13 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<ABlock> Home = nullptr;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	TObjectPtr<UInventory> InventoryReference = nullptr;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Traits")
 	FST_PatoStats PatoTraits;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TArray<TObjectPtr<APato>> NeighbourPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
@@ -188,6 +196,15 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float CurrentVelocity = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
+	TObjectPtr<UItemDefinition> HeadSlot;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
+	TObjectPtr<UItemDefinition> TorsoSlot;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
+	TObjectPtr<UItemDefinition> LegSlot;
 
 public:	
 	// Called every frame

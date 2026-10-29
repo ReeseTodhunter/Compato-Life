@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "DraggablePato.generated.h"
 
+//Forward Declarations
 class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
