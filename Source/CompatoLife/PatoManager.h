@@ -20,40 +20,31 @@ public:
 	APatoManager();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
-	APato* SpawnPato();
+	void SpawnPato();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void SetPatoList(TArray<APato*> Patos);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void ClearPatoList();
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void AddToPatoList(APato* Pato);
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void AddToDraggablePatoList(ADraggablePato* Pato);
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void RemoveFromPatoList(APato* Pato);
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void RemoveFromDraggablePatoList(ADraggablePato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	TArray<APato*> GetPatoList() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	TArray<ADraggablePato*> GetDraggablePatoList() const;
+	void RemoveFromPatoList(APato* Pato);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	void ClearPatoList();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	TArray<ADraggablePato*> GetPatoQueue() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void AddToPatoQueue(ADraggablePato* Pato);
+	void AddToPatoQueue(ADraggablePato* DraggablePato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void RemoveFromPatoQueue(ADraggablePato* Pato);
+	void RemoveFromPatoQueue(ADraggablePato* DraggablePato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void ClearPatoQueue();
@@ -73,9 +64,6 @@ protected:
 	TArray<TObjectPtr<APato>> PatoList;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	TArray<TObjectPtr<ADraggablePato>> DraggablePatoList;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	TArray<TObjectPtr<ADraggablePato>> QueuingPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
@@ -85,10 +73,7 @@ protected:
 	FVector QueueLocation;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	float QueueOffset = 30.0f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	APato* SpawnedPato;
+	float QueueOffset = 50.0f;
 
 public:	
 	// Called every frame

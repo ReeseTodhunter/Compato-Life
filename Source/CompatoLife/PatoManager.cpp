@@ -27,32 +27,42 @@ void APatoManager::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-APato* APatoManager::SpawnPato()
+void APatoManager::SpawnPato()
 {
-	if (!IsValid(PatoClass))
+	if(!IsValid(PatoClass))
 	{
 		UE_LOG(LogTemp, Error, TEXT("PatoClass not valid when spawning Patos"));
-		return nullptr;
+		return;
+	}
+	if (!IsValid(DraggablePatoClass))
+	{
+		UE_LOG(LogTemp, Error, TEXT("DraggablePatoClass not valid when spawning Patos"));
+		return;
 	}
 
+	//Set the spawn location for the draggable Pato off screen on the right
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
+	//Set a hidden spawn location for the actual Patos under the floor
 	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0, -1000.0f), FVector(1.0f, 1.0f, 1.0f));
 
+	//Spawn the Draggable Pato at the spawn location
 	ADraggablePato* NewDraggablePato = GetWorld()->SpawnActor<ADraggablePato>(DraggablePatoClass, SpawnTransform);
+	//Spawn the linked Pato under the floor
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, HiddenSpawnTransform);
 
-	AddToPatoList(NewPato);
+	//Add the Draggable Pato to the Queue of Patos
 	AddToPatoQueue(NewDraggablePato);
+	//Add the Pato to the list of Patos
+	AddToPatoList(NewPato);
+
+	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewDraggablePato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewDraggablePato)), 0.0f, 0.0f));
+	//Link the Pato to the Draggable Pato
+	NewDraggablePato->SetLinkedPato(NewPato);
+	//Set the linked Pato's state to spawned so they don't do anything
 	NewPato->SetPatoState(EPatoState::SPAWNED);
-
-	return NewPato;
 }
 
-void APatoManager::SetPatoList(TArray<APato*> Patos)
-{
-	PatoList = Patos;
-}
 
 TArray<APato*> APatoManager::GetPatoList() const
 {
@@ -63,25 +73,24 @@ TArray<APato*> APatoManager::GetPatoList() const
 	return TArray<APato*> {};
 }
 
+void APatoManager::SetPatoList(TArray<APato*> Patos)
+{
+	PatoList = Patos;
+}
+
 void APatoManager::AddToPatoList(APato* Pato)
 {
 	if(IsValid(Pato))
 	{
-		if(!PatoList.Contains(Pato))
-		{
-			PatoList.Add(Pato);
-		}
+		PatoList.AddUnique(Pato);
 	}
 }
 
 void APatoManager::RemoveFromPatoList(APato* Pato)
 {
-	if (IsValid(Pato))
+	if(IsValid(Pato) && PatoList.Contains(Pato))
 	{
-		if (PatoList.Contains(Pato))
-		{
-			PatoList.Remove(Pato);
-		}
+		PatoList.Remove(Pato);
 	}
 }
 
@@ -95,26 +104,26 @@ TArray<ADraggablePato*> APatoManager::GetPatoQueue() const
 	return QueuingPatos;
 }
 
-void APatoManager::AddToPatoQueue(ADraggablePato* Pato)
+void APatoManager::AddToPatoQueue(ADraggablePato* DraggablePato)
 {
-	if (IsValid(Pato))
+	if(IsValid(DraggablePato))
 	{
-		QueuingPatos.AddUnique(Pato);
+		QueuingPatos.AddUnique(DraggablePato);
 	}
 }
 
-void APatoManager::RemoveFromPatoQueue(ADraggablePato* Pato)
+void APatoManager::RemoveFromPatoQueue(ADraggablePato* DraggablePato)
 {
-	if (!IsValid(Pato))
+	if(!IsValid(DraggablePato))
 	{
 		return;
 	}
 
-	if (QueuingPatos.Contains(Pato))
+	if(QueuingPatos.Contains(DraggablePato))
 	{
-		QueuingPatos.Remove(Pato);
+		QueuingPatos.Remove(DraggablePato);
 
-		for (int i = 0; i < QueuingPatos.Num(); ++i)
+		for(int i = 0; i < QueuingPatos.Num(); ++i)
 		{
 			QueuingPatos[i]->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * i), 0.0f, 0.0f));
 		}
@@ -124,26 +133,4 @@ void APatoManager::RemoveFromPatoQueue(ADraggablePato* Pato)
 void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
-}
-
-void APatoManager::RemoveFromDraggablePatoList(ADraggablePato* Pato)
-{
-	if (!IsValid(Pato) || !DraggablePatoList.Contains(Pato))
-	{
-		return;
-	}
-	DraggablePatoList.Remove(Pato);
-}
-
-void APatoManager::AddToDraggablePatoList(ADraggablePato* Pato)
-{
-	if (IsValid(Pato))
-	{
-		DraggablePatoList.AddUnique(Pato);
-	}
-}
-
-TArray<ADraggablePato*> APatoManager::GetDraggablePatoList() const
-{
-	return DraggablePatoList;
 }
