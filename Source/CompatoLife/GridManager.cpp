@@ -27,7 +27,7 @@ void AGridManager::BeginPlay()
 
 	for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
 	{
-		for (int32 j = 0; j < 3; ++j)
+		for (int32 j = 0; j < 4; ++j)
 		{
 			AddBlockAtCell(FIntPoint(i, j));
 		}
