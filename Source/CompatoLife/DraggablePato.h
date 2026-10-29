@@ -54,14 +54,14 @@ public:
 	EDraggablePatoState GetState() const;
 
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	void StartDragging();
+	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	//void StartDragging();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	void StopDragging();
+	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	//void StopDragging();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	bool GetMousePlaneIntersection(FVector& OutIntersection);
+	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	//bool GetMousePlaneIntersection(FVector& OutIntersection);
 
 protected:
 	// Called when the game starts or when spawned
