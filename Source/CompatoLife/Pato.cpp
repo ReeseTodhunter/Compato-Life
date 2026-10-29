@@ -52,7 +52,6 @@ void APato::Tick(float DeltaTime)
 			break;
 
 		case EPatoState::SPAWNED:
-			MovePato(DeltaTime, TargetLocation);
 			break;
 
 		case EPatoState::IDLE:
