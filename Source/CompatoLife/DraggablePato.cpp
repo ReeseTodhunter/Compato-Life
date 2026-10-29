@@ -42,15 +42,28 @@ void ADraggablePato::Tick(float DeltaTime)
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
+	
+	switch (CurrentState)
+	{
+		case EDraggablePatoState::PAUSED:
+			break;
 
-	MovePato(DeltaTime, TargetLocation);
+		case EDraggablePatoState::MOVING_TO_QUEUE:
+			MovePato(DeltaTime, TargetLocation);
+			break;
+
+		case EDraggablePatoState::DRAGGING:
+			break;
+
+		case EDraggablePatoState::DROPPED:
+			break;
+	}
 }
 
 // Called to bind functionality to input
 void ADraggablePato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
 }
 
 void ADraggablePato::MovePato(float DeltaTime, FVector Target)
@@ -93,4 +106,14 @@ APato* ADraggablePato::GetLinkedPato() const
 		return nullptr;
 	}
 	return LinkedPato;
+}
+
+void ADraggablePato::SetState(EDraggablePatoState State)
+{
+	CurrentState = State;
+}
+
+EDraggablePatoState ADraggablePato::GetState() const
+{
+	return CurrentState;
 }

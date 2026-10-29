@@ -12,6 +12,16 @@ class UCapsuleComponent;
 class APato;
 class ABlock;
 
+//Setup enum
+UENUM(BlueprintType)
+enum class EDraggablePatoState : uint8
+{
+	PAUSED,
+	MOVING_TO_QUEUE,
+	DRAGGING,
+	DROPPED
+};
+
 UCLASS()
 class COMPATOLIFE_API ADraggablePato : public APawn
 {
@@ -37,6 +47,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void SetTargetLocation(FVector Target);
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void SetState(EDraggablePatoState State);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	EDraggablePatoState GetState() const;
+
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StartDragging();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StopDragging();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	bool GetMousePlaneIntersection(FVector& OutIntersection);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -56,6 +82,9 @@ protected:
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	EDraggablePatoState CurrentState = EDraggablePatoState::MOVING_TO_QUEUE;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	TObjectPtr<APato> LinkedPato;
