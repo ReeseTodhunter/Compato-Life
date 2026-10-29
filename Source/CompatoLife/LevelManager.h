@@ -40,6 +40,9 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		int32 CurrentSocialScore = 0;
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
+		void StartGameplay(UInventory* PlayerInventory);
+
+		UFUNCTION(BlueprintCallable, Category = "Level")
 		void AddSocialScore(int32 XP);
 
 		UFUNCTION(BlueprintCallable, Category = "Level")

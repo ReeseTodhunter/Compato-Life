@@ -7,6 +7,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
+void ULevelManager::StartGameplay(UInventory* PlayerInventory)
+{
+    InventoryRef = PlayerInventory;
+}
+
 void ULevelManager::AddSocialScore(int32 XP)
 {
     CurrentSocialScore += XP;
@@ -91,7 +96,7 @@ void ULevelManager::ItemSpin()
     if (IsValid(SpawnedEgg))
         SpawnedEgg->InitializeEgg(SelectedItem);
 
-    InventoryRef->AddToInventory(CurrentLootPool[RandomIndex], 2);
+    InventoryRef->AddToInventory(SelectedItem);
 
     CurrentLootPool.RemoveAt(RandomIndex);
 }

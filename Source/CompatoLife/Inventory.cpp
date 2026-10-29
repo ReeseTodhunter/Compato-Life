@@ -34,6 +34,7 @@ void UInventory::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 void UInventory::AddToInventory(UItemDefinition* ItemDefinition, int32 Quantity)
 {
+	
 	if (ItemDefinition == nullptr || Quantity <= 0)
 		return;
 
