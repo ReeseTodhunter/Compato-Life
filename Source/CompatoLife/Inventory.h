@@ -21,7 +21,7 @@ public:
 	TArray<FInventoryItem> Items;
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
-	void AddToInventory(UItemDefinition* ItemDefinition, int32 Quantity);
+	void AddToInventory(UItemDefinition* ItemDefinition, int32 Quantity = 1);
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	void RemoveFromInventory(UItemDefinition* ItemDefinition);
