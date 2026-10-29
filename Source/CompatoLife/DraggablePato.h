@@ -10,6 +10,7 @@
 class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
+class APlayerController;
 class APato;
 class ABlock;
 
@@ -53,16 +54,15 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	EDraggablePatoState GetState() const;
+	
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StartDragging();
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StopDragging();
 
-	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	//void StartDragging();
-
-	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	//void StopDragging();
-
-	//UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
-	//bool GetMousePlaneIntersection(FVector& OutIntersection);
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	bool GetMousePlaneIntersection(FVector& OutIntersection);
 
 protected:
 	// Called when the game starts or when spawned
@@ -101,6 +101,14 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	FVector TargetLocation = FVector(0.0f, 0.0f, 0.0f);
+
+	APlayerController* PlayerController = nullptr;
+
+	bool bIsDragging = false;
+
+	FVector DragOffset = FVector::ZeroVector;
+
+	float DragPlaneY = 0.0f;
 
 public:	
 	// Called every frame

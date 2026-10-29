@@ -5,6 +5,8 @@
 
 #include "Pato.h"
 #include "Block.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -26,6 +28,8 @@ ADraggablePato::ADraggablePato()
 	//Setup the Pato's collider
 	HitBox = CreateDefaultSubobject<UCapsuleComponent>(TEXT("HitBox"));
 	HitBox->SetupAttachment(Root);
+	HitBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	HitBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 }
 
 // Called when the game starts or when spawned
@@ -33,6 +37,8 @@ void ADraggablePato::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	//Get a reference to the PlayerController
+	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 }
 
 // Called every frame
@@ -42,7 +48,7 @@ void ADraggablePato::Tick(float DeltaTime)
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
-	
+
 	switch (CurrentState)
 	{
 		case EDraggablePatoState::PAUSED:
@@ -53,6 +59,13 @@ void ADraggablePato::Tick(float DeltaTime)
 			break;
 
 		case EDraggablePatoState::DRAGGING:
+			FVector Intersection;
+			if (GetMousePlaneIntersection(Intersection))
+			{
+				FVector NewLocation = Intersection + DragOffset;
+
+				SetActorLocation(NewLocation);
+			}
 			break;
 
 		case EDraggablePatoState::DROPPED:
@@ -116,4 +129,80 @@ void ADraggablePato::SetState(EDraggablePatoState State)
 EDraggablePatoState ADraggablePato::GetState() const
 {
 	return CurrentState;
+}
+
+void ADraggablePato::StartDragging()
+{
+	if (!IsValid(PlayerController))
+	{
+		return;
+	}
+
+	// Set the plane depth to the Pato's current Y
+	DragPlaneY = GetActorLocation().Y;
+
+	FVector Intersection;
+
+	// Find the mouse position
+	if (!GetMousePlaneIntersection(Intersection))
+	{
+		return;
+	}
+
+	// Calculate offset to prevent snapping
+	DragOffset = GetActorLocation() - Intersection;
+
+	// Set the Pato to dragging
+	SetState(EDraggablePatoState::DRAGGING);
+}
+
+void ADraggablePato::StopDragging()
+{
+	if (CurrentState != EDraggablePatoState::DRAGGING)
+	{
+		return;
+	}
+
+	DragOffset = FVector::ZeroVector;
+
+	SetState(EDraggablePatoState::DROPPED);
+}
+
+bool ADraggablePato::GetMousePlaneIntersection(FVector& OutIntersection)
+{
+	if (!IsValid(PlayerController))
+	{
+		return false;
+	}
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		return false;
+	}
+
+	FVector PlaneNormal(0.0f, 1.0f, 0.0f);
+	FVector PlanePoint(0.0f, DragPlaneY, 0.0f);
+
+	float Denominator = FVector::DotProduct(RayDirection, PlaneNormal);
+
+	if (FMath::IsNearlyZero(Denominator))
+	{
+		return false;
+	}
+	
+	float Distance = FVector::DotProduct(PlanePoint - RayOrigin, PlaneNormal) / Denominator;
+
+	if (Distance < 0.0f)
+	{
+		return false;
+	}
+
+	FPlane DragPlane(PlanePoint, PlaneNormal);
+
+	OutIntersection = FMath::RayPlaneIntersection(RayOrigin, RayDirection, DragPlane);
+
+	return true;
 }
