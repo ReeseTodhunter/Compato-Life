@@ -37,6 +37,6 @@ void AEggLootBox::Tick(float DeltaTime)
 
 void AEggLootBox::InitializeEgg(UItemDefinition* ItemDefinition)
 {
-
+	DroppedItem = ItemDefinition;
 }
 
