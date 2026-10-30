@@ -209,26 +209,48 @@ float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 Pat
 	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
-TArray<APato*> APato::FindNeighbours() const
+void APato::FindNeighbours()
 {
+	//If we have no reference to the home block
 	if (Home == nullptr)
 	{
-		return TArray<APato*>{};
+		return;
 	}
 
+	//Get the Pato's home block
 	TArray<ABlock*> BlockNeighbours = Home->GetNeighbours();
+	//Create a temporary list for the neighbouring Patos
 	TArray<APato*> PatoNeighbours;
 
+	//Run through each of the block's neighbours
 	for (ABlock* Block : BlockNeighbours)
 	{
+		//Get the Pato in each neighbouring block
 		APato* Pato = Block->GetPato();
+
+		//If there is a Pato in the block
 		if (Pato != nullptr)
 		{
+			//Add the Pato to this Pato's neighbours
 			PatoNeighbours.Add(Pato);
+			
+			//Check the Pato we are interacting with's neighbours
+			TArray<APato*> tempNeighbours = Pato->GetNeighbours();
+			//If this Pato is not included in the neighbour pato's neighbours
+			if (!tempNeighbours.Contains(this))
+			{
+				//Make the neighbour Pato find neighbours
+				Pato->FindNeighbours();
+			}
 		}
 	}
+	//Update the actual neighbour Patos list
+	NeighbourPatos = PatoNeighbours;
+}
 
-	return PatoNeighbours;
+TArray<APato*> APato::GetNeighbours() const
+{
+	return NeighbourPatos;
 }
 
 void APato::ResetInteractionTimer()

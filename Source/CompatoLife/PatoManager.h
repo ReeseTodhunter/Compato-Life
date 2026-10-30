@@ -67,10 +67,10 @@ protected:
 	TArray<TObjectPtr<ADraggablePato>> QueuingPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	FVector SpawnLocation;
+	FVector SpawnLocation = FVector(2000.0f,-500.0f,0.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	FVector QueueLocation;
+	FVector QueueLocation = FVector(200.0f, -500.0f, 0.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	float QueueOffset = 50.0f;

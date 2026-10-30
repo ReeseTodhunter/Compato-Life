@@ -95,7 +95,10 @@ public:
 	void SetPatoState(const EPatoState State);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	TArray<APato*> FindNeighbours() const;
+	void FindNeighbours();
+	
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	TArray<APato*> GetNeighbours() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void CheckCompatibilities(const TArray<APato*> Patos);
