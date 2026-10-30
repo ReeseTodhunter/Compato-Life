@@ -106,6 +106,21 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	Pato = NewPato;
 	Pato->SetHomeBlock(this);
 	Pato->FindNeighbours();
+
+	for (ABlock* NeighbourBlock : GetNeighbours())
+	{
+		if (!IsValid(NeighbourBlock))
+		{
+			continue;
+		}
+
+		APato* NeighbourPato = NeighbourBlock->GetPato();
+
+		if (IsValid(NeighbourPato))
+		{
+			NeighbourPato->FindNeighbours();
+		}
+	}
 }
 
 FVector ABlock::GetRandomPositionInBlock() const
