@@ -5,6 +5,8 @@
 
 #include "Pato.h"
 #include "Block.h"
+#include "PatoManager.h"
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/SceneComponent.h"
@@ -164,8 +166,74 @@ void ADraggablePato::StopDragging()
 	}
 
 	DragOffset = FVector::ZeroVector;
-
 	SetState(EDraggablePatoState::DROPPED);
+	
+	if (!IsValid(PlayerController) || !IsValid(LinkedPato))
+	{
+		return;
+	}
+
+	// Get the mouse position and direction in the world
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PlayerController->DeprojectMousePositionToWorld(
+		RayOrigin, RayDirection))
+	{
+		return;
+	}
+
+	// Trace from the mouse into the scene
+	FVector TraceEnd = RayOrigin + (RayDirection * 100000.0f);
+
+	FHitResult HitResult;
+	FCollisionQueryParams TraceParams;
+
+	// Don't let the draggable Pato block the trace
+	TraceParams.AddIgnoredActor(this);
+	TraceParams.AddIgnoredActor(LinkedPato);
+
+	bool bHit = GetWorld()->LineTraceSingleByChannel(
+		HitResult,
+		RayOrigin,
+		TraceEnd,
+		ECC_Visibility,
+		TraceParams
+	);
+
+	if (!bHit)
+	{
+		return;
+	}
+
+	// Check whether we hit a Block
+	ABlock* TargetBlock = Cast<ABlock>(HitResult.GetActor());
+
+	if (!IsValid(TargetBlock)|| !IsValid(PatoManager))
+	{
+		return;
+	}
+
+	// Check whether the Block already has a Pato
+	if (IsValid(TargetBlock->GetPato()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Block already occupied!"));
+		return;
+	}
+
+	// Add our linked Pato to the empty Block
+	TargetBlock->AddPatoToBlock(LinkedPato);
+
+	// Allow the linked Pato to start behaving normally
+	LinkedPato->SetPatoState(EPatoState::IDLE);
+
+	UE_LOG(LogTemp, Log, TEXT("Pato successfully added to Block!"));
+
+	//Remove the Pato from the Queue first
+	PatoManager->RemoveFromPatoQueue(this);
+
+	// Remove the draggable representation
+	Destroy();
 }
 
 bool ADraggablePato::GetMousePlaneIntersection(FVector& OutIntersection)
@@ -205,4 +273,9 @@ bool ADraggablePato::GetMousePlaneIntersection(FVector& OutIntersection)
 	OutIntersection = FMath::RayPlaneIntersection(RayOrigin, RayDirection, DragPlane);
 
 	return true;
+}
+
+void ADraggablePato::SetPatoManager(APatoManager* Manager)
+{
+	PatoManager = Manager;
 }

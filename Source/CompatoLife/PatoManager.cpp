@@ -62,6 +62,8 @@ void APatoManager::SpawnPato()
 	NewDraggablePato->SetLinkedPato(NewPato);
 	//Set the Draggable Pato to moving to queue state so it moves onto screen when spawned
 	NewDraggablePato->SetState(EDraggablePatoState::MOVING_TO_QUEUE);
+	//Give the Draggable Pato a reference to the Pato Manager
+	NewDraggablePato->SetPatoManager(this);
 
 	//Set the linked Pato's state to spawned so they don't do anything
 	NewPato->SetPatoState(EPatoState::SPAWNED);

@@ -11,6 +11,7 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class APlayerController;
+class APatoManager;
 class APato;
 class ABlock;
 
@@ -64,6 +65,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
 	bool GetMousePlaneIntersection(FVector& OutIntersection);
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void SetPatoManager(APatoManager* Manager);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -84,11 +88,14 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	EDraggablePatoState CurrentState = EDraggablePatoState::MOVING_TO_QUEUE;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	TObjectPtr<APatoManager> PatoManager = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	TObjectPtr<APato> LinkedPato;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	TObjectPtr<APato> LinkedPato = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Dragging")
+	EDraggablePatoState CurrentState = EDraggablePatoState::MOVING_TO_QUEUE;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float MoveSpeed = 600.0f;
