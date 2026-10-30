@@ -105,6 +105,7 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	}
 	Pato = NewPato;
 	Pato->SetHomeBlock(this);
+	Pato->FindNeighbours();
 }
 
 FVector ABlock::GetRandomPositionInBlock() const
