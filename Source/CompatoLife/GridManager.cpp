@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "Block.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
 #include "DrawDebugHelpers.h"
 
 // Sets default values
@@ -59,7 +60,7 @@ void AGridManager::Tick(float DeltaTime)
 
 }
 
-//Helper to get where mouse is pointing on Grid
+// Helper to get where mouse is pointing on Grid
 bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection)
 {
 	if (!IsValid(PC))
@@ -102,8 +103,8 @@ bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector&
 
 	OutIntersection = FMath::RayPlaneIntersection(RayOrigin, RayDirection, GridPlane);
 
-	OutIntersection -=  GetActorUpVector() * 99.9f;
-	
+	OutIntersection -= GetActorUpVector() * 99.9f;
+
 	return true;
 }
 
