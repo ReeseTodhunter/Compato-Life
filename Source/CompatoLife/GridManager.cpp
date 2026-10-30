@@ -63,12 +63,21 @@ void AGridManager::Tick(float DeltaTime)
 bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection)
 {
 	if (!IsValid(PC))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("PC is invalid"));
 		return false;
+	}
 
 	FVector RayOrigin;
 	FVector RayDirection;
 
-	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	float MouseX = 0.0f;
+	float MouseY = 0.0f;
+
+	if (!PC->GetMousePosition(MouseX, MouseY))
+		return false;
+
+	if (!PC->DeprojectScreenPositionToWorld(MouseX, MouseY, RayOrigin, RayDirection))
 		return false;
 
 	FVector PlaneNormal = FVector(0, 1, 0);//GetActorTransform().TransformVectorNoScale(FVector::YAxisVector).GetSafeNormal()
@@ -76,12 +85,18 @@ bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector&
 	float Denominator = FVector::DotProduct(RayDirection, PlaneNormal);
 
 	if (FMath::IsNearlyZero(Denominator))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Ray is parallel to plane"));
 		return false;
+	}
 
 	float Distance = FVector::DotProduct(PlanePoint - RayOrigin, PlaneNormal) / Denominator;
 
 	if (Distance < 0.0f)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Intersection is behind camera"));
 		return false;
+	}
 
 	FPlane GridPlane(PlanePoint, PlaneNormal);
 
