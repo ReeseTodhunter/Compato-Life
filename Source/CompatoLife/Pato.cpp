@@ -219,33 +219,28 @@ void APato::FindNeighbours()
 
 	//Get the Pato's home block
 	TArray<ABlock*> BlockNeighbours = Home->GetNeighbours();
-	//Create a temporary list for the neighbouring Patos
-	TArray<APato*> PatoNeighbours;
+
+	//Clear the list of neighbours the Pato has
+	NeighbourPatos.Empty();
 
 	//Run through each of the block's neighbours
 	for (ABlock* Block : BlockNeighbours)
 	{
+		if (!IsValid(Block))
+		{
+			continue;
+		}
+
 		//Get the Pato in each neighbouring block
 		APato* Pato = Block->GetPato();
 
 		//If there is a Pato in the block
-		if (Pato != nullptr)
+		if (IsValid(Pato) && Pato != this)
 		{
 			//Add the Pato to this Pato's neighbours
-			PatoNeighbours.Add(Pato);
-			
-			//Check the Pato we are interacting with's neighbours
-			TArray<APato*> tempNeighbours = Pato->GetNeighbours();
-			//If this Pato is not included in the neighbour pato's neighbours
-			if (!tempNeighbours.Contains(this))
-			{
-				//Make the neighbour Pato find neighbours
-				Pato->FindNeighbours();
-			}
+			NeighbourPatos.Add(Pato);
 		}
 	}
-	//Update the actual neighbour Patos list
-	NeighbourPatos = PatoNeighbours;
 }
 
 TArray<APato*> APato::GetNeighbours() const

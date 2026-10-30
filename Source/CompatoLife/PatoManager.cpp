@@ -29,7 +29,7 @@ void APatoManager::Tick(float DeltaTime)
 
 void APatoManager::SpawnPato()
 {
-	if(!IsValid(PatoClass))
+	if (!IsValid(PatoClass))
 	{
 		UE_LOG(LogTemp, Error, TEXT("PatoClass not valid when spawning Patos"));
 		return;
@@ -55,7 +55,7 @@ void APatoManager::SpawnPato()
 	//Add the Pato to the list of Patos
 	AddToPatoList(NewPato);
 
-	
+
 	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewDraggablePato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewDraggablePato)), 0.0f, 0.0f));
 	//Link the Pato to the Draggable Pato
