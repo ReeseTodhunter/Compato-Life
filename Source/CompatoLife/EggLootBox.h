@@ -11,6 +11,7 @@
 //Forward Declaration
 class USceneComponent;
 class UStaticMeshComponent;
+class ULevelManager;
 
 UCLASS()
 class COMPATOLIFE_API AEggLootBox : public AActor
@@ -54,6 +55,10 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> IA_LeftClick;
+
+	int32 BreakClicks;
+
+	int32 ClicksPerformed = 0;
 
 public:	
 	// Called every frame
