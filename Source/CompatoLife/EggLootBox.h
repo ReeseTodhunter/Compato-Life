@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "ItemDefinition.h"
+#include "InputAction.h"
 #include "EggLootBox.generated.h"
 
 //Forward Declaration
@@ -26,6 +27,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Egg")
 	void InitializeEgg(UItemDefinition* ItemDefinition);
 
+	void OnLeftClickStarted();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -44,8 +47,13 @@ protected:
 	//=======================Variable Declaration=========================
 	//====================================================================
 	
+	APlayerController* PC;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Egg")
 	TObjectPtr<UItemDefinition> DroppedItem = nullptr;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
 
 public:	
 	// Called every frame

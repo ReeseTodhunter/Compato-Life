@@ -42,8 +42,7 @@ void AGridManager::BeginPlay()
 		}
 	}
 
-	if (UEnhancedInputComponent* EIC =
-		Cast<UEnhancedInputComponent>(InputComponent))
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
 	{
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started,this, &AGridManager::OnLeftClickStarted);
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGridManager::OnLeftClickCompleted);
