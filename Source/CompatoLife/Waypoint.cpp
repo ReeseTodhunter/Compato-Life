@@ -46,12 +46,12 @@ void AWaypoint::VisualiseWaypoint() const
         return;
     }
 
-    const FVector Location = GetActorLocation();
+    const FVector Position = GetActorLocation();
 
     // Outer wireframe sphere: waypoint radius.
     DrawDebugSphere(
         GetWorld(),
-        Location,
+        Position,
         Radius,
         24,
         FColor::Cyan,
@@ -64,7 +64,7 @@ void AWaypoint::VisualiseWaypoint() const
     // Small wireframe sphere: exact waypoint location.
     DrawDebugSphere(
         GetWorld(),
-        Location,
+        Position,
         5.0f,
         12,
         FColor::Yellow,
@@ -77,7 +77,7 @@ void AWaypoint::VisualiseWaypoint() const
     for (AWaypoint* Waypoint : ConnectedWaypoints)
     {
         if(IsValid(Waypoint))
-            DrawDebugLine(GetWorld(), Location, Waypoint->GetActorLocation(), FColor::Red, false, -1.0f, 0, 5.0f);
+            DrawDebugLine(GetWorld(), Position, Waypoint->GetActorLocation(), FColor::Red, false, -1.0f, 0, 5.0f);
     }
 #endif
 }
@@ -89,9 +89,9 @@ TArray<AWaypoint*> AWaypoint::GetConnectedWaypoints() const
 
 void AWaypoint::AddConnectedWaypoints(AWaypoint* Waypoint)
 {
-    if (IsValid(Waypoint))
+    if (IsValid(Waypoint) && Waypoint != this)
     {
-        ConnectedWaypoints.Add(Waypoint);
+        ConnectedWaypoints.AddUnique(Waypoint);
     }
 }
 
@@ -101,7 +101,7 @@ void AWaypoint::SetConnectedWaypoints(TArray<AWaypoint*> WaypointList)
 
     for (AWaypoint* Waypoint : WaypointList)
     {
-        if (IsValid(Waypoint))
+        if (IsValid(Waypoint) && Waypoint != this)
         {
             ConnectedWaypoints.Add(Waypoint);
         }
