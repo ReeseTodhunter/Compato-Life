@@ -7,6 +7,7 @@
 #include "EnhancedInputComponent.h"
 #include "LevelManager.h"
 #include "Inventory.h"
+#include "NotificationInterface.h"
 
 // Sets default values
 AEggLootBox::AEggLootBox()
@@ -37,7 +38,14 @@ void AEggLootBox::BeginPlay()
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
 	{
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &AEggLootBox::OnLeftClickStarted);
-	}	
+	}
+
+	TArray<AActor*> Managers;
+	UGameplayStatics::GetAllActorsWithInterface(this, UNotificationInterface::StaticClass(), Managers);
+
+	if (Managers.Num() > 0)
+		INotificationInterface::Execute_AddNotification(Managers[0], FText::FromString(TEXT("You have received an egg!!")));
+
 }
 
 void AEggLootBox::OnLeftClickStarted()
