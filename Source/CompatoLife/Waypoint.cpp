@@ -107,3 +107,18 @@ void AWaypoint::SetConnectedWaypoints(TArray<AWaypoint*> WaypointList)
         }
     }
 }
+
+float AWaypoint::GetRadius() const
+{
+    return Radius;
+}
+
+float AWaypoint::GetInnerRadius() const
+{
+    return InnerRadius;
+}
+
+EWaypointLocation AWaypoint::GetWaypointType() const
+{
+    return WaypointType;
+}

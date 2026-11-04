@@ -54,8 +54,11 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
 	float Radius = 50.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
+	float InnerRadius = 10.0f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
-	EWaypointLocation Location = EWaypointLocation::TRANSITION;
+	EWaypointLocation WaypointType = EWaypointLocation::TRANSITION;
 
 public:	
 	// Called every frame
@@ -76,4 +79,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	void SetConnectedWaypoints(TArray<AWaypoint*> WaypointList);
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	float GetRadius() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	float GetInnerRadius() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	EWaypointLocation GetWaypointType() const;
 };

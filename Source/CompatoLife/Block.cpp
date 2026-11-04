@@ -4,6 +4,7 @@
 
 #include "Pato.h"
 #include "GridManager.h"
+#include "Waypoint.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -134,4 +135,174 @@ FVector ABlock::GetRandomPositionInBlock() const
 FVector ABlock::GetExitPosition() const
 {
 	return ExitPos;
+}
+
+AWaypoint* ABlock::GetRandomWaypoint(AWaypoint* CurrentWaypoint) const
+{
+	TArray<TObjectPtr<AWaypoint>> ResultArray = {};
+	for (AWaypoint* Waypoint : Waypoints)
+	{
+		if (Waypoint->GetWaypointType() != EWaypointLocation::TRANSITION && Waypoint->GetWaypointType() != EWaypointLocation::DOOR && Waypoint != CurrentWaypoint)
+		{
+			ResultArray.AddUnique(Waypoint);
+		}
+	}
+
+	if (ResultArray.Num() < 1)
+	{
+		if (IsValid(CurrentWaypoint))
+		{
+			return CurrentWaypoint;
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to find any vaild waypoints in block and current waypoint invalid"));
+			return nullptr;
+		}
+	}
+
+	const int32 RandomIndex = FMath::RandRange(0, ResultArray.Num() - 1);
+	return ResultArray[RandomIndex];
+}
+
+FVector ABlock::GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const
+{
+	if (!IsValid(TargetWaypoint))
+	{
+		return FVector(0.0f, 0.0f, FloorOffset);
+	}
+
+	// Generate a random position within the waypoint radius
+	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetRadius());
+
+	// Convert waypoint position into Block local space
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
+
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, FloorOffset);
+}
+
+FVector ABlock::GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const
+{
+	if (!IsValid(TargetWaypoint))
+	{
+		return FVector(0.0f, 0.0f, FloorOffset);
+	}
+
+	// Generate a random position within the waypoint radius
+	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetInnerRadius());
+
+	// Convert waypoint position into Block local space
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
+
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, FloorOffset);
+}
+
+AWaypoint* ABlock::GetDoorWaypoint() const
+{
+	for (AWaypoint* Waypoint : Waypoints)
+	{
+		if (Waypoint->GetWaypointType() == EWaypointLocation::DOOR)
+		{
+			return Waypoint;
+		}
+	}
+	
+	UE_LOG(LogTemp, Error, TEXT("Failed to get a valid door waypoint"));
+	return nullptr;
+}
+
+TArray<AWaypoint*> ABlock::GetWaypointPath(AWaypoint* StartWaypoint, AWaypoint* TargetWaypoint) const
+{
+	TArray<AWaypoint*> Path = {};
+
+	//Check the passed in waypoints are valid and are in the block
+	if (!IsValid(StartWaypoint) || !IsValid(TargetWaypoint) || !Waypoints.Contains(StartWaypoint) || !Waypoints.Contains(TargetWaypoint))
+	{
+		return Path;
+	}
+
+	//Waypoints to evaluate
+	TArray<AWaypoint*> ToEvaluate;
+	ToEvaluate.Add(StartWaypoint);
+
+	//Evaluated Waypoints
+	TSet<AWaypoint*> EvaluatedWaypoints;
+
+	//Previous waypoint along the best route
+	TMap<AWaypoint*, AWaypoint*> PreviousWaypoint;
+
+	//Actual distance travelled from the start
+	TMap<AWaypoint*, float> GScore;
+	GScore.Add(StartWaypoint, 0.0f);
+
+	//Estimated total distance to the destination
+	TMap<AWaypoint*, float> FScore;
+	FScore.Add(StartWaypoint, FVector::Dist2D(StartWaypoint->GetActorLocation(), TargetWaypoint->GetActorLocation()));
+
+	while (!ToEvaluate.IsEmpty())
+	{
+		// Find waypoint with lowest estimated total cost
+		AWaypoint* Current = ToEvaluate[0];
+
+		for (AWaypoint* Waypoint : ToEvaluate)
+		{
+			if (FScore.FindRef(Waypoint) <
+				FScore.FindRef(Current))
+			{
+				Current = Waypoint;
+			}
+		}
+
+		// Destination reached: reconstruct the path
+		if (Current == TargetWaypoint)
+		{
+			Path.Add(Current);
+
+			while (AWaypoint** Previous = PreviousWaypoint.Find(Current))
+			{
+				Current = *Previous;
+				Path.Insert(Current, 0);
+			}
+
+			return Path;
+		}
+
+		ToEvaluate.Remove(Current);
+		EvaluatedWaypoints.Add(Current);
+
+		// Examine every connected waypoint
+		for (AWaypoint* Neighbour :	Current->GetConnectedWaypoints())
+		{
+			if (!IsValid(Neighbour) || !Waypoints.Contains(Neighbour) || EvaluatedWaypoints.Contains(Neighbour))
+			{
+				continue;
+			}
+
+			// Distance from start through Current to Neighbour
+			const float TentativeGScore = GScore.FindRef(Current) + FVector::Dist2D(Current->GetActorLocation(), Neighbour->GetActorLocation());
+
+			// Ignore routes that are not improvements
+			const float* ExistingGScore = GScore.Find(Neighbour);
+
+			if (ExistingGScore && TentativeGScore >= *ExistingGScore)
+			{
+				continue;
+			}
+
+			// Found a better route to this waypoint
+			PreviousWaypoint.Add(Neighbour, Current);
+			GScore.Add(Neighbour, TentativeGScore);
+
+			// Estimate distance remaining to destination
+			const float HScore = FVector::Dist2D(Neighbour->GetActorLocation(), TargetWaypoint->GetActorLocation());
+
+			FScore.Add(Neighbour, TentativeGScore + HScore);
+
+			// Add neighbour to be evaluated
+			ToEvaluate.AddUnique(Neighbour);
+		}
+	}
+
+	UE_LOG(LogTemp, Error, TEXT("No valid path found between waypoints"));
+	return Path;
 }
