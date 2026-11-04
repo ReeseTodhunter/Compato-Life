@@ -11,6 +11,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class APato;
 class AGridManager;
+class AWaypoint;
 
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
@@ -53,6 +54,21 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
 	void AddPatoToBlock(APato* NewPato);
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	AWaypoint* GetRandomWaypoint(AWaypoint* CurrentWaypoint = nullptr) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	FVector GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	FVector GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	AWaypoint* GetDoorWaypoint() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	TArray<AWaypoint*> GetWaypointPath(AWaypoint* StartWaypoint, AWaypoint* TargetWaypoint) const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -105,6 +121,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
 	FVector2D RoomLowerBounds = FVector2D(0.0f, 0.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
+	TArray<TObjectPtr<AWaypoint>> Waypoints = {};
 
 public:	
 	// Called every frame
