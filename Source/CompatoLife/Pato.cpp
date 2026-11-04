@@ -4,6 +4,7 @@
 #include "Pato.h"
 
 #include "Block.h"
+#include "Waypoint.h"
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
@@ -429,9 +430,27 @@ void APato::Wander(float DeltaTime, FVector Target)
 	}
 	else
 	{
-		TargetLocation = GetWanderTarget();
+		CurrentWaypoint = WaypointPath[0];
+		WaypointPath.Pop();
 
-		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+		if (WaypointPath.Num() > 0)
+		{
+			if (TargetWaypoint == WaypointPath[0])
+			{
+				SetTargetLocation(CurrentBlock->GetRandomWaypointPosition(WaypointPath[0]));
+			}
+			else
+			{
+				SetTargetLocation(CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]));
+			}
+		}
+		else
+		{
+			WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+			TargetWaypoint = CurrentBlock->GetRandomWaypoint();
+			WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+		}
+		//TargetLocation = GetWanderTarget();
 	}
 }
 
@@ -509,7 +528,11 @@ void APato::SetHomeBlock(ABlock* Block)
 	AttachToActor(Home, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(Home->GetExitPosition());
 	FindNeighbours();
-	TargetLocation = GetWanderTarget();
+	CurrentWaypoint = Home->GetDoorWaypoint();
+	TargetWaypoint = Home->GetRandomWaypoint();
+	WaypointPath = Home->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+	TargetLocation = Home->GetRandomWaypointInnerPosition(WaypointPath[0]);
+	//TargetLocation = GetWanderTarget();
 }
 
 void APato::MoveToBlock(ABlock* Block)
@@ -524,6 +547,8 @@ void APato::MoveToBlock(ABlock* Block)
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
 	SetActorRotation(FRotator(0.0f, 0.0f, -90.0f));
+
+	CurrentWaypoint = CurrentBlock->GetDoorWaypoint();
 }
 
 void APato::ReceiveItem(UItemDefinition* Item)

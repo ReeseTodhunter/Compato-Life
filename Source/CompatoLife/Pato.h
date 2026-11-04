@@ -14,6 +14,7 @@ class UCapsuleComponent;
 class ABlock;
 class UItemDefinition;
 class UInventory;
+class AWaypoint;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -199,6 +200,21 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
 	float CurrentVelocity = 0.0f;
+
+
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	TObjectPtr<AWaypoint> CurrentWaypoint;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	TArray<TObjectPtr<AWaypoint>> WaypointPath;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	TObjectPtr<AWaypoint> TargetWaypoint;
+
+
+
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
 	TObjectPtr<UItemDefinition> HeadSlot;
