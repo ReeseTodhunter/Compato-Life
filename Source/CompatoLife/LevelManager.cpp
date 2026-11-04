@@ -95,8 +95,4 @@ void ULevelManager::ItemSpin()
 
     if (IsValid(SpawnedEgg))
         SpawnedEgg->InitializeEgg(SelectedItem);
-
-    InventoryRef->AddToInventory(SelectedItem);
-
-    CurrentLootPool.RemoveAt(RandomIndex);
 }
