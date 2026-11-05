@@ -7,6 +7,9 @@
 #include "BreakerMinigame.generated.h"
 
 
+//Forward Declaration
+class UStaticMeshComponent;
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class COMPATOLIFE_API UBreakerMinigame : public UActorComponent
 {
@@ -16,9 +19,25 @@ public:
 	// Sets default values for this component's properties
 	UBreakerMinigame();
 
+	//====================================================================
+	//==========================Public Function===========================
+	//====================================================================
+
+	void InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+
+	//====================================================================
+	//=======================Variables Declaration========================
+	//====================================================================
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
+	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
+	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
 
 public:	
 	// Called every frame

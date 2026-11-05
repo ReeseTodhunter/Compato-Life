@@ -32,3 +32,12 @@ void UBreakerMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	// ...
 }
 
+void UBreakerMinigame::InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
+{
+	BreakerBoardMesh = BoardMesh;
+	BreakerSwitchMesh.Empty();
+
+	for (UStaticMeshComponent* Switch : SwitchMeshes)
+		BreakerSwitchMesh.Add(Switch);
+}
+
