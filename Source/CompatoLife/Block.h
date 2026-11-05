@@ -12,6 +12,7 @@ class UStaticMeshComponent;
 class APato;
 class AGridManager;
 class AWaypoint;
+class UBreakerMinigame;
 
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
@@ -47,7 +48,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
 
-	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
+	UStaticMeshComponent* GetBlockMesh() const { return BlockMesh; }
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
 	FVector GetExitPosition() const;
@@ -84,7 +85,16 @@ protected:
 	TObjectPtr<USceneComponent> DoorPosition;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> Mesh;
+	TObjectPtr<UStaticMeshComponent> BlockMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UBreakerMinigame> Breaker;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
 
 	//====================================================================
 	//======================Variable Declaration==========================
