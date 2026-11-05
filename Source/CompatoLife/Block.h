@@ -11,7 +11,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class APato;
 class AGridManager;
-class UWaypointComponent;
+class AWaypoint;
 
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
@@ -56,19 +56,19 @@ public:
 	void AddPatoToBlock(APato* NewPato);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	UWaypointComponent* GetRandomWaypoint(UWaypointComponent* CurrentWaypoint = nullptr) const;
+	AWaypoint* GetRandomWaypoint(AWaypoint* CurrentWaypoint = nullptr) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	FVector GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) const;
+	FVector GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	FVector GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoint) const;
+	FVector GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	UWaypointComponent* GetDoorWaypoint() const;
+	AWaypoint* GetDoorWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	TArray<UWaypointComponent*> GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const;
+	TArray<AWaypoint*> GetWaypointPath(AWaypoint* StartWaypoint, AWaypoint* TargetWaypoint) const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -84,19 +84,19 @@ protected:
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> DoorWaypoint;
+	TObjectPtr<AWaypoint> DoorWaypoint;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> DoorTransitionWaypoint;
+	TObjectPtr<AWaypoint> DoorTransitionWaypoint;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> KitchenWaypoint;
+	TObjectPtr<AWaypoint> KitchenWaypoint;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> BedRoomWaypoint;
+	TObjectPtr<AWaypoint> BedRoomWaypoint;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> LivingRoomWaypoint;
+	TObjectPtr<AWaypoint> LivingRoomWaypoint;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -135,7 +135,7 @@ protected:
 	FVector2D RoomLowerBounds = FVector2D(0.0f, 0.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
-	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
+	TArray<TObjectPtr<AWaypoint>> Waypoints = {};
 
 public:	
 	// Called every frame

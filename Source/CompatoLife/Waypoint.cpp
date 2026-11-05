@@ -1,31 +1,33 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "WaypointComponent.h"
+#include "Waypoint.h"
 
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 
-// Sets default values for this component's properties
-UWaypointComponent::UWaypointComponent()
+// Sets default values
+AWaypoint::AWaypoint()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	//Setup the waypoint's root component
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
 }
 
-
-// Called when the game starts
-void UWaypointComponent::BeginPlay()
+// Called when the game starts or when spawned
+void AWaypoint::BeginPlay()
 {
 	Super::BeginPlay();
+	
 }
 
-
 // Called every frame
-void UWaypointComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void AWaypoint::Tick(float DeltaTime)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	Super::Tick(DeltaTime);
 
 #if WITH_EDITOR
 	// Only draw in the editor world, outside gameplay.
@@ -36,7 +38,7 @@ void UWaypointComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 #endif
 }
 
-void UWaypointComponent::VisualiseWaypoint() const
+void AWaypoint::VisualiseWaypoint() const
 {
 #if WITH_EDITOR
     if (!GetWorld())
@@ -44,7 +46,7 @@ void UWaypointComponent::VisualiseWaypoint() const
         return;
     }
 
-    const FVector Position = GetComponentLocation();
+    const FVector Position = GetActorLocation();
 
     // Outer wireframe sphere: waypoint radius.
     DrawDebugSphere(
@@ -72,20 +74,20 @@ void UWaypointComponent::VisualiseWaypoint() const
         1.5f
     );
 
-    for (UWaypointComponent* Waypoint : ConnectedWaypoints)
+    for (AWaypoint* Waypoint : ConnectedWaypoints)
     {
-        if (IsValid(Waypoint))
-            DrawDebugLine(GetWorld(), Position, Waypoint->GetComponentLocation(), FColor::Red, false, -1.0f, 0, 5.0f);
+        if(IsValid(Waypoint))
+            DrawDebugLine(GetWorld(), Position, Waypoint->GetActorLocation(), FColor::Red, false, -1.0f, 0, 5.0f);
     }
 #endif
 }
 
-TArray<UWaypointComponent*> UWaypointComponent::GetConnectedWaypoints() const
+TArray<AWaypoint*> AWaypoint::GetConnectedWaypoints() const
 {
     return ConnectedWaypoints;
 }
 
-void UWaypointComponent::AddConnectedWaypoints(UWaypointComponent* Waypoint)
+void AWaypoint::AddConnectedWaypoints(AWaypoint* Waypoint)
 {
     if (IsValid(Waypoint) && Waypoint != this)
     {
@@ -93,11 +95,11 @@ void UWaypointComponent::AddConnectedWaypoints(UWaypointComponent* Waypoint)
     }
 }
 
-void UWaypointComponent::SetConnectedWaypoints(TArray<UWaypointComponent*> WaypointList)
+void AWaypoint::SetConnectedWaypoints(TArray<AWaypoint*> WaypointList)
 {
     ConnectedWaypoints.Empty();
 
-    for (UWaypointComponent* Waypoint : WaypointList)
+    for (AWaypoint* Waypoint : WaypointList)
     {
         if (IsValid(Waypoint) && Waypoint != this)
         {
@@ -106,17 +108,17 @@ void UWaypointComponent::SetConnectedWaypoints(TArray<UWaypointComponent*> Waypo
     }
 }
 
-float UWaypointComponent::GetRadius() const
+float AWaypoint::GetRadius() const
 {
     return Radius;
 }
 
-float UWaypointComponent::GetInnerRadius() const
+float AWaypoint::GetInnerRadius() const
 {
     return InnerRadius;
 }
 
-EWaypointType UWaypointComponent::GetWaypointType() const
+EWaypointLocation AWaypoint::GetWaypointType() const
 {
     return WaypointType;
 }

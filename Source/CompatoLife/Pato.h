@@ -14,7 +14,7 @@ class UCapsuleComponent;
 class ABlock;
 class UItemDefinition;
 class UInventory;
-class UWaypointComponent;
+class AWaypoint;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -93,16 +93,16 @@ public:
 	void ChangeRoom(float DeltaTime, ABlock* TargetRoom);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	UWaypointComponent* GetCurrentWaypoint() const;
+	AWaypoint* GetCurrentWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	void SetCurrentWaypoint(UWaypointComponent* Waypoint);
+	void SetCurrentWaypoint(AWaypoint* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	UWaypointComponent* GetTargetWaypoint() const;
+	AWaypoint* GetTargetWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	void SetTargetWaypoint(UWaypointComponent* Waypoint);
+	void SetTargetWaypoint(AWaypoint* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
@@ -220,13 +220,13 @@ protected:
 
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	TObjectPtr<UWaypointComponent> CurrentWaypoint;
+	TObjectPtr<AWaypoint> CurrentWaypoint;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	TArray<TObjectPtr<UWaypointComponent>> WaypointPath;
+	TArray<TObjectPtr<AWaypoint>> WaypointPath;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	TObjectPtr<UWaypointComponent> TargetWaypoint;
+	TObjectPtr<AWaypoint> TargetWaypoint;
 
 
 

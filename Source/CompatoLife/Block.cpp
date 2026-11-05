@@ -4,7 +4,7 @@
 
 #include "Pato.h"
 #include "GridManager.h"
-#include "WaypointComponent.h"
+#include "Waypoint.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -21,7 +21,7 @@ ABlock::ABlock()
 	Mesh->SetupAttachment(Root);
 
 	//Setup the Door's Waypoint component
-	//DoorWaypoint = CreateDefaultSubobject<UWaypointComponent>(TEXT("DoorWaypoint"));
+	//DoorWaypoint = CreateDefaultSubobject<AWaypoint>(TEXT("DoorWaypoint"));
 	//DoorWaypoint->SetupAttachment(Root);
 }
 
@@ -139,12 +139,12 @@ FVector ABlock::GetExitPosition() const
 	return ExitPos;
 }
 
-UWaypointComponent* ABlock::GetRandomWaypoint(UWaypointComponent* CurrentWaypoint) const
+AWaypoint* ABlock::GetRandomWaypoint(AWaypoint* CurrentWaypoint) const
 {
-	TArray<TObjectPtr<UWaypointComponent>> ResultArray = {};
-	for (UWaypointComponent* Waypoint : Waypoints)
+	TArray<TObjectPtr<AWaypoint>> ResultArray = {};
+	for (AWaypoint* Waypoint : Waypoints)
 	{
-		if (Waypoint->GetWaypointType() != EWaypointType::TRANSITION && Waypoint->GetWaypointType() != EWaypointType::DOOR && Waypoint != CurrentWaypoint)
+		if (Waypoint->GetWaypointType() != EWaypointLocation::TRANSITION && Waypoint->GetWaypointType() != EWaypointLocation::DOOR && Waypoint != CurrentWaypoint)
 		{
 			ResultArray.AddUnique(Waypoint);
 		}
@@ -167,7 +167,7 @@ UWaypointComponent* ABlock::GetRandomWaypoint(UWaypointComponent* CurrentWaypoin
 	return ResultArray[RandomIndex];
 }
 
-FVector ABlock::GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) const
+FVector ABlock::GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const
 {
 	if (!IsValid(TargetWaypoint))
 	{
@@ -183,7 +183,7 @@ FVector ABlock::GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) co
 	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
 
-FVector ABlock::GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoint) const
+FVector ABlock::GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const
 {
 	if (!IsValid(TargetWaypoint))
 	{
@@ -199,11 +199,11 @@ FVector ABlock::GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoin
 	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
 
-UWaypointComponent* ABlock::GetDoorWaypoint() const
+AWaypoint* ABlock::GetDoorWaypoint() const
 {
-	for (UWaypointComponent* Waypoint : Waypoints)
+	for (AWaypoint* Waypoint : Waypoints)
 	{
-		if (Waypoint->GetWaypointType() == EWaypointType::DOOR)
+		if (Waypoint->GetWaypointType() == EWaypointLocation::DOOR)
 		{
 			return Waypoint;
 		}
@@ -213,9 +213,9 @@ UWaypointComponent* ABlock::GetDoorWaypoint() const
 	return nullptr;
 }
 
-TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const
+TArray<AWaypoint*> ABlock::GetWaypointPath(AWaypoint* StartWaypoint, AWaypoint* TargetWaypoint) const
 {
-	TArray<UWaypointComponent*> Path = {};
+	TArray<AWaypoint*> Path = {};
 
 	//Check the passed in waypoints are valid and are in the block
 	if (!IsValid(StartWaypoint) || !IsValid(TargetWaypoint) || !Waypoints.Contains(StartWaypoint) || !Waypoints.Contains(TargetWaypoint))
@@ -224,29 +224,29 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 	}
 
 	//Waypoints to evaluate
-	TArray<UWaypointComponent*> ToEvaluate;
+	TArray<AWaypoint*> ToEvaluate;
 	ToEvaluate.Add(StartWaypoint);
 
 	//Evaluated Waypoints
-	TSet<UWaypointComponent*> EvaluatedWaypoints;
+	TSet<AWaypoint*> EvaluatedWaypoints;
 
 	//Previous waypoint along the best route
-	TMap<UWaypointComponent*, UWaypointComponent*> PreviousWaypoint;
+	TMap<AWaypoint*, AWaypoint*> PreviousWaypoint;
 
 	//Actual distance travelled from the start
-	TMap<UWaypointComponent*, float> GScore;
+	TMap<AWaypoint*, float> GScore;
 	GScore.Add(StartWaypoint, 0.0f);
 
 	//Estimated total distance to the destination
-	TMap<UWaypointComponent*, float> FScore;
+	TMap<AWaypoint*, float> FScore;
 	FScore.Add(StartWaypoint, FVector::Dist2D(StartWaypoint->GetActorLocation(), TargetWaypoint->GetActorLocation()));
 
 	while (!ToEvaluate.IsEmpty())
 	{
 		// Find waypoint with lowest estimated total cost
-		UWaypointComponent* Current = ToEvaluate[0];
+		AWaypoint* Current = ToEvaluate[0];
 
-		for (UWaypointComponent* Waypoint : ToEvaluate)
+		for (AWaypoint* Waypoint : ToEvaluate)
 		{
 			if (FScore.FindRef(Waypoint) <
 				FScore.FindRef(Current))
@@ -260,7 +260,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 		{
 			Path.Add(Current);
 
-			while (UWaypointComponent** Previous = PreviousWaypoint.Find(Current))
+			while (AWaypoint** Previous = PreviousWaypoint.Find(Current))
 			{
 				Current = *Previous;
 				Path.Insert(Current, 0);
@@ -273,7 +273,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 		EvaluatedWaypoints.Add(Current);
 
 		// Examine every connected waypoint
-		for (UWaypointComponent* Neighbour :	Current->GetConnectedWaypoints())
+		for (AWaypoint* Neighbour :	Current->GetConnectedWaypoints())
 		{
 			if (!IsValid(Neighbour) || !Waypoints.Contains(Neighbour) || EvaluatedWaypoints.Contains(Neighbour))
 			{
