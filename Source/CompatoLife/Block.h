@@ -135,6 +135,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
 	TArray<TObjectPtr<AWaypoint>> Waypoints = {};
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
+	bool StartMinigame = false;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

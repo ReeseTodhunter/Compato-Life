@@ -2,6 +2,10 @@
 
 
 #include "BreakerMinigame.h"
+#include "Pato.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
 
 // Sets default values for this component's properties
 UBreakerMinigame::UBreakerMinigame()
@@ -18,11 +22,51 @@ UBreakerMinigame::UBreakerMinigame()
 void UBreakerMinigame::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ...
 	
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &UBreakerMinigame::OnLeftClickStarted);
+	}
 }
 
+void UBreakerMinigame::OnLeftClickStarted()
+{
+	if (!IsMinigameActive)
+		return;
+
+	if (!IsValid(PC))
+		return;
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Deprojection failed"));
+		return;
+	}
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+
+	FHitResult Hit;
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
+	{
+		UStaticMeshComponent* HitSwitch = Cast<UStaticMeshComponent>(Hit.GetComponent());
+
+		if (!BreakerSwitchMesh.Contains(HitSwitch))
+			return;
+
+		SwitchFlip(HitSwitch);
+	}
+	else
+	{
+		return;
+	}
+
+}
 
 // Called every frame
 void UBreakerMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -35,9 +79,141 @@ void UBreakerMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 void UBreakerMinigame::InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
 {
 	BreakerBoardMesh = BoardMesh;
-	BreakerSwitchMesh.Empty();
+	BreakerSwitchMesh = SwitchMeshes;
 
-	for (UStaticMeshComponent* Switch : SwitchMeshes)
-		BreakerSwitchMesh.Add(Switch);
+	BreakerState.Empty();
+
+	for (UStaticMeshComponent* Switch : BreakerSwitchMesh)
+		if (IsValid(Switch))
+			BreakerState.Add(Switch, false);
 }
 
+bool UBreakerMinigame::InitializeGame(APato* Pato)
+{
+	if (!IsValid(Pato)) return false;
+
+	EPatoState State = Pato->GetPatoState();
+
+	if (State == EPatoState::IDLE)
+	{
+		for (const auto& BreakerSwitch : BreakerSwitchMesh)
+		{
+			bool flip = FMath::RandRange(0.0 , 1.0) < 0.75f;
+
+			if (flip)
+				BreakerState[BreakerSwitch] = true;
+		}
+
+		TArray<TObjectPtr<UStaticMeshComponent>> tempBreakerSwitches;
+
+		for (const auto& BreakerSwitch : BreakerSwitchMesh)
+		{
+			if (BreakerState[BreakerSwitch])
+			{
+				tempBreakerSwitches.AddUnique(BreakerSwitch);
+			}
+		}
+
+		int32 i = 0;
+
+		BreakerSequence.Empty();
+
+		while (!tempBreakerSwitches.IsEmpty())
+		{
+			int32 RandomIndex = FMath::RandRange(0, tempBreakerSwitches.Num() - 1);
+
+			BreakerSequence.Add(tempBreakerSwitches[RandomIndex]);
+			tempBreakerSwitches.RemoveAt(RandomIndex);
+		}
+
+		if (SetupInitialFlips())
+		{
+			return true;
+		}
+		else
+			return false;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+//Start initial flips
+bool UBreakerMinigame::SetupInitialFlips()
+{
+	CurrentSwitchIndex = 0;
+
+	if (BreakerSequence.IsEmpty()) return false;
+
+	GetWorld()->GetTimerManager().SetTimer(FlipTimer, this, &UBreakerMinigame::FlipNextSwitch, 1.0f, true);
+
+	return true;
+}
+
+void UBreakerMinigame::FlipNextSwitch()
+{
+	if (CurrentSwitchIndex >= BreakerSequence.Num())
+	{
+		--CurrentSwitchIndex;
+		GetWorld()->GetTimerManager().ClearTimer(FlipTimer);
+		IsMinigameActive = true;
+		return;
+	}
+
+	UStaticMeshComponent* BreakerSwitch = BreakerSequence[CurrentSwitchIndex];
+
+	if (IsValid(BreakerSwitch))
+	{
+		FVector Location = BreakerSwitch->GetRelativeLocation();
+		BreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+	}
+
+	++CurrentSwitchIndex;
+}
+
+
+void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch)
+{
+	if (IsValid(HitBreakerSwitch))
+	{
+		FVector Location = HitBreakerSwitch->GetRelativeLocation();
+
+		if(Location.Z == 16.0f)
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f));
+		else
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+	}
+
+	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.1f, false);
+}
+
+void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch)
+{
+	if (BreakerSequence[CurrentSwitchIndex] == HitBreakerSwitch)
+	{
+		--CurrentSwitchIndex;
+
+		if (CurrentSwitchIndex == -1)
+		{
+			CurrentSwitchIndex = 0;
+			ResolveGame();
+		}
+		return;
+	}
+
+
+	FVector Location = HitBreakerSwitch->GetRelativeLocation();
+
+	if (Location.Z == 16.0f)
+		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f));
+	else
+		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+}
+
+void UBreakerMinigame::ResolveGame()
+{
+	IsMinigameActive = false;
+
+	UE_LOG(LogTemp, Error, TEXT("!!!!! MINIGAME OVER !!!!!"));
+}

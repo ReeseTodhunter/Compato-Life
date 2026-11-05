@@ -24,6 +24,9 @@ ABlock::ABlock()
 	DoorPosition = CreateDefaultSubobject<USceneComponent>(TEXT("DoorPosition"));
 	DoorPosition->SetupAttachment(Root);
 
+	//Setup BreakerMinigame Componenet
+	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
+
 	//Setup BreakerMinigame Meshes
 	BreakerBoardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BreakerBoard"));
 	BreakerBoardMesh->SetupAttachment(Root);
@@ -42,8 +45,14 @@ void ABlock::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (IsValid(Breaker))
+	TArray<UBreakerMinigame*> Components;
+	GetComponents<UBreakerMinigame>(Components);
+
+	if (Components.Num() > 0)
+	{
+		Breaker = Components[0];
 		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
+	}
 }
 
 // Called every frame
@@ -51,6 +60,11 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!StartMinigame)
+		return;
+
+	if (StartMinigame && IsValid(Breaker) && Breaker->InitializeGame(Pato))
+		StartMinigame = false;
 }
 
 APato* ABlock::GetPato() const

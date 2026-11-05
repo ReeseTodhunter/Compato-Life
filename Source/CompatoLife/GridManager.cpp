@@ -9,7 +9,6 @@
 #include "GameFramework/PlayerController.h"
 #include "Block.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
-#include "DrawDebugHelpers.h"
 
 // Sets default values
 AGridManager::AGridManager()
