@@ -11,8 +11,9 @@ UENUM(BlueprintType)
 enum class EWaypointType : uint8
 {
 	LIVING_ROOM,
-	KITCHEN,
+	DINING_ROOM,
 	BEDROOM,
+	MISC,
 	DOOR,
 	TRANSITION
 };
@@ -25,13 +26,6 @@ class COMPATOLIFE_API UWaypointComponent : public USceneComponent
 public:	
 	// Sets default values for this component's properties
 	UWaypointComponent();
-
-#if WITH_EDITOR
-	virtual bool ShouldTickIfViewportsOnly() const override
-	{
-		return true;
-	}
-#endif
 
 protected:
 	// Called when the game starts
@@ -62,9 +56,6 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	void VisualiseWaypoint() const;
-
-	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	TArray<UWaypointComponent*> GetConnectedWaypoints() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
@@ -81,4 +72,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	EWaypointType GetWaypointType() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	void SetWaypointType(EWaypointType Type);
 };

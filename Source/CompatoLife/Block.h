@@ -83,21 +83,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> DoorWaypoint;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> DoorTransitionWaypoint;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> KitchenWaypoint;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> BedRoomWaypoint;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
-	TObjectPtr<UWaypointComponent> LivingRoomWaypoint;
-
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
@@ -134,7 +119,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
 	FVector2D RoomLowerBounds = FVector2D(0.0f, 0.0f);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
 	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 public:	

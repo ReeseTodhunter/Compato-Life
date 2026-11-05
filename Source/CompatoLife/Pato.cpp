@@ -479,6 +479,7 @@ void APato::Wander(float DeltaTime)
 		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
 		TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
 		WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+		TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]);
 		//TargetLocation = GetWanderTarget();
 	}
 }
@@ -502,6 +503,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 		if (TargetWaypoint != Door)
 		{
 			TargetWaypoint = Door;
+			WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
 		}
 
 		if (CurrentWaypoint != TargetWaypoint)
@@ -514,6 +516,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 			if (IsValid(InteractionTarget) && CurrentBlock != Home)
 			{
 				TargetWaypoint = InteractionTarget->TargetWaypoint;
+				WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
 			}
 			else if (CurrentBlock == Home)
 			{
@@ -605,11 +608,12 @@ void APato::MoveToBlock(ABlock* Block)
 
 	CurrentBlock = Block;
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
-	SetActorRelativeLocation(CurrentBlock->GetDoorWaypoint()->GetRootComponent()->GetRelativeLocation());
+	SetActorRelativeLocation(CurrentBlock->GetDoorWaypoint()->GetRelativeLocation());
 	//SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
 
 	CurrentWaypoint = CurrentBlock->GetDoorWaypoint();
 	TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
+	WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
 }
 
 void APato::ReceiveItem(UItemDefinition* Item)

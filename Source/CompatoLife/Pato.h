@@ -22,6 +22,7 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
+	MINIGAME,
 	IDLE,
 	MOVING_ROOM,
 	INTERACTION_TARGET,

@@ -19,10 +19,6 @@ ABlock::ABlock()
 	//Setup the Block's Mesh component
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
-
-	//Setup the Door's Waypoint component
-	//DoorWaypoint = CreateDefaultSubobject<UWaypointComponent>(TEXT("DoorWaypoint"));
-	//DoorWaypoint->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -30,6 +26,7 @@ void ABlock::BeginPlay()
 {
 	Super::BeginPlay();
 
+	GetComponents<UWaypointComponent>(Waypoints);
 }
 
 // Called every frame
@@ -107,8 +104,6 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	Pato = NewPato;
 	Pato->SetHomeBlock(this);
 	Pato->FindNeighbours();
-	Pato->SetCurrentWaypoint(GetDoorWaypoint());
-	Pato->SetTargetWaypoint(GetRandomWaypoint());
 
 	for (ABlock* NeighbourBlock : GetNeighbours())
 	{
@@ -178,7 +173,7 @@ FVector ABlock::GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) co
 	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetRadius());
 
 	// Convert waypoint position into Block local space
-	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetComponentLocation());
 
 	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
@@ -194,7 +189,7 @@ FVector ABlock::GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoin
 	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetInnerRadius());
 
 	// Convert waypoint position into Block local space
-	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetComponentLocation());
 
 	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
@@ -203,7 +198,7 @@ UWaypointComponent* ABlock::GetDoorWaypoint() const
 {
 	for (UWaypointComponent* Waypoint : Waypoints)
 	{
-		if (Waypoint->GetWaypointType() == EWaypointType::DOOR)
+		if (IsValid(Waypoint) && Waypoint->GetWaypointType() == EWaypointType::DOOR)
 		{
 			return Waypoint;
 		}
@@ -239,7 +234,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 
 	//Estimated total distance to the destination
 	TMap<UWaypointComponent*, float> FScore;
-	FScore.Add(StartWaypoint, FVector::Dist2D(StartWaypoint->GetActorLocation(), TargetWaypoint->GetActorLocation()));
+	FScore.Add(StartWaypoint, FVector::Dist2D(StartWaypoint->GetComponentLocation(), TargetWaypoint->GetComponentLocation()));
 
 	while (!ToEvaluate.IsEmpty())
 	{
@@ -281,7 +276,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 			}
 
 			// Distance from start through Current to Neighbour
-			const float TentativeGScore = GScore.FindRef(Current) + FVector::Dist2D(Current->GetActorLocation(), Neighbour->GetActorLocation());
+			const float TentativeGScore = GScore.FindRef(Current) + FVector::Dist2D(Current->GetComponentLocation(), Neighbour->GetComponentLocation());
 
 			// Ignore routes that are not improvements
 			const float* ExistingGScore = GScore.Find(Neighbour);
@@ -296,7 +291,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 			GScore.Add(Neighbour, TentativeGScore);
 
 			// Estimate distance remaining to destination
-			const float HScore = FVector::Dist2D(Neighbour->GetActorLocation(), TargetWaypoint->GetActorLocation());
+			const float HScore = FVector::Dist2D(Neighbour->GetComponentLocation(), TargetWaypoint->GetComponentLocation());
 
 			FScore.Add(Neighbour, TentativeGScore + HScore);
 
