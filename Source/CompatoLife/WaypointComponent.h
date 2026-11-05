@@ -3,12 +3,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
-#include "Waypoint.generated.h"
+#include "Components/SceneComponent.h"
+#include "WaypointComponent.generated.h"
 
 //Setup enum
 UENUM(BlueprintType)
-enum class EWaypointLocation : uint8
+enum class EWaypointType : uint8
 {
 	LIVING_ROOM,
 	KITCHEN,
@@ -17,14 +17,14 @@ enum class EWaypointLocation : uint8
 	TRANSITION
 };
 
-UCLASS()
-class COMPATOLIFE_API AWaypoint : public AActor
+UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+class COMPATOLIFE_API UWaypointComponent : public USceneComponent
 {
 	GENERATED_BODY()
-	
+
 public:	
-	// Sets default values for this actor's properties
-	AWaypoint();
+	// Sets default values for this component's properties
+	UWaypointComponent();
 
 #if WITH_EDITOR
 	virtual bool ShouldTickIfViewportsOnly() const override
@@ -34,22 +34,15 @@ public:
 #endif
 
 protected:
-	// Called when the game starts or when spawned
+	// Called when the game starts
 	virtual void BeginPlay() override;
-
-	//====================================================================
-	//=======================Component Declaration========================
-	//====================================================================
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<USceneComponent> Root;
 
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
-	TArray<TObjectPtr<AWaypoint>> ConnectedWaypoints = {};
+	TArray<TObjectPtr<UWaypointComponent>> ConnectedWaypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
 	float Radius = 50.0f;
@@ -58,11 +51,11 @@ protected:
 	float InnerRadius = 10.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
-	EWaypointLocation WaypointType = EWaypointLocation::TRANSITION;
+	EWaypointType WaypointType = EWaypointType::TRANSITION;
 
 public:	
 	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	//====================================================================
 	//==========================Public functions==========================
@@ -72,13 +65,13 @@ public:
 	void VisualiseWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	TArray<AWaypoint*> GetConnectedWaypoints() const;
+	TArray<UWaypointComponent*> GetConnectedWaypoints() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	void AddConnectedWaypoints(AWaypoint* Waypoint);
+	void AddConnectedWaypoints(UWaypointComponent* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	void SetConnectedWaypoints(TArray<AWaypoint*> WaypointList);
+	void SetConnectedWaypoints(TArray<UWaypointComponent*> WaypointList);
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	float GetRadius() const;
@@ -87,5 +80,5 @@ public:
 	float GetInnerRadius() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	EWaypointLocation GetWaypointType() const;
+	EWaypointType GetWaypointType() const;
 };
