@@ -224,6 +224,9 @@ void ADraggablePato::StopDragging()
 	// Add our linked Pato to the empty Block
 	TargetBlock->AddPatoToBlock(LinkedPato);
 
+	//Add the Pato to the list of Pato's once it's in a block
+	PatoManager->AddToPatoList(LinkedPato);
+
 	// Allow the linked Pato to start behaving normally
 	LinkedPato->SetPatoState(EPatoState::IDLE);
 

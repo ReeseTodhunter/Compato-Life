@@ -72,19 +72,37 @@ public:
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
-	void Wander(float DeltaTime, FVector Target);
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	FVector GetWanderTarget() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	float GetCurrentVelocity() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void MovePato(float DeltaTime, FVector Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|MoveRoom")
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void MoveToWaypoint(float DeltaTime);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void Wander(float DeltaTime);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void MoveToBlock(ABlock* Block);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void ChangeRoom(float DeltaTime, ABlock* TargetRoom);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	AWaypoint* GetCurrentWaypoint() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void SetCurrentWaypoint(AWaypoint* Waypoint);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	AWaypoint* GetTargetWaypoint() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	void SetTargetWaypoint(AWaypoint* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
@@ -109,9 +127,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	void MoveToBlock(ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);

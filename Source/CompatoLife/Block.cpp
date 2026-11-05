@@ -16,13 +16,13 @@ ABlock::ABlock()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
 
-	//Setup the Pato's Mesh component
+	//Setup the Block's Mesh component
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
 
-	//Setup the Door Position Scene node
-	DoorPosition = CreateDefaultSubobject<USceneComponent>(TEXT("DoorPosition"));
-	DoorPosition->SetupAttachment(Root);
+	//Setup the Door's Waypoint component
+	//DoorWaypoint = CreateDefaultSubobject<AWaypoint>(TEXT("DoorWaypoint"));
+	//DoorWaypoint->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -107,6 +107,8 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	Pato = NewPato;
 	Pato->SetHomeBlock(this);
 	Pato->FindNeighbours();
+	Pato->SetCurrentWaypoint(GetDoorWaypoint());
+	Pato->SetTargetWaypoint(GetRandomWaypoint());
 
 	for (ABlock* NeighbourBlock : GetNeighbours())
 	{
@@ -178,7 +180,7 @@ FVector ABlock::GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const
 	// Convert waypoint position into Block local space
 	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
 
-	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, FloorOffset);
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
 
 FVector ABlock::GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const
@@ -194,7 +196,7 @@ FVector ABlock::GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const
 	// Convert waypoint position into Block local space
 	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetActorLocation());
 
-	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, FloorOffset);
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
 }
 
 AWaypoint* ABlock::GetDoorWaypoint() const

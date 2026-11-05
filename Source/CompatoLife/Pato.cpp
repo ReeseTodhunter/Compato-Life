@@ -79,7 +79,7 @@ void APato::Tick(float DeltaTime)
 			else
 			{
 				TimeTillInteraction -= DeltaTime;
-				Wander(DeltaTime, TargetLocation);
+				Wander(DeltaTime);
 			}
 			break;
 
@@ -88,7 +88,7 @@ void APato::Tick(float DeltaTime)
 			break;
 		
 		case EPatoState::INTERACTION_TARGET:
-			Wander(DeltaTime, TargetLocation);
+			Wander(DeltaTime);
 			break;
 
 		case EPatoState::INTERACTING:
@@ -416,44 +416,6 @@ void APato::SetTargetLocation(FVector Target)
 	TargetLocation = Target;
 }
 
-void APato::Wander(float DeltaTime, FVector Target)
-{
-	if (WanderWaitTimer > 0.0f)
-	{
-		WanderWaitTimer -= DeltaTime;
-		return;
-	}
-
-	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
-	{
-		MovePato(DeltaTime, Target);
-	}
-	else
-	{
-		CurrentWaypoint = WaypointPath[0];
-		WaypointPath.Pop();
-
-		if (WaypointPath.Num() > 0)
-		{
-			if (TargetWaypoint == WaypointPath[0])
-			{
-				SetTargetLocation(CurrentBlock->GetRandomWaypointPosition(WaypointPath[0]));
-			}
-			else
-			{
-				SetTargetLocation(CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]));
-			}
-		}
-		else
-		{
-			WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
-			TargetWaypoint = CurrentBlock->GetRandomWaypoint();
-			WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
-		}
-		//TargetLocation = GetWanderTarget();
-	}
-}
-
 void APato::MovePato(float DeltaTime, FVector Target)
 {
 	FVector Direction = (Target - CurrentLocation).GetSafeNormal();
@@ -471,6 +433,56 @@ void APato::MovePato(float DeltaTime, FVector Target)
 	
 }
 
+void APato::MoveToWaypoint(float DeltaTime)
+{
+	if (FVector::Distance(CurrentLocation, TargetLocation) > ThresholdDistance)
+	{
+		MovePato(DeltaTime, TargetLocation);
+	}
+	else
+	{
+		if (WaypointPath.Num() > 0)
+		{
+			CurrentWaypoint = WaypointPath[0];
+			WaypointPath.Pop();
+			if (WaypointPath.Num() <= 0)
+			{
+				return;
+			}
+
+			if (TargetWaypoint == WaypointPath[0])
+			{
+				TargetLocation = CurrentBlock->GetRandomWaypointPosition(WaypointPath[0]);
+			}
+			else
+			{
+				TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]);
+			}
+		}
+	}
+}
+
+void APato::Wander(float DeltaTime)
+{
+	if (WanderWaitTimer > 0.0f)
+	{
+		WanderWaitTimer -= DeltaTime;
+		return;
+	}
+
+	if (CurrentWaypoint != TargetWaypoint)
+	{
+		MoveToWaypoint(DeltaTime);
+	}
+	else
+	{
+		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+		TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
+		WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+		//TargetLocation = GetWanderTarget();
+	}
+}
+
 float APato::GetCurrentVelocity() const
 {
 	return CurrentVelocity;
@@ -478,18 +490,66 @@ float APato::GetCurrentVelocity() const
 
 void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 {
-	if (!IsValid(TargetRoom)) return;
-	
-	if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
+	if (!IsValid(TargetRoom))
+	{
+		return;
+	}
+	AWaypoint* Door;
+
+	if (CurrentBlock != TargetRoom)
+	{
+		Door = CurrentBlock->GetDoorWaypoint();
+		if (TargetWaypoint != Door)
+		{
+			TargetWaypoint = Door;
+		}
+
+		if (CurrentWaypoint != TargetWaypoint)
+		{
+			MoveToWaypoint(DeltaTime);
+		}
+		else
+		{
+			MoveToBlock(TargetBlock);
+			if (IsValid(InteractionTarget) && CurrentBlock != Home)
+			{
+				TargetWaypoint = InteractionTarget->TargetWaypoint;
+			}
+			else if (CurrentBlock == Home)
+			{
+				CurrentState = EPatoState::IDLE;
+				return;
+			}
+		}
+	}
+	else
+	{
+		if (CurrentWaypoint != TargetWaypoint)
+		{
+			MoveToWaypoint(DeltaTime);
+		}
+		else
+		{
+			if (InteractionTarget->CurrentWaypoint == InteractionTarget->TargetWaypoint)
+			{
+				CurrentState = EPatoState::INTERACTING;
+				InteractionTimer = 5.0f;
+				InteractionTarget->SetPatoState(EPatoState::INTERACTING);
+				InteractionTarget->InteractionTimer = 5.0f;
+			}
+		}
+	}
+
+	/*if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
 	{
 		MovePato(DeltaTime, CurrentBlock->GetExitPosition());
 	}
 	else
 	{
 		MoveToBlock(TargetBlock);
-	}
+	}*/
 	
-	if(TargetBlock == CurrentBlock)
+	/*if(TargetBlock == CurrentBlock)
 	{
 		if (FVector::Distance(CurrentLocation, FVector(0.0f, 0.0f, 16.6f)) > ThresholdDistance)
 		{
@@ -509,7 +569,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 				InteractionTarget->InteractionTimer = 5.0f;
 			}
 		}
-	}
+	}*/
 }
 
 void APato::SetHomeBlock(ABlock* Block)
@@ -545,10 +605,11 @@ void APato::MoveToBlock(ABlock* Block)
 
 	CurrentBlock = Block;
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
-	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
-	SetActorRotation(FRotator(0.0f, 0.0f, -90.0f));
+	SetActorRelativeLocation(CurrentBlock->GetDoorWaypoint()->GetRootComponent()->GetRelativeLocation());
+	//SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
 
 	CurrentWaypoint = CurrentBlock->GetDoorWaypoint();
+	TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
 }
 
 void APato::ReceiveItem(UItemDefinition* Item)
@@ -633,6 +694,26 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	}
 	//Remove the item added to the Pato from the inventory
 	InventoryReference->RemoveFromInventory(Item);
+}
+
+AWaypoint* APato::GetCurrentWaypoint() const
+{
+	return CurrentWaypoint;
+}
+
+void APato::SetCurrentWaypoint(AWaypoint* Waypoint)
+{
+	CurrentWaypoint = Waypoint;
+}
+
+AWaypoint* APato::GetTargetWaypoint() const
+{
+	return TargetWaypoint;
+}
+
+void APato::SetTargetWaypoint(AWaypoint* Waypoint)
+{
+	TargetWaypoint = Waypoint;
 }
 
 // Called to bind functionality to input

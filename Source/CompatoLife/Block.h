@@ -81,10 +81,22 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<USceneComponent> DoorPosition;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TObjectPtr<AWaypoint> DoorWaypoint;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TObjectPtr<AWaypoint> DoorTransitionWaypoint;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TObjectPtr<AWaypoint> KitchenWaypoint;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TObjectPtr<AWaypoint> BedRoomWaypoint;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TObjectPtr<AWaypoint> LivingRoomWaypoint;
 
 	//====================================================================
 	//======================Variable Declaration==========================
