@@ -4,7 +4,7 @@
 #include "Pato.h"
 
 #include "Block.h"
-#include "WaypointComponent.h"
+#include "Waypoint.h"
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
@@ -546,7 +546,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 	{
 		return;
 	}
-	UWaypointComponent* Door;
+	AWaypoint* Door;
 
 	if (CurrentBlock != TargetRoom)
 	{
@@ -814,22 +814,22 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	InventoryReference->RemoveFromInventory(Item);
 }
 
-UWaypointComponent* APato::GetCurrentWaypoint() const
+AWaypoint* APato::GetCurrentWaypoint() const
 {
 	return CurrentWaypoint;
 }
 
-void APato::SetCurrentWaypoint(UWaypointComponent* Waypoint)
+void APato::SetCurrentWaypoint(AWaypoint* Waypoint)
 {
 	CurrentWaypoint = Waypoint;
 }
 
-UWaypointComponent* APato::GetTargetWaypoint() const
+AWaypoint* APato::GetTargetWaypoint() const
 {
 	return TargetWaypoint;
 }
 
-void APato::SetTargetWaypoint(UWaypointComponent* Waypoint)
+void APato::SetTargetWaypoint(AWaypoint* Waypoint)
 {
 	TargetWaypoint = Waypoint;
 }
