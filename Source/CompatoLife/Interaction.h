@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "WaypointComponent.h"
 #include "Interaction.generated.h"
 
 /**
@@ -15,6 +16,24 @@ class COMPATOLIFE_API UInteraction : public UPrimaryDataAsset
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Animations")
+	TObjectPtr<UAnimSequence> InteractionAnimation = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Animations")
+	TObjectPtr<UAnimSequence> ReceivingInteractionAnimation = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Waypoint")
+	EWaypointType WaypointType{};
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Offsets")
+	FVector InteractionOffset = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Offsets")
+	FVector ReceivingInteractionOffset = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Rewards")
 	float XPGain = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Rewards")
+	float ChemistryGain = 0.0f;
 };
