@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Block.h"
-
+#include "BreakerMinigame.h"
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
@@ -19,6 +19,20 @@ ABlock::ABlock()
 	//Setup the Block's Mesh component
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
+
+	// Setup Breaker Minigame Component
+	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
+
+	// Setup Breaker Minigame Meshes
+	BreakerBoardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BreakerBoard"));
+	BreakerBoardMesh->SetupAttachment(Root);
+
+	for (int32 i = 0; i < 4; i++)
+	{
+		UStaticMeshComponent* Switch = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("BreakerSwitch_%d"), i));
+		Switch->SetupAttachment(BreakerBoardMesh);
+		BreakerSwitchMesh.Add(Switch);
+	}
 }
 
 // Called when the game starts or when spawned
@@ -27,6 +41,9 @@ void ABlock::BeginPlay()
 	Super::BeginPlay();
 
 	GetComponents<UWaypointComponent>(Waypoints);
+
+	if (IsValid(Breaker))
+		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
 }
 
 // Called every frame
@@ -34,6 +51,11 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!StartMinigame)
+		return;
+
+	if (IsValid(Breaker) && Breaker->InitializeGame(Pato))
+		StartMinigame = false;
 }
 
 APato* ABlock::GetPato() const
