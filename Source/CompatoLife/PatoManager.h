@@ -60,6 +60,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
 	TSubclassOf <ADraggablePato> DraggablePatoClass;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
+	TArray<UMaterialInterface*> Materials;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	TArray<TObjectPtr<APato>> PatoList;
 

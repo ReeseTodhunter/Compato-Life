@@ -39,6 +39,9 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Pato")
+	USkeletalMeshComponent* GetPatoMesh() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato")
 	void SetLinkedPato(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato")

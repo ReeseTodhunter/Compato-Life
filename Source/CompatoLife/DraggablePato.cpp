@@ -75,6 +75,11 @@ void ADraggablePato::Tick(float DeltaTime)
 	}
 }
 
+USkeletalMeshComponent* ADraggablePato::GetPatoMesh() const
+{
+	return PatoMesh;
+}
+
 // Called to bind functionality to input
 void ADraggablePato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {	

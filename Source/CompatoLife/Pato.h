@@ -45,6 +45,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	void Init();
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
+	USkeletalMeshComponent* GetPatoMesh() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
 	FST_PatoStats GetPatoStats() const;
 
