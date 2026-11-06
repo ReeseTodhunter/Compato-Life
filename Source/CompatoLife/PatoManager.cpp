@@ -52,9 +52,6 @@ void APatoManager::SpawnPato()
 
 	//Add the Draggable Pato to the Queue of Patos
 	AddToPatoQueue(NewDraggablePato);
-	//Add the Pato to the list of Patos
-	AddToPatoList(NewPato);
-
 
 	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewDraggablePato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewDraggablePato)), 0.0f, 0.0f));

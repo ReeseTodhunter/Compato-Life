@@ -4,6 +4,7 @@
 #include "Pato.h"
 
 #include "Block.h"
+#include "WaypointComponent.h"
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
@@ -78,7 +79,7 @@ void APato::Tick(float DeltaTime)
 			else
 			{
 				TimeTillInteraction -= DeltaTime;
-				Wander(DeltaTime, TargetLocation);
+				Wander(DeltaTime);
 			}
 			break;
 
@@ -87,7 +88,7 @@ void APato::Tick(float DeltaTime)
 			break;
 		
 		case EPatoState::INTERACTION_TARGET:
-			Wander(DeltaTime, TargetLocation);
+			Wander(DeltaTime);
 			break;
 
 		case EPatoState::INTERACTING:
@@ -415,26 +416,6 @@ void APato::SetTargetLocation(FVector Target)
 	TargetLocation = Target;
 }
 
-void APato::Wander(float DeltaTime, FVector Target)
-{
-	if (WanderWaitTimer > 0.0f)
-	{
-		WanderWaitTimer -= DeltaTime;
-		return;
-	}
-
-	if (FVector::Distance(CurrentLocation, Target) > ThresholdDistance)
-	{
-		MovePato(DeltaTime, Target);
-	}
-	else
-	{
-		TargetLocation = GetWanderTarget();
-
-		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
-	}
-}
-
 void APato::MovePato(float DeltaTime, FVector Target)
 {
 	FVector Direction = (Target - CurrentLocation).GetSafeNormal();
@@ -452,6 +433,103 @@ void APato::MovePato(float DeltaTime, FVector Target)
 	
 }
 
+void APato::MoveToWaypoint(float DeltaTime)
+{
+	if (!IsValid(CurrentBlock))
+	{
+		return;
+	}
+	if (FVector::Distance(CurrentLocation, TargetLocation) > ThresholdDistance)
+	{
+		MovePato(DeltaTime, TargetLocation);
+	}
+	else
+	{
+		if (!WaypointPath.IsEmpty())
+		{
+			CurrentWaypoint = WaypointPath[0];
+			WaypointPath.RemoveAt(0);
+
+			if (WaypointPath.IsEmpty())
+			{
+				return;
+			}
+
+			UWaypointComponent* NextWaypoint = WaypointPath[0];
+
+			if (!IsValid(NextWaypoint))
+			{
+				UE_LOG(LogTemp, Error, TEXT("Invalid next waypoint"));
+				WaypointPath.Empty();
+				return;
+			}
+
+			if (TargetWaypoint == NextWaypoint)
+			{
+				TargetLocation = CurrentBlock->GetRandomWaypointPosition(NextWaypoint);
+			}
+			else
+			{
+				TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(NextWaypoint);
+			}
+		}
+	}
+}
+
+void APato::Wander(float DeltaTime)
+{
+	if (!IsValid(CurrentBlock) || !IsValid(CurrentWaypoint))
+	{
+		return;
+	}
+
+	if (WanderWaitTimer > 0.0f)
+	{
+		WanderWaitTimer -= DeltaTime;
+		return;
+	}
+
+	if (CurrentWaypoint != TargetWaypoint)
+	{
+		if (WaypointPath.IsEmpty())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Pato has no route to target waypoint"));
+			TargetWaypoint = CurrentWaypoint;
+			return;
+		}
+
+		MoveToWaypoint(DeltaTime);
+	}
+	else
+	{
+		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+
+		TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
+		if (!IsValid(TargetWaypoint) || TargetWaypoint == CurrentWaypoint)
+		{
+			return;
+		}
+
+		WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+		if (WaypointPath.IsEmpty())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("No path between selected waypoints"));
+			TargetWaypoint = CurrentWaypoint;
+			return;
+		}
+
+		if (TargetWaypoint == WaypointPath[0])
+		{
+			TargetLocation = CurrentBlock->GetRandomWaypointPosition(WaypointPath[0]);
+		}
+		else
+		{
+			TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]);
+		}
+		//TargetLocation = GetWanderTarget();
+	}
+}
+
 float APato::GetCurrentVelocity() const
 {
 	return CurrentVelocity;
@@ -459,18 +537,77 @@ float APato::GetCurrentVelocity() const
 
 void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 {
-	if (!IsValid(TargetRoom)) return;
-	
-	if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
+	if (!IsValid(TargetRoom))
+	{
+		return;
+	}
+	UWaypointComponent* Door;
+
+	if (CurrentBlock != TargetRoom)
+	{
+		Door = CurrentBlock->GetDoorWaypoint();
+		if (TargetWaypoint != Door)
+		{
+			TargetWaypoint = Door;
+			WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+		}
+
+		if (CurrentWaypoint != TargetWaypoint)
+		{
+			MoveToWaypoint(DeltaTime);
+		}
+		else
+		{
+			MoveToBlock(TargetBlock);
+			if (IsValid(InteractionTarget) && CurrentBlock != Home)
+			{
+				TargetWaypoint = InteractionTarget->TargetWaypoint;
+				WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+			}
+			else if (CurrentBlock == Home)
+			{
+				CurrentState = EPatoState::IDLE;
+				return;
+			}
+		}
+	}
+	else
+	{
+		if (CurrentWaypoint != TargetWaypoint)
+		{
+			MoveToWaypoint(DeltaTime);
+		}
+		else
+		{
+			if (CurrentBlock == Home)
+			{
+				CurrentState = EPatoState::IDLE;
+				TargetBlock = nullptr;
+				return;
+			}
+			if (IsValid(InteractionTarget))
+			{
+				if (InteractionTarget->CurrentWaypoint == InteractionTarget->TargetWaypoint)
+				{
+					CurrentState = EPatoState::INTERACTING;
+					InteractionTimer = 5.0f;
+					InteractionTarget->SetPatoState(EPatoState::INTERACTING);
+					InteractionTarget->InteractionTimer = 5.0f;
+				}
+			}
+		}
+	}
+
+	/*if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
 	{
 		MovePato(DeltaTime, CurrentBlock->GetExitPosition());
 	}
 	else
 	{
 		MoveToBlock(TargetBlock);
-	}
+	}*/
 	
-	if(TargetBlock == CurrentBlock)
+	/*if(TargetBlock == CurrentBlock)
 	{
 		if (FVector::Distance(CurrentLocation, FVector(0.0f, 0.0f, 16.6f)) > ThresholdDistance)
 		{
@@ -490,7 +627,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 				InteractionTarget->InteractionTimer = 5.0f;
 			}
 		}
-	}
+	}*/
 }
 
 void APato::SetHomeBlock(ABlock* Block)
@@ -509,7 +646,41 @@ void APato::SetHomeBlock(ABlock* Block)
 	AttachToActor(Home, FAttachmentTransformRules::KeepRelativeTransform);
 	SetActorRelativeLocation(Home->GetExitPosition());
 	FindNeighbours();
-	TargetLocation = GetWanderTarget();
+
+	CurrentWaypoint = Home->GetDoorWaypoint();
+	if (!IsValid(CurrentWaypoint))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No door waypoint found!"));
+		return;
+	}
+
+	SetActorRelativeLocation(Home->GetActorTransform().InverseTransformPosition(CurrentWaypoint->GetComponentLocation()));
+
+	TargetWaypoint = Home->GetRandomWaypoint();
+	if (!IsValid(TargetWaypoint))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No valid target waypoint found!"));
+		return;
+	}
+
+	WaypointPath = Home->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+	if (WaypointPath.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to generate initial waypoint path!"));
+		return;
+	}
+
+	if (TargetWaypoint == WaypointPath[0])
+	{
+		TargetLocation = Home->GetRandomWaypointPosition(WaypointPath[0]);
+	}
+	else
+	{
+		TargetLocation = Home->GetRandomWaypointInnerPosition(WaypointPath[0]);
+	}
+	//TargetLocation = GetWanderTarget();
+
+	UE_LOG(LogTemp, Warning, TEXT("Pato initialized with %d waypoints"), WaypointPath.Num());
 }
 
 void APato::MoveToBlock(ABlock* Block)
@@ -522,8 +693,36 @@ void APato::MoveToBlock(ABlock* Block)
 
 	CurrentBlock = Block;
 	AttachToActor(CurrentBlock, FAttachmentTransformRules::KeepRelativeTransform);
-	SetActorRelativeLocation(CurrentBlock->GetExitPosition());
-	SetActorRotation(FRotator(0.0f, 0.0f, -90.0f));
+
+	UWaypointComponent* Door = CurrentBlock->GetDoorWaypoint();
+
+	if (!IsValid(Door))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Invalid door waypoint"));
+		return;
+	}
+
+	SetActorRelativeLocation(Door->GetRelativeLocation());
+	//SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
+
+	CurrentWaypoint = CurrentBlock->GetDoorWaypoint();
+	TargetWaypoint = CurrentBlock->GetRandomWaypoint(CurrentWaypoint);
+	WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+
+	if (WaypointPath.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("No waypoint path after changing blocks!"));
+		TargetWaypoint = CurrentWaypoint;
+	}
+
+	if (TargetWaypoint == WaypointPath[0])
+	{
+		TargetLocation = CurrentBlock->GetRandomWaypointPosition(WaypointPath[0]);
+	}
+	else
+	{
+		TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(WaypointPath[0]);
+	}
 }
 
 void APato::ReceiveItem(UItemDefinition* Item)
@@ -608,6 +807,26 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	}
 	//Remove the item added to the Pato from the inventory
 	InventoryReference->RemoveFromInventory(Item);
+}
+
+UWaypointComponent* APato::GetCurrentWaypoint() const
+{
+	return CurrentWaypoint;
+}
+
+void APato::SetCurrentWaypoint(UWaypointComponent* Waypoint)
+{
+	CurrentWaypoint = Waypoint;
+}
+
+UWaypointComponent* APato::GetTargetWaypoint() const
+{
+	return TargetWaypoint;
+}
+
+void APato::SetTargetWaypoint(UWaypointComponent* Waypoint)
+{
+	TargetWaypoint = Waypoint;
 }
 
 // Called to bind functionality to input

@@ -11,8 +11,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class APato;
 class AGridManager;
-class AWaypoint;
-class UBreakerMinigame;
+class UWaypointComponent;
 
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
@@ -48,7 +47,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
 
-	UStaticMeshComponent* GetBlockMesh() const { return BlockMesh; }
+	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
 	FVector GetExitPosition() const;
@@ -57,19 +56,19 @@ public:
 	void AddPatoToBlock(APato* NewPato);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	AWaypoint* GetRandomWaypoint(AWaypoint* CurrentWaypoint = nullptr) const;
+	UWaypointComponent* GetRandomWaypoint(UWaypointComponent* CurrentWaypoint = nullptr) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	FVector GetRandomWaypointPosition(AWaypoint* TargetWaypoint) const;
+	FVector GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	FVector GetRandomWaypointInnerPosition(AWaypoint* TargetWaypoint) const;
+	FVector GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoint) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	AWaypoint* GetDoorWaypoint() const;
+	UWaypointComponent* GetDoorWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
-	TArray<AWaypoint*> GetWaypointPath(AWaypoint* StartWaypoint, AWaypoint* TargetWaypoint) const;
+	TArray<UWaypointComponent*> GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -82,19 +81,7 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<USceneComponent> DoorPosition;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> BlockMesh;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UBreakerMinigame> Breaker;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
+	TObjectPtr<UStaticMeshComponent> Mesh;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -132,8 +119,8 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Pato")
 	FVector2D RoomLowerBounds = FVector2D(0.0f, 0.0f);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
-	TArray<TObjectPtr<AWaypoint>> Waypoints = {};
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Block|Waypoint")
+	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
 	bool StartMinigame = false;
