@@ -92,6 +92,8 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 {
 	if (!IsValid(Pato)) return false;
 
+	UE_LOG(LogTemp, Log, TEXT("Initialize Game Called!!"));
+
 	EPatoState State = Pato->GetPatoState();
 
 	if (State == EPatoState::IDLE)
@@ -180,9 +182,9 @@ void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwi
 		FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
 		if(Location.Z == 16.0f)
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f));
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f)); // 8.0 is OFF
 		else
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f)); // 16.0 is ON
 	}
 
 	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.1f, false);

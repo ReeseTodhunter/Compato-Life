@@ -51,10 +51,16 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!StartMinigame)
+	if (!StartMinigame || !IsValid(Pato))
 		return;
 
-	if (IsValid(Breaker) && Breaker->InitializeGame(Pato))
+	if (!IsValid(Breaker))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Breaker Invalid"));
+		return;
+	}
+
+	if (Breaker->InitializeGame(Pato))
 		StartMinigame = false;
 }
 

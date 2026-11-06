@@ -133,7 +133,7 @@ protected:
 	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
-	bool StartMinigame = false;
+	bool StartMinigame = true;
 
 public:	
 	// Called every frame
