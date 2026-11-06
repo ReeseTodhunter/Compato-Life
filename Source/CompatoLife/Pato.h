@@ -45,6 +45,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	void Init();
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
+	USkeletalMeshComponent* GetPatoMesh() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
 	FST_PatoStats GetPatoStats() const;
 
@@ -220,13 +223,13 @@ protected:
 
 
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TObjectPtr<UWaypointComponent> CurrentWaypoint;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TArray<TObjectPtr<UWaypointComponent>> WaypointPath;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TObjectPtr<UWaypointComponent> TargetWaypoint;
 
 

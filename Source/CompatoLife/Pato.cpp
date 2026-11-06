@@ -123,6 +123,11 @@ void APato::Init()
 	ResetInteractionTimer();
 }
 
+USkeletalMeshComponent* APato::GetPatoMesh() const
+{
+	return PatoMesh;
+}
+
 FST_PatoStats APato::GetPatoStats() const
 {
 	//Getter for the Pato traits structure

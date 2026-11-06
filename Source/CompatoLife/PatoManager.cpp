@@ -64,6 +64,24 @@ void APatoManager::SpawnPato()
 
 	//Set the linked Pato's state to spawned so they don't do anything
 	NewPato->SetPatoState(EPatoState::SPAWNED);
+
+
+	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
+	USkeletalMeshComponent* DraggablePatoMesh = NewDraggablePato->GetPatoMesh();
+
+	if (!Materials.IsEmpty())
+	{
+		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
+
+		if (IsValid(PatoMesh))
+		{
+			PatoMesh->SetMaterial(0, Materials[RandomColorIndex]);
+		}
+		if (IsValid(DraggablePatoMesh))
+		{
+			DraggablePatoMesh->SetMaterial(0, Materials[RandomColorIndex]);
+		}
+	}
 }
 
 
