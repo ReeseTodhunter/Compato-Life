@@ -220,13 +220,13 @@ protected:
 
 
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TObjectPtr<UWaypointComponent> CurrentWaypoint;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TArray<TObjectPtr<UWaypointComponent>> WaypointPath;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
 	TObjectPtr<UWaypointComponent> TargetWaypoint;
 
 
