@@ -138,6 +138,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
 	void ReceiveItem(UItemDefinition* Item);
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
+	TArray<UItemDefinition*> GetEquippedItems() const;
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;

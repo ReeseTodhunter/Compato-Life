@@ -98,7 +98,11 @@ void APato::Tick(float DeltaTime)
 			}
 			else
 			{
+				
+				//==================================================================
 				GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(5);
+				//==================================================================
+				
 				if (GEngine)
 				{
 					const FString PatoName = GetActorLabel();
@@ -812,6 +816,26 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	}
 	//Remove the item added to the Pato from the inventory
 	InventoryReference->RemoveFromInventory(Item);
+}
+
+TArray<UItemDefinition*> APato::GetEquippedItems() const
+{
+	TArray< UItemDefinition*> Items = {};
+
+	if (IsValid(HeadSlot))
+	{
+		Items.AddUnique(HeadSlot);
+	}
+	if (IsValid(TorsoSlot))
+	{
+		Items.AddUnique(TorsoSlot);
+	}
+	if (IsValid(LegSlot))
+	{
+		Items.AddUnique(LegSlot);
+	}
+
+	return Items;
 }
 
 UWaypointComponent* APato::GetCurrentWaypoint() const
