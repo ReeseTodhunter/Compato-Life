@@ -204,7 +204,6 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 		return;
 	}
 
-
 	FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
 	if (Location.Z == 16.0f)

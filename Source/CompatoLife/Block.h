@@ -71,6 +71,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
 	TArray<UWaypointComponent*> GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const;
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Status")
+	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -92,6 +95,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> BlockStatusMesh;
 
 	//====================================================================
 	//======================Variable Declaration==========================

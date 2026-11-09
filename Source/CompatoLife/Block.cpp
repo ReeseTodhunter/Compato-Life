@@ -5,6 +5,7 @@
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
+#include "Components/StaticMeshComponent.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -19,6 +20,10 @@ ABlock::ABlock()
 	//Setup the Block's Mesh component
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
+
+	//Setup the BlockStatusMesh component
+	BlockStatusMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockStatusMesh"));
+	BlockStatusMesh->SetupAttachment(Root);
 
 	// Setup Breaker Minigame Component
 	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
@@ -330,4 +335,11 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 
 	UE_LOG(LogTemp, Error, TEXT("No valid path found between waypoints"));
 	return Path;
+}
+
+void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
+{
+	if (!NewMaterial || !BlockStatusMesh) return;
+
+	BlockStatusMesh->SetMaterial(0, NewMaterial);
 }
