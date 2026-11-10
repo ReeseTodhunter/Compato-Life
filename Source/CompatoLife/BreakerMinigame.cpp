@@ -39,12 +39,15 @@ void UBreakerMinigame::OnLeftClickStarted()
 	if (!IsValid(PC))
 		return;
 
+	if (!IsMinigameInitialized)
+		return;
+
 	FVector RayOrigin;
 	FVector RayDirection;
 
 	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Deprojection failed"));
+		UE_LOG(LogTemp, Warning, TEXT("BREAKERMINIGAME::Deprojection failed"));
 		return;
 	}
 
@@ -92,7 +95,7 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 {
 	if (!IsValid(Pato)) return false;
 
-	UE_LOG(LogTemp, Log, TEXT("Initialize Game Called!!"));
+	IsMinigameActive = true;
 
 	EPatoState State = Pato->GetPatoState();
 
@@ -100,7 +103,10 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 	{
 		for (const auto& BreakerSwitch : BreakerSwitchMesh)
 		{
-			bool flip = FMath::RandRange(0.0 , 1.0) < 0.75f;
+			if (!IsValid(BreakerSwitch))
+				continue;
+
+			bool flip = FMath::FRandRange(0.0f, 1.0f) < 0.75f;
 
 			if (flip)
 				BreakerState[BreakerSwitch] = true;
@@ -110,10 +116,11 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 
 		for (const auto& BreakerSwitch : BreakerSwitchMesh)
 		{
-			if (BreakerState[BreakerSwitch])
-			{
+			if (!IsValid(BreakerSwitch))
+				continue;
+
+			if (BreakerState.FindRef(BreakerSwitch))
 				tempBreakerSwitches.AddUnique(BreakerSwitch);
-			}
 		}
 
 		int32 i = 0;
@@ -133,10 +140,14 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 			return true;
 		}
 		else
+		{
+			IsMinigameActive = false;
 			return false;
+		}
 	}
 	else
 	{
+		IsMinigameActive = false;
 		return false;
 	}
 }
@@ -157,9 +168,9 @@ void UBreakerMinigame::FlipNextSwitch()
 {
 	if (CurrentSwitchIndex >= BreakerSequence.Num())
 	{
-		--CurrentSwitchIndex;
+		CurrentSwitchIndex = BreakerSequence.Num() - 1;
 		GetWorld()->GetTimerManager().ClearTimer(FlipTimer);
-		IsMinigameActive = true;
+		IsMinigameInitialized = true;
 		return;
 	}
 
@@ -168,7 +179,7 @@ void UBreakerMinigame::FlipNextSwitch()
 	if (IsValid(BreakerSwitch))
 	{
 		FVector Location = BreakerSwitch->GetRelativeLocation();
-		BreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+		BreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos));
 	}
 
 	++CurrentSwitchIndex;
@@ -181,10 +192,10 @@ void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwi
 	{
 		FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
-		if(Location.Z == 16.0f)
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f)); // 8.0 is OFF
+		if(Location.Z == OffSwitchPos)
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos)); // 0.8 is OFF
 		else
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f)); // 16.0 is ON
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos)); // 1.6 is ON
 	}
 
 	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.1f, false);
@@ -204,18 +215,16 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 		return;
 	}
 
-
 	FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
-	if (Location.Z == 16.0f)
-		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 8.0f));
+	if (Location.Z == OffSwitchPos)
+		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos));
 	else
-		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, 16.0f));
+		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos));
 }
 
 void UBreakerMinigame::ResolveGame()
 {
 	IsMinigameActive = false;
-
-	UE_LOG(LogTemp, Error, TEXT("!!!!! MINIGAME OVER !!!!!"));
+	IsMinigameInitialized = false;
 }

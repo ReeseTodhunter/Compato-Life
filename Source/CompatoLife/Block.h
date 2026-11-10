@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "InputAction.h"
 #include "Block.generated.h"
 
 //Forward declaration
@@ -71,6 +72,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
 	TArray<UWaypointComponent*> GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const;
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Status")
+	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
+
+	void OnLeftClickStarted();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -92,6 +98,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> BlockStatusMesh;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -133,7 +142,19 @@ protected:
 	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
-	bool StartMinigame = true;
+	float MinigameTimer = 5.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
+	float TimeTillMinigame = 5.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Block|Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	UPROPERTY()
+	APlayerController* PC;
+
+	UPROPERTY()
+	bool BlockStatusActive = false;
 
 public:	
 	// Called every frame
