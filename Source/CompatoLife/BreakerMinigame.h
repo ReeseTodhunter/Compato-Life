@@ -24,13 +24,27 @@ public:
 	//==========================Public Function===========================
 	//====================================================================
 
+	UFUNCTION()
 	void InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes);
-
+	
+	UFUNCTION()
 	bool InitializeGame(APato* Pato);
 
+	UFUNCTION()
 	bool SetupInitialFlips();
 
+	UFUNCTION()
 	bool GetIsMinigameActive() { return IsMinigameActive; };
+
+
+	UFUNCTION()
+	void FlipNextSwitch();
+
+	UFUNCTION()
+	void OnLeftClickStarted();
+
+	UFUNCTION()
+	void ResolveGame();
 
 protected:
 	// Called when the game starts
@@ -79,12 +93,6 @@ protected:
 	//====================================================================
 	//========================Protected Functions=========================
 	//====================================================================
-
-	void FlipNextSwitch();
-
-	void OnLeftClickStarted();
-
-	void ResolveGame();
 
 	void SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch);
 

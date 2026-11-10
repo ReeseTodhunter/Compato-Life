@@ -21,8 +21,8 @@ ABlock::ABlock()
 	SetRootComponent(Root);
 
 	//Setup the Block's Mesh component
-	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
-	Mesh->SetupAttachment(Root);
+	BlockMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockMesh"));
+	BlockMesh->SetupAttachment(Root);
 
 	//Setup the BlockStatusMesh component
 	BlockStatusMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockStatusMesh"));
@@ -50,8 +50,7 @@ void ABlock::BeginPlay()
 
 	GetComponents<UWaypointComponent>(Waypoints);
 
-	if (IsValid(Breaker))
-		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
+	InitializeMinigames();
 
 	BlockStatusMesh->ToggleVisibility();
 
@@ -73,7 +72,7 @@ void ABlock::Tick(float DeltaTime)
 
 	if (!IsValid(Breaker))
 	{
-		UE_LOG(LogTemp, Error, TEXT("Breaker Invalid"));
+		UE_LOG(LogTemp, Error, TEXT("BLOCK::Breaker Invalid"));
 		return;
 	}
 
@@ -146,6 +145,12 @@ void ABlock::OnLeftClickStarted()
 			}
 		}
 	}
+}
+
+void ABlock::InitializeMinigames()
+{
+	if (IsValid(Breaker))
+		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
 }
 
 void ABlock::MinigameZoom(FVector ZoomLocation)

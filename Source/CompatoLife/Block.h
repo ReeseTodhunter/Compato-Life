@@ -49,7 +49,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
 
-	UStaticMeshComponent* GetBlockMesh() const { return Mesh; }
+	UStaticMeshComponent* GetBlockMesh() const { return BlockMesh; }
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Pato")
 	FVector GetExitPosition() const;
@@ -81,6 +81,9 @@ public:
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
 
+	UFUNCTION()
+	void InitializeMinigames();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -92,7 +95,7 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> Mesh;
+	TObjectPtr<UStaticMeshComponent> BlockMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBreakerMinigame> Breaker;
