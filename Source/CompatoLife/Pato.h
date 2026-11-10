@@ -15,7 +15,6 @@ class ABlock;
 class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
-class APatoManager;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -45,9 +44,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	void Init();
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
-	void SetPatoManager(APatoManager* Manager);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	USkeletalMeshComponent* GetPatoMesh() const;
@@ -142,9 +138,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
 	void ReceiveItem(UItemDefinition* Item);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
-	TArray<UItemDefinition*> GetEquippedItems() const;
-
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -165,13 +158,10 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
-	EPatoState CurrentState = EPatoState::SPAWNED;
+	EPatoState CurrentState = EPatoState::IDLE;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<ABlock> Home = nullptr;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
-	TObjectPtr<APatoManager> PatoManager = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<UInventory> InventoryReference = nullptr;

@@ -30,6 +30,8 @@ public:
 
 	bool SetupInitialFlips();
 
+	bool GetIsMinigameActive() { return IsMinigameActive; };
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -38,7 +40,7 @@ protected:
 	//=======================Variables Declaration========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, Category = "Input")
+	UPROPERTY(EditAnywhere, Category = "Breaker|Input")
 	TObjectPtr<UInputAction> IA_LeftClick;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
@@ -47,16 +49,31 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
 	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSwitchMesh;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
+	float OffSwitchPos = 1.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
+	float OnSwitchPos = 0.8f;
+
+	UPROPERTY()
 	TMap<TObjectPtr<UStaticMeshComponent>, bool> BreakerState;
 
+	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> BreakerSequence;
 
+	UPROPERTY()
 	bool IsMinigameActive = false;
 
-	APlayerController* PC;
+	UPROPERTY()
+	bool IsMinigameInitialized = false;
 
+	UPROPERTY()
+	APlayerController* PC;
+	
+	UPROPERTY()
 	int32 CurrentSwitchIndex = 0;
 
+	UPROPERTY()
 	FTimerHandle FlipTimer;
 
 	//====================================================================
