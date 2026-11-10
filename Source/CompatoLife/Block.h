@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "InputAction.h"
 #include "Block.generated.h"
 
 //Forward declaration
@@ -74,6 +75,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Status")
 	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
 
+	void OnLeftClickStarted();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -139,10 +142,19 @@ protected:
 	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
-	float MinigameTimer = 30.0f;
+	float MinigameTimer = 5.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
-	float TimeTillMinigame = 30.0f;
+	float TimeTillMinigame = 5.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Block|Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	UPROPERTY()
+	APlayerController* PC;
+
+	UPROPERTY()
+	bool BlockStatusActive = false;
 
 public:	
 	// Called every frame

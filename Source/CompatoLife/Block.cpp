@@ -6,6 +6,9 @@
 #include "GridManager.h"
 #include "WaypointComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -49,6 +52,15 @@ void ABlock::BeginPlay()
 
 	if (IsValid(Breaker))
 		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
+
+	BlockStatusMesh->ToggleVisibility();
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &ABlock::OnLeftClickStarted);
+	}
 }
 
 // Called every frame
@@ -65,6 +77,9 @@ void ABlock::Tick(float DeltaTime)
 		return;
 	}
 
+	if (BlockStatusActive)
+		return;
+
 	if (Breaker->GetIsMinigameActive())
 		return;
 
@@ -73,12 +88,55 @@ void ABlock::Tick(float DeltaTime)
 
 	if (TimeTillMinigame <= 0)
 	{
-		if(Breaker->InitializeGame(Pato))
-			TimeTillMinigame = MinigameTimer;
+		BlockStatusMesh->ToggleVisibility();
+		BlockStatusActive = true;
 	}
 	else
 	{
 		TimeTillMinigame -= DeltaTime;
+	}
+}
+
+void ABlock::OnLeftClickStarted()
+{
+	if (!BlockStatusActive)
+		return;
+
+	if (!IsValid(PC))
+		return;
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
+		return;
+	}
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+
+	FHitResult Hit;
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
+	{
+		UStaticMeshComponent* HitObject = Cast<UStaticMeshComponent>(Hit.GetComponent());
+		
+		if (HitObject == Mesh)
+		{
+			BlockStatusMesh->ToggleVisibility();
+
+			if (Breaker->InitializeGame(Pato))
+			{
+				BlockStatusActive = false;
+				TimeTillMinigame = MinigameTimer;
+			}
+			else
+			{
+				BlockStatusMesh->ToggleVisibility();
+				BlockStatusActive = true;
+			}
+		}
 	}
 }
 
