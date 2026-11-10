@@ -1,0 +1,438 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "GridManager.h"
+#include "EnhancedInputComponent.h"
+#include "Math/Plane.h"
+#include "Math/UnrealMathUtility.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "Block.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
+
+// Sets default values
+AGridManager::AGridManager()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+}
+
+// Called when the game starts or when spawned
+void AGridManager::BeginPlay()
+{
+	Super::BeginPlay();
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
+	{
+		for (int32 j = 0; j < 4; ++j)
+		{
+			AddBlockAtCell(FIntPoint(i, j));
+		}
+	}
+
+	for (const auto& Block : Blocks)
+	{
+		if (IsValid(Block.Value))
+		{
+			Block.Value->FindNeighbours();
+		}
+	}
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started,this, &AGridManager::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGridManager::OnLeftClickCompleted);
+	}	
+}
+
+// Called every frame
+void AGridManager::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (IsDragging)
+		RefreshDraggingBlockVisual();
+
+}
+
+// Helper to get where mouse is pointing on Grid
+bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection)
+{
+	if (!IsValid(PC))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("PC is invalid"));
+		return false;
+	}
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	float MouseX = 0.0f;
+	float MouseY = 0.0f;
+
+	if (!PC->GetMousePosition(MouseX, MouseY))
+		return false;
+
+	if (!PC->DeprojectScreenPositionToWorld(MouseX, MouseY, RayOrigin, RayDirection))
+		return false;
+
+	FVector PlaneNormal = FVector(0, 1, 0);//GetActorTransform().TransformVectorNoScale(FVector::YAxisVector).GetSafeNormal()
+
+	float Denominator = FVector::DotProduct(RayDirection, PlaneNormal);
+
+	if (FMath::IsNearlyZero(Denominator))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Ray is parallel to plane"));
+		return false;
+	}
+
+	float Distance = FVector::DotProduct(PlanePoint - RayOrigin, PlaneNormal) / Denominator;
+
+	if (Distance < 0.0f)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Intersection is behind camera"));
+		return false;
+	}
+
+	FPlane GridPlane(PlanePoint, PlaneNormal);
+
+	OutIntersection = FMath::RayPlaneIntersection(RayOrigin, RayDirection, GridPlane);
+
+	OutIntersection -= GetActorUpVector() * 99.9f;
+
+	return true;
+}
+
+
+FVector AGridManager::GetInteractionPlane() const
+{
+	FVector PlaneNormal = GetActorTransform().TransformVectorNoScale(FVector::YAxisVector).GetSafeNormal();
+	return GetActorLocation() - PlaneNormal * PlaneOffset;
+}
+
+void AGridManager::OnLeftClickStarted()
+{
+	FVector Intersection;
+
+	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
+		return;
+
+	FIntPoint GridPos = WorldToGrid(Intersection);
+
+	SelectedBlock = GetBlockAtPos(GridPos);
+
+	if (IsValid(SelectedBlock) && isBuildMode)
+	{
+		OriginalLocation = SelectedBlock->GetActorLocation();
+		DragOffset = OriginalLocation - Intersection;
+		DragOffset.Y -= 200.0f;
+		IsDragging = true;
+	}
+	else
+	{
+		SelectedBlock = nullptr;
+		IsDragging = false;
+	}
+}
+
+void AGridManager::OnLeftClickCompleted()
+{
+	if (!isBuildMode || !IsValid(SelectedBlock))
+	{
+		SelectedBlock = nullptr;
+		IsDragging = false;
+		OriginalLocation = FVector::ZeroVector;
+		DragOffset = FVector::ZeroVector;
+		return;
+	}
+
+	ABlock* DraggedBlock = SelectedBlock;
+
+	FVector Intersection;
+
+	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
+	{
+		UpdateBlockLocation(DraggedBlock);
+		SelectedBlock = nullptr;
+		IsDragging = false;
+		OriginalLocation = FVector::ZeroVector;
+		DragOffset = FVector::ZeroVector;
+		return;
+	}
+
+	FIntPoint TargetPos = WorldToGrid(Intersection);
+
+	ABlock* TargetBlock = GetBlockAtPos(TargetPos);
+
+	if (IsValid(TargetBlock))
+	{
+		SwapBlocks(DraggedBlock, TargetBlock);
+	}
+	else if (SwapBlockEmpty(DraggedBlock, TargetPos))
+	{
+		UpdateBlockLocation(DraggedBlock);
+	}
+
+	if (IsValid(DraggedBlock))
+		UpdateBlockLocation(DraggedBlock);
+
+	SelectedBlock = nullptr;
+	IsDragging = false;
+	OriginalLocation = FVector::ZeroVector;
+	DragOffset = FVector::ZeroVector;
+}
+
+FIntPoint AGridManager::WorldToGrid(FVector WorldPos)
+{
+	FVector LocalPos = GetActorTransform().InverseTransformPosition(WorldPos);
+
+	float X = LocalPos.X;
+	float Y = LocalPos.Z;
+
+	int32 GridX = FMath::RoundToInt32(X / (CellSize * 1.17)); // * by 1.17 to account for object dimensions
+	int32 GridY = FMath::RoundToInt32(Y / CellSize);
+
+	return FIntPoint(GridX, GridY);
+}
+
+FVector AGridManager::GridToWorld(FIntPoint GridPos)
+{
+	float WorldX = (GridPos.X * 1.17 * CellSize);
+	float WorldY = (GridPos.Y * CellSize);
+
+	FVector BlocKPos = FVector(WorldX, 0, WorldY);
+	FVector WorldPos = GetActorTransform().TransformPosition(BlocKPos);
+
+	return WorldPos;
+}
+
+
+bool AGridManager::IsGridSpaceOccupied(FIntPoint Coordinates) const
+{
+	return IsValid(GetBlockAtPos(Coordinates));
+}
+
+ABlock* AGridManager::GetBlockAtPos(FIntPoint Coordinates) const
+{
+	ABlock* const* FoundBlock = Blocks.Find(Coordinates);
+
+	if (FoundBlock && IsValid(*FoundBlock))
+		return *FoundBlock;
+
+	return nullptr;
+}
+
+bool AGridManager::IsBlockPlaceable(FIntPoint Coordinates) const
+{
+	// Checks whether the grid coordinates are outside the valid bounds
+	// Blocks cannot be placed below Y = 0 and the horizontal bounds are calculated
+	// from the difference between the maximum and minimum grid widths these split
+	// evenly across both sides of the initial grid width. The right extension
+	// starts at X = MinGridWidth - 1 while the left extension starts at X = 0
+	if ((Coordinates.Y < 0) || (Coordinates.X > (((MinMaxGridWidth.Y - MinMaxGridWidth.X) / 2) + (MinMaxGridWidth.X - 1))) || (Coordinates.X < (0 - ((MinMaxGridWidth.Y - MinMaxGridWidth.X) / 2))))
+		return false;
+
+	if (IsGridSpaceOccupied(Coordinates))
+		return false;
+
+	if (Coordinates.Y == 0)
+		return true;
+		if ((IsGridSpaceOccupied(FIntPoint(Coordinates.X - 1, Coordinates.Y))) || (IsGridSpaceOccupied(FIntPoint(Coordinates.X + 1, Coordinates.Y))))
+			return true;
+		else if (IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y - 1)) || IsGridSpaceOccupied(FIntPoint(Coordinates.X, Coordinates.Y + 1)))
+			return true;
+		else
+			return false;
+}
+
+void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
+{
+	if (IsGridSpaceOccupied(Coordinates))
+		return;
+
+	FVector WorldPos = GridToWorld(Coordinates);
+	FTransform SpawnTransform(FRotator::ZeroRotator, WorldPos, FVector(1.0f, 1.0f, 1.0f));
+	ABlock* SpawnedBlock = GetWorld()->SpawnActor<ABlock>(BlockClass, SpawnTransform);
+
+	if (!SpawnedBlock)
+		return;
+
+	if (SpawnedBlock)
+	{
+		SpawnedBlock->InitializeBlock(NextBlockID, Coordinates, this);
+		++NextBlockID;
+	}
+	
+	Blocks.Add(FIntPoint(Coordinates), SpawnedBlock);
+
+	if (Materials.Num() > 0 && IsValid(SpawnedBlock->GetBlockMesh()))
+	{
+		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
+		SpawnedBlock->GetBlockMesh()->SetMaterial(2, Materials[RandomColorIndex]);
+	}
+}
+
+void AGridManager::SwapBlocks(ABlock* A, ABlock* B)
+{
+	if (!IsValid(A) || !IsValid(B) || A == B)
+		return;
+
+	TArray<ABlock*> AffectedBlocks;
+
+	// Collect A and its neighbours before swapping
+	AffectedBlocks.AddUnique(A);
+	AffectedBlocks.AddUnique(B);
+
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	FIntPoint PosA = A->GetGridPos();
+	FIntPoint PosB = B->GetGridPos();
+
+	// Update blocks
+	Blocks.Add(PosA, B);
+	Blocks.Add(PosB, A);
+	B->SetGridPos(PosA);
+	A->SetGridPos(PosB);
+
+	UpdateBlockLocation(A);
+	UpdateBlockLocation(B);
+
+	// Collect A and its neighbours after swapping
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	// Refresh neighbours for every affected block
+	for (ABlock* Block : AffectedBlocks)
+	{
+		if (IsValid(Block))
+			Block->FindNeighbours();
+	}
+
+	SelectedBlock = nullptr;
+}
+
+bool AGridManager::SwapBlockEmpty(ABlock* A, FIntPoint Destination)
+{
+	if (!IsValid(A))
+		return false;
+
+	FIntPoint OldPos = A->GetGridPos();
+
+	if (OldPos == Destination)
+		return false;
+
+	Blocks.Remove(OldPos);
+
+	//Removing from original shouldnt break placement rules
+	TArray<ABlock*> AffectedBlocks;
+	
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		TSet<ABlock*> VisitedBlocks;
+		if (!CheckHasReachedGround(Neighbour, A, VisitedBlocks))
+		{
+			Blocks.Add(OldPos, A);
+			return false;
+		}
+	}
+
+	// The destination must be placeable
+	if (!IsBlockPlaceable(Destination))
+	{
+		Blocks.Add(OldPos, A);
+		return false;
+	}
+
+	// Collect the block and its neighbours
+	AffectedBlocks.Empty();
+	AffectedBlocks.AddUnique(A);
+
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	// Update the block's grid position and cell data
+	Blocks.Add(Destination, A);
+	A->SetGridPos(Destination);
+
+	UpdateBlockLocation(A);
+
+	// Collect the block and its neighbours
+	for (ABlock* Neighbour : A->FindNeighbours())
+	{
+		if (IsValid(Neighbour))
+			AffectedBlocks.AddUnique(Neighbour);
+	}
+
+	// Refresh neighbour data for every affected block
+	for (ABlock* Block : AffectedBlocks)
+	{
+		if (IsValid(Block))
+			Block->FindNeighbours();
+	}
+
+	SelectedBlock = nullptr;
+	return true;
+}
+
+bool AGridManager::CheckHasReachedGround(ABlock* CurrentBlock, ABlock* RemovedBlock, TSet<ABlock*>& VisitedBlocks)
+{
+	if (!IsValid(CurrentBlock))
+		return false;
+
+	if (CurrentBlock == RemovedBlock)
+		return false;
+	
+	if (VisitedBlocks.Contains(CurrentBlock))
+		return false;
+
+	//Check if block is at 0
+	if (CurrentBlock->GetGridPos().Y == 0)
+		return true;
+
+	//Add to Visited to avoid revisting same blocks through other checks
+	VisitedBlocks.Add(CurrentBlock);
+
+	for (ABlock* Neighbour : CurrentBlock->FindNeighbours())
+	{
+		if (CheckHasReachedGround(Neighbour, RemovedBlock, VisitedBlocks))//Does Check for each neighbour that sprawls into its own checks untill it reaches the ground if, it cant it will return false
+			return true;
+	}
+
+	return false;
+}
+
+void AGridManager::UpdateBlockLocation(ABlock* Block)
+{
+	if (!IsValid(Block))
+		return;
+
+	FVector WorldPos = GridToWorld(Block->GetGridPos());
+
+	Block->SetActorLocation(WorldPos);
+}
+
+void AGridManager::RefreshDraggingBlockVisual()
+{
+	if (!IsDragging || !IsValid(SelectedBlock))
+		return;
+
+	FVector Intersection;
+
+	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))
+		return;
+
+	SelectedBlock->SetActorLocation(Intersection + DragOffset);
+}

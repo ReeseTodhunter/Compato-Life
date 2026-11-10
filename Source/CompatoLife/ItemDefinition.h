@@ -1,0 +1,42 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "ItemTypes.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "Materials/MaterialInterface.h"
+#include "ItemDefinition.generated.h"
+
+/**
+ * 
+ */
+UCLASS(BlueprintType, Blueprintable)
+class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+	public:
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		FName ItemName;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		bool IsSpecial = false;
+		
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		TObjectPtr<UStaticMesh> ItemModel = nullptr;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		TObjectPtr<UTexture2D> ItemTexture = nullptr;
+		
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		TArray<TObjectPtr<UMaterialInterface>> ItemMaterialOverrides;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		EItemType ItemType = EItemType::Head;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		int32 MaxStackSize = 64;
+};

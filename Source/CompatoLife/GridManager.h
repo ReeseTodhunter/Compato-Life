@@ -1,0 +1,120 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Components/BoxComponent.h"
+#include "InputAction.h"
+#include "ST_GridCell.h"
+#include "Block.h"
+#include "GridManager.generated.h"
+
+UCLASS()
+class COMPATOLIFE_API AGridManager : public AActor
+{
+	GENERATED_BODY()
+	
+public:	
+	// Sets default values for this actor's properties
+	AGridManager();
+
+	//=================================================
+	//--------------------VARIABLES--------------------
+	//=================================================
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	bool isBuildMode = false;
+
+	//=================================================
+	//--------------------FUCNTIONS--------------------
+	//=================================================
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	FIntPoint WorldToGrid(FVector WorldPos);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	FVector GridToWorld(FIntPoint GridPos);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	ABlock* GetBlockAtPos(FIntPoint Coordinates) const;
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool IsBlockPlaceable(FIntPoint Coordinates) const;
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool IsGridSpaceOccupied(FIntPoint Coordinates) const;
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void AddBlockAtCell(FIntPoint Coordinates);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void SwapBlocks(ABlock* A, ABlock* B);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool SwapBlockEmpty(ABlock* A, FIntPoint Destination);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	void UpdateBlockLocation(ABlock* Block);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool CheckHasReachedGround(ABlock* CurrentBlock, ABlock* RemovedBlock, TSet<ABlock*>& VisitedBlocks);
+	
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection);
+
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	FVector GetInteractionPlane() const;
+
+	void RefreshDraggingBlockVisual();
+
+	void OnLeftClickStarted();
+
+	void OnLeftClickCompleted();
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+	//=================================================
+	//--------------------VARIABLES--------------------
+	//=================================================
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
+	TSubclassOf<ABlock> BlockClass;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GridManager")
+	TMap<FIntPoint, ABlock*> Blocks;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TArray<UMaterialInterface*> Materials;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	float CellSize = 200.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	FIntPoint MinMaxGridWidth = FIntPoint(5, 9); // Always make sure the Min and Max GridWidth are the same type (Odd / Even)
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	float PlaneOffset = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	ABlock* SelectedBlock = nullptr;
+
+	int32 NextBlockID = 0;
+
+	bool IsDragging = false;
+
+	APlayerController* PC;
+
+	FVector OriginalLocation = FVector::ZeroVector;
+	
+	FVector DragOffset = FVector::ZeroVector;
+
+public:	
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
+};

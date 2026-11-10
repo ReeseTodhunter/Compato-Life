@@ -1,0 +1,416 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#include "Block.h"
+#include "BreakerMinigame.h"
+#include "Pato.h"
+#include "GridManager.h"
+#include "WaypointComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
+
+// Sets default values
+ABlock::ABlock()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	//Setup the scene root
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+
+	//Setup the Block's Mesh component
+	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+	Mesh->SetupAttachment(Root);
+
+	//Setup the BlockStatusMesh component
+	BlockStatusMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockStatusMesh"));
+	BlockStatusMesh->SetupAttachment(Root);
+
+	// Setup Breaker Minigame Component
+	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
+
+	// Setup Breaker Minigame Meshes
+	BreakerBoardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BreakerBoard"));
+	BreakerBoardMesh->SetupAttachment(Root);
+
+	for (int32 i = 0; i < 4; i++)
+	{
+		UStaticMeshComponent* Switch = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("BreakerSwitch_%d"), i));
+		Switch->SetupAttachment(BreakerBoardMesh);
+		BreakerSwitchMesh.Add(Switch);
+	}
+}
+
+// Called when the game starts or when spawned
+void ABlock::BeginPlay()
+{
+	Super::BeginPlay();
+
+	GetComponents<UWaypointComponent>(Waypoints);
+
+	if (IsValid(Breaker))
+		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
+
+	BlockStatusMesh->ToggleVisibility();
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &ABlock::OnLeftClickStarted);
+	}
+}
+
+// Called every frame
+void ABlock::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (!IsValid(Pato))
+		return;
+
+	if (!IsValid(Breaker))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Breaker Invalid"));
+		return;
+	}
+
+	if (BlockStatusActive)
+		return;
+
+	if (Breaker->GetIsMinigameActive())
+		return;
+
+	if (Pato->GetPatoState() != EPatoState::IDLE)
+		return;
+
+	if (TimeTillMinigame <= 0)
+	{
+		BlockStatusMesh->ToggleVisibility();
+		BlockStatusActive = true;
+	}
+	else
+	{
+		TimeTillMinigame -= DeltaTime;
+	}
+}
+
+void ABlock::OnLeftClickStarted()
+{
+	if (!BlockStatusActive)
+		return;
+
+	if (!IsValid(PC))
+		return;
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
+		return;
+	}
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+
+	FHitResult Hit;
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
+	{
+		UStaticMeshComponent* HitObject = Cast<UStaticMeshComponent>(Hit.GetComponent());
+		
+		if (HitObject == Mesh)
+		{
+			BlockStatusMesh->ToggleVisibility();
+
+			if (Breaker->InitializeGame(Pato))
+			{
+				BlockStatusActive = false;
+				TimeTillMinigame = MinigameTimer;
+			}
+			else
+			{
+				BlockStatusMesh->ToggleVisibility();
+				BlockStatusActive = true;
+			}
+		}
+	}
+}
+
+APato* ABlock::GetPato() const
+{
+	return Pato;
+}
+
+TArray<ABlock*> ABlock::GetNeighbours() const
+{
+	TArray<ABlock*> Neighbours;
+
+	for (const TObjectPtr<ABlock>& Block : NeighbouringBlocks)
+	{
+		Neighbours.Add(Block);
+	}
+
+	return Neighbours;
+}
+
+void ABlock::InitializeBlock(int32 InBlockID, FIntPoint InGridPos, AGridManager* InGridManager)
+{
+	BlockID = InBlockID;
+	GridPos = InGridPos;
+	GridManager = InGridManager;
+}
+
+TArray<ABlock*> ABlock::FindNeighbours()
+{
+	NeighbouringBlocks.Empty();
+
+	if (NeighbourOffsets.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("No neighbour offsets set on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	if (GridManager == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No reference to GridManager on the block!"));
+		return TArray<ABlock*>{};
+	}
+
+	for (int i = 0; i < NeighbourOffsets.Num(); ++i)
+	{
+		FIntPoint TempPosition = NeighbourOffsets[i] + GridPos;
+		ABlock* Block = GridManager->GetBlockAtPos(TempPosition);
+		if (Block != nullptr)
+		{
+			NeighbouringBlocks.Add(Block);
+		}
+	}
+
+	if (IsValid(Pato))
+	{
+		Pato->FindNeighbours();
+		return NeighbouringBlocks;
+	}
+	return NeighbouringBlocks;
+}
+
+void ABlock::AddPatoToBlock(APato* NewPato)
+{
+	if (!IsValid(NewPato))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Adding Invalid Pato to Block!"));
+		return;
+	}
+	Pato = NewPato;
+	Pato->SetHomeBlock(this);
+	Pato->FindNeighbours();
+
+	for (ABlock* NeighbourBlock : GetNeighbours())
+	{
+		if (!IsValid(NeighbourBlock))
+		{
+			continue;
+		}
+
+		APato* NeighbourPato = NeighbourBlock->GetPato();
+
+		if (IsValid(NeighbourPato))
+		{
+			NeighbourPato->FindNeighbours();
+		}
+	}
+}
+
+FVector ABlock::GetRandomPositionInBlock() const
+{
+	float RandX = FMath::FRandRange(RoomLowerBounds.X, RoomUpperBounds.X);
+	float RandY = FMath::FRandRange(RoomLowerBounds.Y, RoomUpperBounds.Y);
+
+	return FVector(RandX, RandY, FloorOffset);
+}
+
+FVector ABlock::GetExitPosition() const
+{
+	return ExitPos;
+}
+
+UWaypointComponent* ABlock::GetRandomWaypoint(UWaypointComponent* CurrentWaypoint) const
+{
+	TArray<TObjectPtr<UWaypointComponent>> ResultArray = {};
+	for (UWaypointComponent* Waypoint : Waypoints)
+	{
+		if (Waypoint->GetWaypointType() != EWaypointType::TRANSITION && Waypoint->GetWaypointType() != EWaypointType::DOOR && Waypoint != CurrentWaypoint)
+		{
+			ResultArray.AddUnique(Waypoint);
+		}
+	}
+
+	if (ResultArray.Num() < 1)
+	{
+		if (IsValid(CurrentWaypoint))
+		{
+			return CurrentWaypoint;
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to find any vaild waypoints in block and current waypoint invalid"));
+			return nullptr;
+		}
+	}
+
+	const int32 RandomIndex = FMath::RandRange(0, ResultArray.Num() - 1);
+	return ResultArray[RandomIndex];
+}
+
+FVector ABlock::GetRandomWaypointPosition(UWaypointComponent* TargetWaypoint) const
+{
+	if (!IsValid(TargetWaypoint))
+	{
+		return FVector(0.0f, 0.0f, FloorOffset);
+	}
+
+	// Generate a random position within the waypoint radius
+	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetRadius());
+
+	// Convert waypoint position into Block local space
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetComponentLocation());
+
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
+}
+
+FVector ABlock::GetRandomWaypointInnerPosition(UWaypointComponent* TargetWaypoint) const
+{
+	if (!IsValid(TargetWaypoint))
+	{
+		return FVector(0.0f, 0.0f, FloorOffset);
+	}
+
+	// Generate a random position within the waypoint radius
+	const FVector2D RandomOffset = FMath::RandPointInCircle(TargetWaypoint->GetInnerRadius());
+
+	// Convert waypoint position into Block local space
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(TargetWaypoint->GetComponentLocation());
+
+	return LocalWaypointPosition + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
+}
+
+UWaypointComponent* ABlock::GetDoorWaypoint() const
+{
+	for (UWaypointComponent* Waypoint : Waypoints)
+	{
+		if (IsValid(Waypoint) && Waypoint->GetWaypointType() == EWaypointType::DOOR)
+		{
+			return Waypoint;
+		}
+	}
+	
+	UE_LOG(LogTemp, Error, TEXT("Failed to get a valid door waypoint"));
+	return nullptr;
+}
+
+TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const
+{
+	TArray<UWaypointComponent*> Path = {};
+
+	//Check the passed in waypoints are valid and are in the block
+	if (!IsValid(StartWaypoint) || !IsValid(TargetWaypoint) || !Waypoints.Contains(StartWaypoint) || !Waypoints.Contains(TargetWaypoint))
+	{
+		return Path;
+	}
+
+	//Waypoints to evaluate
+	TArray<UWaypointComponent*> ToEvaluate;
+	ToEvaluate.Add(StartWaypoint);
+
+	//Evaluated Waypoints
+	TSet<UWaypointComponent*> EvaluatedWaypoints;
+
+	//Previous waypoint along the best route
+	TMap<UWaypointComponent*, UWaypointComponent*> PreviousWaypoint;
+
+	//Actual distance travelled from the start
+	TMap<UWaypointComponent*, float> GScore;
+	GScore.Add(StartWaypoint, 0.0f);
+
+	//Estimated total distance to the destination
+	TMap<UWaypointComponent*, float> FScore;
+	FScore.Add(StartWaypoint, FVector::Dist2D(StartWaypoint->GetComponentLocation(), TargetWaypoint->GetComponentLocation()));
+
+	while (!ToEvaluate.IsEmpty())
+	{
+		// Find waypoint with lowest estimated total cost
+		UWaypointComponent* Current = ToEvaluate[0];
+
+		for (UWaypointComponent* Waypoint : ToEvaluate)
+		{
+			if (FScore.FindRef(Waypoint) <
+				FScore.FindRef(Current))
+			{
+				Current = Waypoint;
+			}
+		}
+
+		// Destination reached: reconstruct the path
+		if (Current == TargetWaypoint)
+		{
+			Path.Add(Current);
+
+			while (UWaypointComponent** Previous = PreviousWaypoint.Find(Current))
+			{
+				Current = *Previous;
+				Path.Insert(Current, 0);
+			}
+
+			return Path;
+		}
+
+		ToEvaluate.Remove(Current);
+		EvaluatedWaypoints.Add(Current);
+
+		// Examine every connected waypoint
+		for (UWaypointComponent* Neighbour :	Current->GetConnectedWaypoints())
+		{
+			if (!IsValid(Neighbour) || !Waypoints.Contains(Neighbour) || EvaluatedWaypoints.Contains(Neighbour))
+			{
+				continue;
+			}
+
+			// Distance from start through Current to Neighbour
+			const float TentativeGScore = GScore.FindRef(Current) + FVector::Dist2D(Current->GetComponentLocation(), Neighbour->GetComponentLocation());
+
+			// Ignore routes that are not improvements
+			const float* ExistingGScore = GScore.Find(Neighbour);
+
+			if (ExistingGScore && TentativeGScore >= *ExistingGScore)
+			{
+				continue;
+			}
+
+			// Found a better route to this waypoint
+			PreviousWaypoint.Add(Neighbour, Current);
+			GScore.Add(Neighbour, TentativeGScore);
+
+			// Estimate distance remaining to destination
+			const float HScore = FVector::Dist2D(Neighbour->GetComponentLocation(), TargetWaypoint->GetComponentLocation());
+
+			FScore.Add(Neighbour, TentativeGScore + HScore);
+
+			// Add neighbour to be evaluated
+			ToEvaluate.AddUnique(Neighbour);
+		}
+	}
+
+	UE_LOG(LogTemp, Error, TEXT("No valid path found between waypoints"));
+	return Path;
+}
+
+void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
+{
+	if (!NewMaterial || !BlockStatusMesh) return;
+
+	BlockStatusMesh->SetMaterial(0, NewMaterial);
+}
