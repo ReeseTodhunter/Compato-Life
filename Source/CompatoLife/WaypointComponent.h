@@ -15,7 +15,8 @@ enum class EWaypointType : uint8
 	BEDROOM,
 	MISC,
 	DOOR,
-	TRANSITION
+	TRANSITION,
+	ANY
 };
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )

@@ -9,6 +9,7 @@
 class APato;
 class ABlock;
 class DraggablePato;
+class UInteraction;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor
@@ -49,6 +50,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void ClearPatoQueue();
 
+	UFUNCTION(BlueprintCallable, Category = "Interaction")
+	UInteraction* GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -77,6 +80,18 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	float QueueOffset = 50.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
+	TArray<TObjectPtr<UInteraction>> NeutralInteractions = {};
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
+	TArray<TObjectPtr<UInteraction>> GoodInteractions = {};
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
+	TArray<TObjectPtr<UInteraction>> BadInteractions = {};
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
+	TMap<TObjectPtr<UItemDefinition>, TObjectPtr<UInteraction>> SpecialInteractions = {};
 
 public:	
 	// Called every frame

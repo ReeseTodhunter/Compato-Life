@@ -5,10 +5,6 @@
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "GameFramework/PlayerController.h"
-#include "EnhancedInputComponent.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -23,10 +19,6 @@ ABlock::ABlock()
 	//Setup the Block's Mesh component
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Root);
-
-	//Setup the BlockStatusMesh component
-	BlockStatusMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockStatusMesh"));
-	BlockStatusMesh->SetupAttachment(Root);
 
 	// Setup Breaker Minigame Component
 	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
@@ -52,15 +44,6 @@ void ABlock::BeginPlay()
 
 	if (IsValid(Breaker))
 		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
-
-	BlockStatusMesh->ToggleVisibility();
-
-	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
-	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &ABlock::OnLeftClickStarted);
-	}
 }
 
 // Called every frame
@@ -68,7 +51,7 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!IsValid(Pato))
+	if (!StartMinigame || !IsValid(Pato))
 		return;
 
 	if (!IsValid(Breaker))
@@ -77,67 +60,8 @@ void ABlock::Tick(float DeltaTime)
 		return;
 	}
 
-	if (BlockStatusActive)
-		return;
-
-	if (Breaker->GetIsMinigameActive())
-		return;
-
-	if (Pato->GetPatoState() != EPatoState::IDLE)
-		return;
-
-	if (TimeTillMinigame <= 0)
-	{
-		BlockStatusMesh->ToggleVisibility();
-		BlockStatusActive = true;
-	}
-	else
-	{
-		TimeTillMinigame -= DeltaTime;
-	}
-}
-
-void ABlock::OnLeftClickStarted()
-{
-	if (!BlockStatusActive)
-		return;
-
-	if (!IsValid(PC))
-		return;
-
-	FVector RayOrigin;
-	FVector RayDirection;
-
-	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
-		return;
-	}
-
-	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-
-	FHitResult Hit;
-
-	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
-	{
-		UStaticMeshComponent* HitObject = Cast<UStaticMeshComponent>(Hit.GetComponent());
-		
-		if (HitObject == Mesh)
-		{
-			BlockStatusMesh->ToggleVisibility();
-
-			if (Breaker->InitializeGame(Pato))
-			{
-				BlockStatusActive = false;
-				TimeTillMinigame = MinigameTimer;
-			}
-			else
-			{
-				BlockStatusMesh->ToggleVisibility();
-				BlockStatusActive = true;
-			}
-		}
-	}
+	if (Breaker->InitializeGame(Pato))
+		StartMinigame = false;
 }
 
 APato* ABlock::GetPato() const
@@ -406,11 +330,4 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 
 	UE_LOG(LogTemp, Error, TEXT("No valid path found between waypoints"));
 	return Path;
-}
-
-void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
-{
-	if (!NewMaterial || !BlockStatusMesh) return;
-
-	BlockStatusMesh->SetMaterial(0, NewMaterial);
 }

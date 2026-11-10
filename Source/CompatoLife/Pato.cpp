@@ -8,6 +8,8 @@
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
+#include "PatoManager.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -37,9 +39,7 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	TargetLocation = GetWanderTarget();
 	ResetInteractionTimer();
-	CurrentState = EPatoState::IDLE;
 }
 
 // Called every frame
@@ -98,7 +98,11 @@ void APato::Tick(float DeltaTime)
 			}
 			else
 			{
+				
+				//==================================================================
 				GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(5);
+				//==================================================================
+				
 				if (GEngine)
 				{
 					const FString PatoName = GetActorLabel();
@@ -121,6 +125,16 @@ void APato::Tick(float DeltaTime)
 void APato::Init()
 {
 	ResetInteractionTimer();
+}
+
+void APato::SetPatoManager(APatoManager* Manager)
+{
+	if (!IsValid(Manager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set invalid pato manager reference"));
+		return;
+	}
+	PatoManager = Manager;
 }
 
 USkeletalMeshComponent* APato::GetPatoMesh() const
@@ -812,6 +826,26 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	}
 	//Remove the item added to the Pato from the inventory
 	InventoryReference->RemoveFromInventory(Item);
+}
+
+TArray<UItemDefinition*> APato::GetEquippedItems() const
+{
+	TArray< UItemDefinition*> Items = {};
+
+	if (IsValid(HeadSlot))
+	{
+		Items.AddUnique(HeadSlot);
+	}
+	if (IsValid(TorsoSlot))
+	{
+		Items.AddUnique(TorsoSlot);
+	}
+	if (IsValid(LegSlot))
+	{
+		Items.AddUnique(LegSlot);
+	}
+
+	return Items;
 }
 
 UWaypointComponent* APato::GetCurrentWaypoint() const
