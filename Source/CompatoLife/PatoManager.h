@@ -8,7 +8,8 @@
 
 class APato;
 class ABlock;
-class DraggablePato;
+class ADraggablePato;
+class UInteraction;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor

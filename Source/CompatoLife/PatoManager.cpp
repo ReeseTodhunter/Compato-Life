@@ -6,6 +6,8 @@
 #include "Pato.h"
 #include "Block.h"
 #include "DraggablePato.h"
+#include "Interaction.h"
+#include "ItemDefinition.h"
 
 // Sets default values
 APatoManager::APatoManager()
