@@ -225,6 +225,8 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 
 void UBreakerMinigame::ResolveGame()
 {
+	if (IsValid(PC) && IsValid(PC->GetPawn()))
+		PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f)); // Reset to default start location
 	IsMinigameActive = false;
 	IsMinigameInitialized = false;
 }
