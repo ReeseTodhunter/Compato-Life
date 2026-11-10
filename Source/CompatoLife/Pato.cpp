@@ -8,6 +8,8 @@
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
+#include "PatoManager.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -37,9 +39,7 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	TargetLocation = GetWanderTarget();
 	ResetInteractionTimer();
-	CurrentState = EPatoState::IDLE;
 }
 
 // Called every frame
@@ -125,6 +125,16 @@ void APato::Tick(float DeltaTime)
 void APato::Init()
 {
 	ResetInteractionTimer();
+}
+
+void APato::SetPatoManager(APatoManager* Manager)
+{
+	if (!IsValid(Manager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set invalid pato manager reference"));
+		return;
+	}
+	PatoManager = Manager;
 }
 
 USkeletalMeshComponent* APato::GetPatoMesh() const
