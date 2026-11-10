@@ -139,7 +139,10 @@ protected:
 	TArray<TObjectPtr<UWaypointComponent>> Waypoints = {};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
-	bool StartMinigame = true;
+	float MinigameTimer = 30.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
+	float TimeTillMinigame = 30.0f;
 
 public:	
 	// Called every frame

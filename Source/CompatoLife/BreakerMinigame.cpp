@@ -92,7 +92,7 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 {
 	if (!IsValid(Pato)) return false;
 
-	UE_LOG(LogTemp, Log, TEXT("Initialize Game Called!!"));
+	IsMinigameActive = true;
 
 	EPatoState State = Pato->GetPatoState();
 
@@ -133,10 +133,14 @@ bool UBreakerMinigame::InitializeGame(APato* Pato)
 			return true;
 		}
 		else
+		{
+			IsMinigameActive = false;
 			return false;
+		}
 	}
 	else
 	{
+		IsMinigameActive = false;
 		return false;
 	}
 }
@@ -215,6 +219,4 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 void UBreakerMinigame::ResolveGame()
 {
 	IsMinigameActive = false;
-
-	UE_LOG(LogTemp, Error, TEXT("!!!!! MINIGAME OVER !!!!!"));
 }

@@ -56,7 +56,7 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!StartMinigame || !IsValid(Pato))
+	if (!IsValid(Pato))
 		return;
 
 	if (!IsValid(Breaker))
@@ -65,8 +65,21 @@ void ABlock::Tick(float DeltaTime)
 		return;
 	}
 
-	if (Breaker->InitializeGame(Pato))
-		StartMinigame = false;
+	if (Breaker->GetIsMinigameActive())
+		return;
+
+	if (Pato->GetPatoState() != EPatoState::IDLE)
+		return;
+
+	if (TimeTillMinigame <= 0)
+	{
+		if(Breaker->InitializeGame(Pato))
+			TimeTillMinigame = MinigameTimer;
+	}
+	else
+	{
+		TimeTillMinigame -= DeltaTime;
+	}
 }
 
 APato* ABlock::GetPato() const
