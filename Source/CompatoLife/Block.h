@@ -75,7 +75,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Status")
 	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
 
+	UFUNCTION()
 	void OnLeftClickStarted();
+
+	UFUNCTION()
+	void MinigameZoom(FVector ZoomLocation);
 
 protected:
 	// Called when the game starts or when spawned
@@ -155,6 +159,9 @@ protected:
 
 	UPROPERTY()
 	bool BlockStatusActive = false;
+
+	UPROPERTY(EditAnywhere, Category = "Block|Minigame")
+	float CameraOffset = 125.0f;
 
 public:	
 	// Called every frame

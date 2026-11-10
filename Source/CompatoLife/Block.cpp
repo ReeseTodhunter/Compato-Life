@@ -99,9 +99,6 @@ void ABlock::Tick(float DeltaTime)
 
 void ABlock::OnLeftClickStarted()
 {
-	if (!BlockStatusActive)
-		return;
-
 	if (!IsValid(PC))
 		return;
 
@@ -120,11 +117,22 @@ void ABlock::OnLeftClickStarted()
 
 	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
 	{
-		UStaticMeshComponent* HitObject = Cast<UStaticMeshComponent>(Hit.GetComponent());
-		
-		if (HitObject == Mesh)
+		ABlock* HitBlock = Cast<ABlock>(Hit.GetActor());
+
+		if (HitBlock == this)
 		{
+			if (!BlockStatusActive)
+			{
+				if (Breaker->GetIsMinigameActive())
+				{
+					MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+					return;
+				}
+				return;
+			}
+
 			BlockStatusMesh->ToggleVisibility();
+			MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 
 			if (Breaker->InitializeGame(Pato))
 			{
@@ -138,6 +146,13 @@ void ABlock::OnLeftClickStarted()
 			}
 		}
 	}
+}
+
+void ABlock::MinigameZoom(FVector ZoomLocation)
+{
+	FVector CameraLocation = FVector(ZoomLocation.X, ZoomLocation.Y + CameraOffset, ZoomLocation.Z);
+	if (IsValid(PC) && IsValid(PC->GetPawn()))
+		PC->GetPawn()->SetActorLocation(CameraLocation);
 }
 
 APato* ABlock::GetPato() const
