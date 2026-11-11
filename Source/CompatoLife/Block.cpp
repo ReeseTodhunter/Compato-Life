@@ -114,7 +114,7 @@ void ABlock::OnLeftClickStarted()
 
 		if (HitBlock == this && BlockStatusActive)
 		{
-			if (SelfMinigameActive)
+			if (Breaker->GetIsMinigameActive())
 			{
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
@@ -165,10 +165,12 @@ void ABlock::ExitMinigame()
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 		PC->GetPawn()->SetActorLocation(OldPos);
 
-
 	SetSelfMinigameActive(false);
-	ToggleBlockStatus();
 
+	if (!Breaker->GetIsMinigameActive())
+	{
+		ToggleBlockStatus();
+	}
 }
 
 void ABlock::MinigameZoom(FVector ZoomLocation)
@@ -508,19 +510,18 @@ FVector ABlock::GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offs
 	return LocalWaypointPosition + FVector(Offset.X, Offset.Y, 0.0f);
 }
 
-void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
-{
-	if (!NewMaterial || !BlockStatusMesh) return;
-
-	BlockStatusMesh->SetMaterial(0, NewMaterial);
-}
-
 void ABlock::ToggleBlockStatus()
 {
 	BlockStatusMesh->ToggleVisibility();
 
-	if(BlockStatusActive)
+	if (BlockStatusActive)
+	{
+		Pato->SetPatoState(EPatoState::IDLE);
 		BlockStatusActive = false;
+	}
 	else
+	{
+		Pato->SetPatoState(EPatoState::MINIGAME);
 		BlockStatusActive = true;
+	}
 }

@@ -101,7 +101,7 @@ bool UBreakerMinigame::StartGame(APato* Pato)
 
 	EPatoState State = Pato->GetPatoState();
 
-	if (State == EPatoState::IDLE)
+	if (State == EPatoState::MINIGAME)
 	{
 		for (const auto& BreakerSwitch : BreakerSwitchMesh)
 		{
@@ -227,12 +227,11 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 
 void UBreakerMinigame::ResolveGame()
 {
-	ABlock* ParentBlock = Cast<ABlock>(GetOwner());
+    IsMinigameActive = false;
+    IsMinigameInitialized = false;
 
-	if (ParentBlock)
-		ParentBlock->ExitMinigame();
+    ABlock* ParentBlock = Cast<ABlock>(GetOwner());
 
-	GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(false);
-	IsMinigameActive = false;
-	IsMinigameInitialized = false;
+    if (ParentBlock)
+        ParentBlock->ExitMinigame();
 }
