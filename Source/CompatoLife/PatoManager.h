@@ -10,6 +10,7 @@ class APato;
 class ABlock;
 class ADraggablePato;
 class UInteraction;
+class UItemDefinition;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor

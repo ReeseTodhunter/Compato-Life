@@ -16,6 +16,7 @@ class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
 class APatoManager;
+class UInteraction;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -23,7 +24,7 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
-	MINIGAME,
+	INTERUPTED,
 	IDLE,
 	MOVING_ROOM,
 	INTERACTION_TARGET,
@@ -113,6 +114,12 @@ public:
 	void SetTargetWaypoint(UWaypointComponent* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetReadyToInteract(bool Ready);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	bool GetReadyToInteract() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
@@ -134,7 +141,22 @@ public:
 	void ResetInteractionTimer();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetInteraction(UInteraction* Interaction);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetInteractionTarget(APato* Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	APato* GetInteractionTarget() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	FVector GetCurrentLocation() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void RunInteraction(UAnimSequenceBase* Animation, bool IsTarget);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);
@@ -178,6 +200,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Traits")
 	FST_PatoStats PatoTraits;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	bool ReadyToInteract = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	TObjectPtr<UInteraction> TargetInteraction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TArray<TObjectPtr<APato>> NeighbourPatos;

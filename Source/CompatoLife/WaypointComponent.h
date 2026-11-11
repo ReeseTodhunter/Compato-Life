@@ -37,7 +37,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
 	TArray<TObjectPtr<UWaypointComponent>> ConnectedWaypoints = {};
-
+ 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
 	float Radius = 50.0f;
 
