@@ -91,7 +91,7 @@ void UBreakerMinigame::InitializeBreaker(UStaticMeshComponent* BoardMesh, const 
 			BreakerState.Add(Switch, false);
 }
 
-bool UBreakerMinigame::InitializeGame(APato* Pato)
+bool UBreakerMinigame::StartGame(APato* Pato)
 {
 	if (!IsValid(Pato)) return false;
 

@@ -15,6 +15,16 @@ class AGridManager;
 class UWaypointComponent;
 class UBreakerMinigame;
 
+//Setup enum
+UENUM(BlueprintType)
+enum class EMinigameType : uint8
+{
+	BlockBreaker,
+	BlockTrash,
+	AptDumpster,
+	AptGenerator
+};
+
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
 {
@@ -79,10 +89,16 @@ public:
 	void OnLeftClickStarted();
 
 	UFUNCTION()
-	void MinigameZoom(FVector ZoomLocation);
+	void MinigameZoom(FVector ZoomLocation, EMinigameType Minigame);
 
 	UFUNCTION()
 	void InitializeMinigames();
+
+	UFUNCTION()
+	bool StartRandomMinigame();
+
+	UFUNCTION()
+	void ToggleBlockStatus();
 
 protected:
 	// Called when the game starts or when spawned
@@ -164,7 +180,7 @@ protected:
 	bool BlockStatusActive = false;
 
 	UPROPERTY(EditAnywhere, Category = "Block|Minigame")
-	float CameraOffset = 125.0f;
+	TMap<EMinigameType, FVector> CameraOffset;
 
 public:	
 	// Called every frame

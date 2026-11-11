@@ -28,7 +28,7 @@ public:
 	void InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes);
 	
 	UFUNCTION()
-	bool InitializeGame(APato* Pato);
+	bool StartGame(APato* Pato);
 
 	UFUNCTION()
 	bool SetupInitialFlips();

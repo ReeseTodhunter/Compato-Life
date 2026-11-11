@@ -87,8 +87,7 @@ void ABlock::Tick(float DeltaTime)
 
 	if (TimeTillMinigame <= 0)
 	{
-		BlockStatusMesh->ToggleVisibility();
-		BlockStatusActive = true;
+		ToggleBlockStatus();
 	}
 	else
 	{
@@ -124,21 +123,13 @@ void ABlock::OnLeftClickStarted()
 			{
 				if (Breaker->GetIsMinigameActive())
 				{
-					MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+					MinigameZoom(BreakerBoardMesh->GetComponentLocation(), EMinigameType::BlockBreaker);
 					return;
 				}
 				return;
 			}
 
-			BlockStatusMesh->ToggleVisibility();
-			MinigameZoom(BreakerBoardMesh->GetComponentLocation());
-
-			if (Breaker->InitializeGame(Pato))
-			{
-				BlockStatusActive = false;
-				TimeTillMinigame = MinigameTimer;
-			}
-			else
+			if (!StartRandomMinigame())
 			{
 				BlockStatusMesh->ToggleVisibility();
 				BlockStatusActive = true;
@@ -153,9 +144,37 @@ void ABlock::InitializeMinigames()
 		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
 }
 
-void ABlock::MinigameZoom(FVector ZoomLocation)
+bool ABlock::StartRandomMinigame()
 {
-	FVector CameraLocation = FVector(ZoomLocation.X, ZoomLocation.Y + CameraOffset, ZoomLocation.Z);
+	if (Breaker->StartGame(Pato))
+	{
+		ToggleBlockStatus();
+		MinigameZoom(BreakerBoardMesh->GetComponentLocation(), EMinigameType::BlockBreaker);
+		TimeTillMinigame = MinigameTimer;
+		return true;
+	}
+	else 
+		return false;
+}
+
+void ABlock::MinigameZoom(FVector ZoomLocation, EMinigameType Minigame)
+{
+	FVector Offset;
+
+	switch (Minigame)
+	{
+		case EMinigameType::BlockBreaker:
+			Offset = CameraOffset[EMinigameType::BlockBreaker];
+			break;
+		case EMinigameType::BlockTrash:
+			break;
+		case EMinigameType::AptDumpster:
+			break;
+		case EMinigameType::AptGenerator:
+			break;
+	}
+
+	FVector CameraLocation = ZoomLocation + Offset;
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 		PC->GetPawn()->SetActorLocation(CameraLocation);
 }
@@ -433,4 +452,14 @@ void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
 	if (!NewMaterial || !BlockStatusMesh) return;
 
 	BlockStatusMesh->SetMaterial(0, NewMaterial);
+}
+
+void ABlock::ToggleBlockStatus()
+{
+	BlockStatusMesh->ToggleVisibility();
+
+	if(BlockStatusActive)
+		BlockStatusActive = false;
+	else
+		BlockStatusActive = true;
 }
