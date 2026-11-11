@@ -14,6 +14,7 @@ class APato;
 class AGridManager;
 class UWaypointComponent;
 class UBreakerMinigame;
+class UTrashMinigame;
 class UBackButtonWidget;
 
 //Setup enum
@@ -90,7 +91,10 @@ public:
 	FVector GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offset = FVector2D::ZeroVector) const;
 
 	UFUNCTION()
-	void OnLeftClickStarted();
+	UInputAction* GetIA_LeftClick() const { return IA_LeftClick; };
+
+	UFUNCTION()
+	void OnLeftClick();
 
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
@@ -102,7 +106,10 @@ public:
 	bool StartRandomMinigame();
 
 	UFUNCTION()
-	void SetSelfMinigameActive(bool MinigameStatus);
+	void SetSelfMinigameViewActive(bool MinigameStatus);
+
+	UFUNCTION()
+	bool GetSelfMinigameViewActive() const { return SelfMinigameViewActive; };
 
 	UFUNCTION()
 	void ToggleBlockStatus();
@@ -125,6 +132,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBreakerMinigame> Breaker;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UTrashMinigame> Trash;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
@@ -186,7 +196,7 @@ protected:
 	UPROPERTY()
 	APlayerController* PC;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
 	bool BlockStatusActive = false;
 
 	UPROPERTY(EditAnywhere, Category = "Block|Minigame")
@@ -195,8 +205,8 @@ protected:
 	UPROPERTY()
 	EMinigameType ActiveMinigame;
 
-	UPROPERTY()
-	bool SelfMinigameActive = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
+	bool SelfMinigameViewActive = false;
 
 	UPROPERTY()
 	UBackButtonWidget* BackButtonWidget;

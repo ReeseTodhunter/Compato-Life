@@ -2,12 +2,13 @@
 
 
 #include "GridManager.h"
+#include "Block.h"
+#include "MinigameSubsystem.h"
 #include "EnhancedInputComponent.h"
 #include "Math/Plane.h"
 #include "Math/UnrealMathUtility.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
-#include "Block.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 
 // Sets default values
@@ -61,11 +62,8 @@ void AGridManager::Tick(float DeltaTime)
 // Helper to get where mouse is pointing on Grid
 bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection)
 {
-	if (!IsValid(PC))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("PC is invalid"));
+	if (!IsValid(PC) || GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
 		return false;
-	}
 
 	FVector RayOrigin;
 	FVector RayDirection;

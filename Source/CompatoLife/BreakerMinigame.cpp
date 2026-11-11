@@ -25,20 +25,20 @@ void UBreakerMinigame::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	ParentBlock = Cast<ABlock>(GetOwner());
+	IA_LeftClick = ParentBlock->GetIA_LeftClick();
+
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &UBreakerMinigame::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &UBreakerMinigame::OnLeftClick);
 	}
 }
 
-void UBreakerMinigame::OnLeftClickStarted()
+void UBreakerMinigame::OnLeftClick()
 {
-	if (!IsMinigameActive)
-		return;
-
-	if (!IsValid(PC))
+	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
 		return;
 
 	if (!IsMinigameInitialized)
@@ -70,7 +70,6 @@ void UBreakerMinigame::OnLeftClickStarted()
 	{
 		return;
 	}
-
 }
 
 // Called every frame
@@ -81,7 +80,7 @@ void UBreakerMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	// ...
 }
 
-void UBreakerMinigame::InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
+void UBreakerMinigame::InitializeBreakerMinigame(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
 {
 	BreakerBoardMesh = BoardMesh;
 	BreakerSwitchMesh = SwitchMeshes;
@@ -229,8 +228,6 @@ void UBreakerMinigame::ResolveGame()
 {
     IsMinigameActive = false;
     IsMinigameInitialized = false;
-
-    ABlock* ParentBlock = Cast<ABlock>(GetOwner());
 
     if (ParentBlock)
         ParentBlock->ExitMinigame();

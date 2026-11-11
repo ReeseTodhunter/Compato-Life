@@ -1,11 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Block.h"
-#include "BreakerMinigame.h"
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
 #include "MinigameSubsystem.h"
+#include "BreakerMinigame.h"
+#include "TrashMinigame.h"
 #include "BackButtonWidget.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -37,6 +38,9 @@ ABlock::ABlock()
 	BreakerBoardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BreakerBoard"));
 	BreakerBoardMesh->SetupAttachment(Root);
 
+	// Setup Trash Minigame Component
+	Trash = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
+
 	for (int32 i = 0; i < 4; i++)
 	{
 		UStaticMeshComponent* Switch = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("BreakerSwitch_%d"), i));
@@ -58,7 +62,7 @@ void ABlock::BeginPlay()
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &ABlock::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &ABlock::OnLeftClick);
 	}
 }
 
@@ -73,19 +77,19 @@ void ABlock::Tick(float DeltaTime)
 	if (BlockStatusActive)
 		return;
 
-	if (SelfMinigameActive)
+	if (SelfMinigameViewActive)
 		return;
 
 	if (Pato->GetPatoState() != EPatoState::IDLE)
 		return;
 
-	if (TimeTillMinigame <= 0)
+	if (TimeTillMinigame <= 0) 
 		ToggleBlockStatus();
 	else
 		TimeTillMinigame -= DeltaTime;
 }
 
-void ABlock::OnLeftClickStarted()
+void ABlock::OnLeftClick()
 {
 	if (!IsValid(PC))
 		return;
@@ -119,6 +123,11 @@ void ABlock::OnLeftClickStarted()
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
+			else if (Trash->GetIsMinigameActive())
+			{
+				MinigameZoom(BlockMesh->GetComponentLocation());
+				return;
+			}
 
 			if (!StartRandomMinigame())
 				ToggleBlockStatus();
@@ -127,29 +136,54 @@ void ABlock::OnLeftClickStarted()
 }
 
 
-void ABlock::SetSelfMinigameActive(bool MinigameStatus)
+void ABlock::SetSelfMinigameViewActive(bool MinigameStatus)
 {
-	SelfMinigameActive = MinigameStatus;
+	SelfMinigameViewActive = MinigameStatus;
 }
 
 void ABlock::InitializeMinigames()
 {
+	if (!IsValid(Breaker))
+		Breaker = FindComponentByClass<UBreakerMinigame>();
+
+	if (!IsValid(Trash))
+		Trash = FindComponentByClass<UTrashMinigame>();
+
 	if (IsValid(Breaker))
-		Breaker->InitializeBreaker(BreakerBoardMesh, BreakerSwitchMesh);
+		Breaker->InitializeBreakerMinigame(BreakerBoardMesh, BreakerSwitchMesh);
 }
 
 bool ABlock::StartRandomMinigame()
 {
-	if (Breaker->StartGame(Pato))
+	//bool rand = FMath::RandBool();
+	bool rand = false;
+
+	if (rand)
 	{
-		ActiveMinigame = EMinigameType::BlockBreaker;
-		SelfMinigameActive = true;
-		MinigameZoom(BreakerBoardMesh->GetComponentLocation());
-		TimeTillMinigame = MinigameTimer;
-		return true;
+		if (Breaker->StartGame(Pato))
+		{
+			ActiveMinigame = EMinigameType::BlockBreaker;
+			SelfMinigameViewActive = true;
+			MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+			TimeTillMinigame = MinigameTimer;
+			return true;
+		}
+		else
+			return false;
 	}
-	else 
-		return false;
+	else
+	{
+		if (Trash->StartGame(Pato))
+		{
+			ActiveMinigame = EMinigameType::BlockTrash;
+			SelfMinigameViewActive = true;
+			MinigameZoom(BlockMesh->GetComponentLocation());
+			TimeTillMinigame = MinigameTimer;
+			return true;
+		}
+		else
+			return false;
+	}
 }
 
 void ABlock::ExitMinigame()
@@ -163,11 +197,14 @@ void ABlock::ExitMinigame()
 	}
 
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
+	{
+		PC->GetPawn()->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
 		PC->GetPawn()->SetActorLocation(OldPos);
+	}
 
-	SetSelfMinigameActive(false);
+	SetSelfMinigameViewActive(false);
 
-	if (!Breaker->GetIsMinigameActive())
+	if (!Breaker->GetIsMinigameActive() && !Trash->GetIsMinigameActive())
 	{
 		ToggleBlockStatus();
 	}
@@ -175,6 +212,10 @@ void ABlock::ExitMinigame()
 
 void ABlock::MinigameZoom(FVector ZoomLocation)
 {
+
+	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
+		return;
+
 	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(true);
 
 	FVector Offset;
@@ -193,20 +234,28 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 	switch (ActiveMinigame)
 	{
 		case EMinigameType::BlockBreaker:
+
 			Offset = CameraOffset[EMinigameType::BlockBreaker];
 			break;
+
 		case EMinigameType::BlockTrash:
+
+			PC->GetPawn()->SetActorRotation(FRotator(-90.0f, 0.0f, 90.0f));
+			Offset = CameraOffset[EMinigameType::BlockTrash];
 			break;
+		
 		case EMinigameType::AptDumpster:
+
 			break;
+		
 		case EMinigameType::AptGenerator:
+
 			break;
 	}
 
 	FVector CameraLocation = ZoomLocation + Offset;
 
-	if (IsValid(PC) && IsValid(PC->GetPawn()))
-		PC->GetPawn()->SetActorLocation(CameraLocation);
+	PC->GetPawn()->SetActorLocation(CameraLocation);
 }
 
 APato* ABlock::GetPato() const
