@@ -5,6 +5,8 @@
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
+#include "MinigameSubsystem.h"
+#include "BackButtonWidget.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -71,7 +73,7 @@ void ABlock::Tick(float DeltaTime)
 	if (BlockStatusActive)
 		return;
 
-	if (IsAnyMinigameActive())
+	if (SelfMinigameActive)
 		return;
 
 	if (Pato->GetPatoState() != EPatoState::IDLE)
@@ -89,6 +91,9 @@ void ABlock::OnLeftClickStarted()
 		return;
 
 	if (GridManager->GetIsBuildMode())
+		return;
+
+	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
 		return;
 
 	FVector RayOrigin;
@@ -109,7 +114,7 @@ void ABlock::OnLeftClickStarted()
 
 		if (HitBlock == this && BlockStatusActive)
 		{
-			if (IsAnyMinigameActive())
+			if (SelfMinigameActive)
 			{
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
@@ -121,9 +126,10 @@ void ABlock::OnLeftClickStarted()
 	}
 }
 
-bool ABlock::IsAnyMinigameActive()
+
+void ABlock::SetSelfMinigameActive(bool MinigameStatus)
 {
-	return Breaker->GetIsMinigameActive();
+	SelfMinigameActive = MinigameStatus;
 }
 
 void ABlock::InitializeMinigames()
@@ -137,7 +143,7 @@ bool ABlock::StartRandomMinigame()
 	if (Breaker->StartGame(Pato))
 	{
 		ActiveMinigame = EMinigameType::BlockBreaker;
-		//ToggleBlockStatus();
+		SelfMinigameActive = true;
 		MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 		TimeTillMinigame = MinigameTimer;
 		return true;
@@ -146,9 +152,37 @@ bool ABlock::StartRandomMinigame()
 		return false;
 }
 
+void ABlock::ExitMinigame()
+{
+	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(false);
+
+	if (BackButtonWidget)
+	{
+		BackButtonWidget->RemoveFromParent();
+		BackButtonWidget = nullptr;
+	}
+
+	if (IsValid(PC) && IsValid(PC->GetPawn()))
+		PC->GetPawn()->SetActorLocation(OldPos);
+
+}
+
 void ABlock::MinigameZoom(FVector ZoomLocation)
 {
+	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(true);
+
 	FVector Offset;
+
+	BackButtonWidget = CreateWidget<UBackButtonWidget>(GetWorld(), ButtonWidgetClass);
+
+	if (BackButtonWidget)
+	{
+		BackButtonWidget->ParentBlock = this;
+		BackButtonWidget->AddToViewport();
+	}
+
+	if (IsValid(PC) && IsValid(PC->GetPawn()))
+		OldPos = PC->GetPawn()->GetActorLocation();
 
 	switch (ActiveMinigame)
 	{
@@ -164,6 +198,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 	}
 
 	FVector CameraLocation = ZoomLocation + Offset;
+
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 		PC->GetPawn()->SetActorLocation(CameraLocation);
 }

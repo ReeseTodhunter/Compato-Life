@@ -4,6 +4,7 @@
 #include "BreakerMinigame.h"
 #include "Pato.h"
 #include "Block.h"
+#include "MinigameSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -226,14 +227,16 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 
 void UBreakerMinigame::ResolveGame()
 {
-	if (IsValid(PC) && IsValid(PC->GetPawn()))
-		PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f)); // Reset to default start location
-	
 	ABlock* ParentBlock = Cast<ABlock>(GetOwner());
 
 	if (ParentBlock)
+	{
+		ParentBlock->SetSelfMinigameActive(false);
 		ParentBlock->ToggleBlockStatus();
+		ParentBlock->ExitMinigame();
+	}
 
+	GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(false);
 	IsMinigameActive = false;
 	IsMinigameInitialized = false;
 }

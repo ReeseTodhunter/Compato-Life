@@ -14,6 +14,7 @@ class APato;
 class AGridManager;
 class UWaypointComponent;
 class UBreakerMinigame;
+class UBackButtonWidget;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -104,10 +105,13 @@ public:
 	bool StartRandomMinigame();
 
 	UFUNCTION()
-	bool IsAnyMinigameActive();
+	void SetSelfMinigameActive(bool MinigameStatus);
 
 	UFUNCTION()
 	void ToggleBlockStatus();
+
+	UFUNCTION()
+	void ExitMinigame();
 
 protected:
 	// Called when the game starts or when spawned
@@ -193,6 +197,18 @@ protected:
 
 	UPROPERTY()
 	EMinigameType ActiveMinigame;
+
+	UPROPERTY()
+	bool SelfMinigameActive = false;
+
+	UPROPERTY()
+	UBackButtonWidget* BackButtonWidget;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|UI")
+	TSubclassOf<UBackButtonWidget> ButtonWidgetClass;
+
+	UPROPERTY()
+	FVector OldPos;
 
 public:	
 	// Called every frame
