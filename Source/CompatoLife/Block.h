@@ -14,6 +14,8 @@ class APato;
 class AGridManager;
 class UWaypointComponent;
 class UBreakerMinigame;
+class UTrashMinigame;
+class UBackButtonWidget;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -88,11 +90,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
 	FVector GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offset = FVector2D::ZeroVector) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Block|Status")
-	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
+	UFUNCTION()
+	UInputAction* GetIA_LeftClick() const { return IA_LeftClick; };
 
 	UFUNCTION()
-	void OnLeftClickStarted();
+	void OnLeftClick();
 
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
@@ -104,10 +106,16 @@ public:
 	bool StartRandomMinigame();
 
 	UFUNCTION()
-	bool IsAnyMinigameActive();
+	void SetSelfMinigameViewActive(bool MinigameStatus);
+
+	UFUNCTION()
+	bool GetSelfMinigameViewActive() const { return SelfMinigameViewActive; };
 
 	UFUNCTION()
 	void ToggleBlockStatus();
+
+	UFUNCTION()
+	void ExitMinigame();
 
 protected:
 	// Called when the game starts or when spawned
@@ -124,6 +132,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBreakerMinigame> Breaker;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UTrashMinigame> Trash;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
@@ -185,7 +196,7 @@ protected:
 	UPROPERTY()
 	APlayerController* PC;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
 	bool BlockStatusActive = false;
 
 	UPROPERTY(EditAnywhere, Category = "Block|Minigame")
@@ -193,6 +204,18 @@ protected:
 
 	UPROPERTY()
 	EMinigameType ActiveMinigame;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
+	bool SelfMinigameViewActive = false;
+
+	UPROPERTY()
+	UBackButtonWidget* BackButtonWidget;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|UI")
+	TSubclassOf<UBackButtonWidget> ButtonWidgetClass;
+
+	UPROPERTY()
+	FVector OldPos;
 
 public:	
 	// Called every frame

@@ -10,6 +10,7 @@
 //Forward Declaration
 class UStaticMeshComponent;
 class APato;
+class ABlock;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class COMPATOLIFE_API UBreakerMinigame : public UActorComponent
@@ -25,7 +26,7 @@ public:
 	//====================================================================
 
 	UFUNCTION()
-	void InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes);
+	void InitializeBreakerMinigame(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes);
 	
 	UFUNCTION()
 	bool StartGame(APato* Pato);
@@ -36,12 +37,11 @@ public:
 	UFUNCTION()
 	bool GetIsMinigameActive() { return IsMinigameActive; };
 
-
 	UFUNCTION()
 	void FlipNextSwitch();
 
 	UFUNCTION()
-	void OnLeftClickStarted();
+	void OnLeftClick();
 
 	UFUNCTION()
 	void ResolveGame();
@@ -54,7 +54,7 @@ protected:
 	//=======================Variables Declaration========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, Category = "Breaker|Input")
+	UPROPERTY()
 	TObjectPtr<UInputAction> IA_LeftClick;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
@@ -68,6 +68,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
 	float OnSwitchPos = 0.8f;
+
+	UPROPERTY()
+	ABlock* ParentBlock;
 
 	UPROPERTY()
 	TMap<TObjectPtr<UStaticMeshComponent>, bool> BreakerState;
