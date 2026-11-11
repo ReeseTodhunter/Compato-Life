@@ -88,6 +88,9 @@ void ABlock::OnLeftClickStarted()
 	if (!IsValid(PC))
 		return;
 
+	if (GridManager->GetIsBuildMode())
+		return;
+
 	FVector RayOrigin;
 	FVector RayDirection;
 
@@ -104,12 +107,11 @@ void ABlock::OnLeftClickStarted()
 	{
 		ABlock* HitBlock = Cast<ABlock>(Hit.GetActor());
 
-		if (HitBlock == this)
+		if (HitBlock == this && BlockStatusActive)
 		{
-			if (!BlockStatusActive)
+			if (IsAnyMinigameActive())
 			{
-				if(IsAnyMinigameActive())
-					MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
 
@@ -135,7 +137,7 @@ bool ABlock::StartRandomMinigame()
 	if (Breaker->StartGame(Pato))
 	{
 		ActiveMinigame = EMinigameType::BlockBreaker;
-		ToggleBlockStatus();
+		//ToggleBlockStatus();
 		MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 		TimeTillMinigame = MinigameTimer;
 		return true;

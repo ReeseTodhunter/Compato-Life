@@ -66,10 +66,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	FVector GetInteractionPlane() const;
 
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	bool GetIsBuildMode() const { return isBuildMode; };
+
+	UFUNCTION()
 	void RefreshDraggingBlockVisual();
 
+	UFUNCTION()
 	void OnLeftClickStarted();
 
+	UFUNCTION()
 	void OnLeftClickCompleted();
 
 protected:
