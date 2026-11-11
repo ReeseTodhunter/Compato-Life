@@ -165,6 +165,10 @@ void ABlock::ExitMinigame()
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 		PC->GetPawn()->SetActorLocation(OldPos);
 
+
+	SetSelfMinigameActive(false);
+	ToggleBlockStatus();
+
 }
 
 void ABlock::MinigameZoom(FVector ZoomLocation)

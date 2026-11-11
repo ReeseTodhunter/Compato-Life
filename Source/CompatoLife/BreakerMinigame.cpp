@@ -230,11 +230,7 @@ void UBreakerMinigame::ResolveGame()
 	ABlock* ParentBlock = Cast<ABlock>(GetOwner());
 
 	if (ParentBlock)
-	{
-		ParentBlock->SetSelfMinigameActive(false);
-		ParentBlock->ToggleBlockStatus();
 		ParentBlock->ExitMinigame();
-	}
 
 	GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(false);
 	IsMinigameActive = false;
