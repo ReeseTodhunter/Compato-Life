@@ -89,13 +89,16 @@ public:
 	void OnLeftClickStarted();
 
 	UFUNCTION()
-	void MinigameZoom(FVector ZoomLocation, EMinigameType Minigame);
+	void MinigameZoom(FVector ZoomLocation);
 
 	UFUNCTION()
 	void InitializeMinigames();
 
 	UFUNCTION()
 	bool StartRandomMinigame();
+
+	UFUNCTION()
+	bool IsAnyMinigameActive();
 
 	UFUNCTION()
 	void ToggleBlockStatus();
@@ -181,6 +184,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Block|Minigame")
 	TMap<EMinigameType, FVector> CameraOffset;
+
+	UPROPERTY()
+	EMinigameType ActiveMinigame;
 
 public:	
 	// Called every frame

@@ -52,8 +52,6 @@ void ABlock::BeginPlay()
 
 	InitializeMinigames();
 
-	BlockStatusMesh->ToggleVisibility();
-
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
@@ -67,32 +65,22 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!IsValid(Pato))
+	if (!IsValid(Pato) || !IsValid(Breaker))
 		return;
-
-	if (!IsValid(Breaker))
-	{
-		UE_LOG(LogTemp, Error, TEXT("BLOCK::Breaker Invalid"));
-		return;
-	}
 
 	if (BlockStatusActive)
 		return;
 
-	if (Breaker->GetIsMinigameActive())
+	if (IsAnyMinigameActive())
 		return;
 
 	if (Pato->GetPatoState() != EPatoState::IDLE)
 		return;
 
 	if (TimeTillMinigame <= 0)
-	{
 		ToggleBlockStatus();
-	}
 	else
-	{
 		TimeTillMinigame -= DeltaTime;
-	}
 }
 
 void ABlock::OnLeftClickStarted()
@@ -110,7 +98,6 @@ void ABlock::OnLeftClickStarted()
 	}
 
 	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-
 	FHitResult Hit;
 
 	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
@@ -121,21 +108,20 @@ void ABlock::OnLeftClickStarted()
 		{
 			if (!BlockStatusActive)
 			{
-				if (Breaker->GetIsMinigameActive())
-				{
-					MinigameZoom(BreakerBoardMesh->GetComponentLocation(), EMinigameType::BlockBreaker);
-					return;
-				}
+				if(IsAnyMinigameActive())
+					MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
 
 			if (!StartRandomMinigame())
-			{
-				BlockStatusMesh->ToggleVisibility();
-				BlockStatusActive = true;
-			}
+				ToggleBlockStatus();
 		}
 	}
+}
+
+bool ABlock::IsAnyMinigameActive()
+{
+	return Breaker->GetIsMinigameActive();
 }
 
 void ABlock::InitializeMinigames()
@@ -148,8 +134,9 @@ bool ABlock::StartRandomMinigame()
 {
 	if (Breaker->StartGame(Pato))
 	{
+		ActiveMinigame = EMinigameType::BlockBreaker;
 		ToggleBlockStatus();
-		MinigameZoom(BreakerBoardMesh->GetComponentLocation(), EMinigameType::BlockBreaker);
+		MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 		TimeTillMinigame = MinigameTimer;
 		return true;
 	}
@@ -157,11 +144,11 @@ bool ABlock::StartRandomMinigame()
 		return false;
 }
 
-void ABlock::MinigameZoom(FVector ZoomLocation, EMinigameType Minigame)
+void ABlock::MinigameZoom(FVector ZoomLocation)
 {
 	FVector Offset;
 
-	switch (Minigame)
+	switch (ActiveMinigame)
 	{
 		case EMinigameType::BlockBreaker:
 			Offset = CameraOffset[EMinigameType::BlockBreaker];
