@@ -23,7 +23,7 @@ public:
 	TObjectPtr<UAnimSequence> ReceivingInteractionAnimation = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Waypoint")
-	EWaypointType WaypointType{};
+	EWaypointType WaypointType;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Offsets")
 	FVector2D InteractionOffset = FVector2D::ZeroVector;
@@ -37,6 +37,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Rewards")
 	float ChemistryGain = 0.0f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Rewards")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Seen")
 	bool HasSeen = false;
 };

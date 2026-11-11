@@ -62,7 +62,7 @@ protected:
 	TSubclassOf<APato> PatoClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
-	TSubclassOf <ADraggablePato> DraggablePatoClass;
+	TSubclassOf<ADraggablePato> DraggablePatoClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
 	TArray<UMaterialInterface*> Materials;

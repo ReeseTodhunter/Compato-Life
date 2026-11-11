@@ -41,6 +41,7 @@ void APato::BeginPlay()
 	Super::BeginPlay();
 
 	ResetInteractionTimer();
+	SetReadyToInteract(false);
 }
 
 // Called every frame
@@ -50,6 +51,11 @@ void APato::Tick(float DeltaTime)
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
+
+	if (InteractionTimer > 0.0f)
+	{
+		InteractionTimer -= DeltaTime;
+	}
 
 	switch (CurrentState)
 	{
@@ -89,10 +95,14 @@ void APato::Tick(float DeltaTime)
 				}
 
 				//Update the target Pato's interaction, interaction targer and target waypoint then set them into Interaction Target state
+				InteractionTarget->SetPatoState(EPatoState::INTERACTION_TARGET);
 				InteractionTarget->SetInteraction(TargetInteraction);
 				InteractionTarget->SetInteractionTarget(this);
-				//InteractionTarget->SetTargetWaypoint(TargetBlock->GetWaypointOfType());
-				InteractionTarget->SetPatoState(EPatoState::INTERACTION_TARGET);
+				InteractionTarget->SetTargetWaypoint(TargetBlock->GetWaypointOfType(TargetInteraction->WaypointType));
+
+				FString TempString = InteractionTarget->GetTargetWaypoint()->GetName();
+
+				UE_LOG(LogTemp, Warning, TEXT("Interaction Target: %s"), *TempString);
 
 				//Update this pato's state to moving room in prep to move to the target's room
 				SetPatoState(EPatoState::MOVING_ROOM);
@@ -121,30 +131,51 @@ void APato::Tick(float DeltaTime)
 			//Wander(DeltaTime);
 			if (CurrentWaypoint != TargetWaypoint)
 			{
+				UE_LOG(LogTemp, Warning, TEXT("Moving to Target Waypoint"));
+				//Update to get Interaction position from Target Interaction
+
 				MoveToWaypoint(DeltaTime);
 				return;
 			}
+
+			UE_LOG(LogTemp, Warning, TEXT("Waiting for Interaction target to reach block"));
+
+
 			if (InteractionTarget->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
 			{
-				FRotator TargetRotation = ((InteractionTarget->GetCurrentLocation() - CurrentLocation).GetSafeNormal()).Rotation();
-				
-				if (Root->GetRelativeRotation() != TargetRotation)
+				if (!RotateToFace(InteractionTarget->GetCurrentLocation(), DeltaTime))
 				{
-					FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
-					SetActorRelativeRotation(NewRot);
 					return;
+					UE_LOG(LogTemp, Warning, TEXT("Turning to face target"));
 				}
+
 				SetReadyToInteract(true);
 				return;
 			}
+
 			if(InteractionTarget->GetReadyToInteract() && GetReadyToInteract())
 			{
+				UE_LOG(LogTemp, Warning, TEXT("Running Interaction"));
 				RunInteraction(TargetInteraction->ReceivingInteractionAnimation, true);
 			}
 			break;
 
 		case EPatoState::INTERACTING:
-			if (InteractionTimer > 0.0f)
+			if (InteractionTarget->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
+			{
+				if (!RotateToFace(InteractionTarget->GetCurrentLocation(), DeltaTime))
+				{
+					return;
+				}
+
+				SetReadyToInteract(true);
+				return;
+			}
+			if (InteractionTarget->GetReadyToInteract() && GetReadyToInteract())
+			{
+				RunInteraction(TargetInteraction->InteractionAnimation, false);
+			}
+			/*if (InteractionTimer > 0.0f)
 			{
 				InteractionTimer -= DeltaTime;
 			}
@@ -166,7 +197,7 @@ void APato::Tick(float DeltaTime)
 				TargetBlock = Home;
 				CurrentState = EPatoState::MOVING_ROOM;
 				ResetInteractionTimer();
-			}
+			}*/
 			break;
 	}
 
@@ -418,8 +449,10 @@ void APato::CheckCompatibilities(const TArray<APato*> Patos)
 			int32 Compatibility = CalculateCompatibilityWithPato(Pato);
 
 			SetPatoCompatibility(Pato, Compatibility);
+			UpdatePatoChemistry(Pato,0);
 			
 			Pato->SetPatoCompatibility(this, Compatibility);
+			Pato->UpdatePatoChemistry(this, 0);
 		}
 	}
 }
@@ -523,7 +556,7 @@ void APato::MoveToWaypoint(float DeltaTime)
 				}
 				else
 				{
-					//Get Interaction position
+					//Get Interaction position if we are not in our home block
 					TargetLocation = CurrentBlock->GetWaypointPosition(TargetWaypoint, TargetInteraction->InteractionOffset);
 				}
 			}
@@ -621,7 +654,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 
 			if (IsValid(InteractionTarget) && CurrentBlock != Home)
 			{
-				TargetWaypoint = InteractionTarget->TargetWaypoint;
+				TargetWaypoint = InteractionTarget->GetTargetWaypoint();
 				WaypointPath = CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
 			}
 			else if (CurrentBlock == Home)
@@ -631,7 +664,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 			}
 		}
 	}
-	else
+	else //If we are in the target room
 	{
 		if (CurrentWaypoint != TargetWaypoint)
 		{
@@ -910,6 +943,19 @@ void APato::SetTargetWaypoint(UWaypointComponent* Waypoint)
 	TargetWaypoint = Waypoint;
 }
 
+bool APato::RotateToFace(const FVector& Target, float DeltaTime)
+{
+	FRotator TargetRotation = ((Target - CurrentLocation).GetSafeNormal()).Rotation();
+
+	if (Root->GetRelativeRotation() != TargetRotation)
+	{
+		FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
+		SetActorRelativeRotation(NewRot);
+		return false;
+	}
+	return true;
+}
+
 void APato::SetInteraction(UInteraction* Interaction)
 {
 	if (!IsValid(Interaction))
@@ -958,8 +1004,8 @@ void APato::RunInteraction(UAnimSequenceBase* Animation, bool IsTarget)
 		return;
 	}
 
-	//Set Animation mode and Animation
-	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && InteractionTimer  <  0)
+	//Check the Animation mode is blueprint and the interaction timer is 0 or lower
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && InteractionTimer  <=  0)
 	{
 		//Set animation mode to single node and play the animation once
 		PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -968,29 +1014,25 @@ void APato::RunInteraction(UAnimSequenceBase* Animation, bool IsTarget)
 		//Set the interaction timer to the animation length
 		InteractionTimer = Animation->GetPlayLength();
 	}
-	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode && InteractionTimer < 0)
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode && InteractionTimer <= 0)
 	{
 		//Set the Animation back to the blueprint
 		PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		UpdatePatoChemistry(InteractionTarget, TargetInteraction->ChemistryGain);
 
 		if (IsTarget)
 		{
-			UpdatePatoChemistry(InteractionTarget, TargetInteraction->ChemistryGain);
-			InteractionTarget = nullptr;
-			TargetInteraction = nullptr;
-			ResetInteractionTimer();
 			SetPatoState(EPatoState::IDLE);
 		}
 		else
 		{
-			UpdatePatoChemistry(InteractionTarget, TargetInteraction->ChemistryGain);
 			GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(TargetInteraction->XPGain);
-			InteractionTarget = nullptr;
-			TargetInteraction = nullptr;
-			TargetBlock = Home;
-			ResetInteractionTimer();
 			SetPatoState(EPatoState::MOVING_ROOM);
 		}
+		SetReadyToInteract(false);
+		ResetInteractionTimer();
+		InteractionTarget = nullptr;
+		TargetInteraction = nullptr;
 	}
 }
 
