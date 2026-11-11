@@ -8,6 +8,9 @@
 #include "ItemDefinition.h"
 #include "Inventory.h"
 #include "LevelManager.h"
+#include "PatoManager.h"
+#include "Interaction.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -37,9 +40,7 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	TargetLocation = GetWanderTarget();
 	ResetInteractionTimer();
-	CurrentState = EPatoState::IDLE;
 }
 
 // Called every frame
@@ -67,13 +68,42 @@ void APato::Tick(float DeltaTime)
 				if (!IsValid(InteractionTarget))
 				{
 					UE_LOG(LogTemp, Error, TEXT("No valid interaction target"));
-					break;
+					return;
+				}
+				if (!IsValid(PatoManager))
+				{
+					UE_LOG(LogTemp, Error, TEXT("Pato has no reference to Pato Manager"));
+					return;
 				}
 
+				//Set this Pato's target block to the interaction target's Block
 				TargetBlock = InteractionTarget->Home;
+
+				//Try to get an interaction from the interaction library
+				TargetInteraction = PatoManager->GetInteraction(this, InteractionTarget, TargetBlock);
+
+				if (!IsValid(TargetInteraction))
+				{
+					UE_LOG(LogTemp, Error, TEXT("Couldn't find Target Interaction"));
+					return;
+				}
+
+				//Update the target Pato's interaction, interaction targer and target waypoint then set them into Interaction Target state
+				InteractionTarget->SetInteraction(TargetInteraction);
+				InteractionTarget->SetInteractionTarget(this);
+				//InteractionTarget->SetTargetWaypoint(TargetBlock->GetWaypointOfType());
+				InteractionTarget->SetPatoState(EPatoState::INTERACTION_TARGET);
+
+				//Update this pato's state to moving room in prep to move to the target's room
+				SetPatoState(EPatoState::MOVING_ROOM);
 			}
 			else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
 			{
+
+				//ADD UPSET / DISCONTENT CALCULATIONS HERE 
+				//FOR PATO NOT ABLE TO INTERACT AFTER BEING
+				//ALONE ON SEVERAL ATTEMPTS
+
 				ResetInteractionTimer();
 			}
 			else
@@ -88,7 +118,29 @@ void APato::Tick(float DeltaTime)
 			break;
 		
 		case EPatoState::INTERACTION_TARGET:
-			Wander(DeltaTime);
+			//Wander(DeltaTime);
+			if (CurrentWaypoint != TargetWaypoint)
+			{
+				MoveToWaypoint(DeltaTime);
+				return;
+			}
+			if (InteractionTarget->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
+			{
+				FRotator TargetRotation = ((InteractionTarget->GetCurrentLocation() - CurrentLocation).GetSafeNormal()).Rotation();
+				
+				if (Root->GetRelativeRotation() != TargetRotation)
+				{
+					FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
+					SetActorRelativeRotation(NewRot);
+					return;
+				}
+				SetReadyToInteract(true);
+				return;
+			}
+			if(InteractionTarget->GetReadyToInteract() && GetReadyToInteract())
+			{
+				RunInteraction(TargetInteraction->ReceivingInteractionAnimation, true);
+			}
 			break;
 
 		case EPatoState::INTERACTING:
@@ -98,7 +150,11 @@ void APato::Tick(float DeltaTime)
 			}
 			else
 			{
+				
+				//==================================================================
 				GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(5);
+				//==================================================================
+				
 				if (GEngine)
 				{
 					const FString PatoName = GetActorLabel();
@@ -123,6 +179,16 @@ void APato::Init()
 	ResetInteractionTimer();
 }
 
+void APato::SetPatoManager(APatoManager* Manager)
+{
+	if (!IsValid(Manager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set invalid pato manager reference"));
+		return;
+	}
+	PatoManager = Manager;
+}
+
 USkeletalMeshComponent* APato::GetPatoMesh() const
 {
 	return PatoMesh;
@@ -130,7 +196,6 @@ USkeletalMeshComponent* APato::GetPatoMesh() const
 
 FST_PatoStats APato::GetPatoStats() const
 {
-	//Getter for the Pato traits structure
 	return PatoTraits;
 }
 
@@ -163,10 +228,8 @@ void APato::UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain)
 
 int32 APato::CalculateCompatibilityWithPato(const APato* OtherPato) const
 {
-	//Check the reference to the other Pato is valid
 	if (!IsValid(OtherPato) || OtherPato == this)
 	{
-		//If not valid return early and log an error
 		UE_LOG(LogTemp, Error, TEXT("Invalid reference to Pato in Compatibility Calculation"));
 		return 0;
 	}
@@ -195,7 +258,7 @@ float APato::GetSimilarityScoreWithPato(const FST_PatoStats& OtherPatoStats) con
 
 float APato::GetTraitSimilarityScore(const int32 TraitA, const int32 TraitB) const
 {
-	//Return a value between 0 and 1 of how close the 2 traits are
+	//Return a value from 0 - 1 on how similar the 2 traits are
 	return 1 - ((abs(TraitA - TraitB)) / 10);
 }
 
@@ -212,18 +275,19 @@ float APato::GetComplimentaryScoreWithPato(const FST_PatoStats& OtherPatoStats) 
 
 float APato::GetTraitComplimentaryScore(const int32 PatoATraitA, const int32 PatoATraitB, const int32 PatoBTraitA, const int32 PatoBTraitB) const
 {
+	//For complimentary traits multiply them together over 200 to get a value from 0 - 1 for how complimentary the Patos are
 	return ((PatoATraitA * PatoBTraitB) + (PatoATraitB * PatoBTraitA))/200;
 }
 
 void APato::FindNeighbours()
 {
-	//If we have no reference to the home block
 	if (Home == nullptr)
 	{
+		UE_LOG(LogTemp, Error, TEXT("Pato has no reference to a Home block!"));
 		return;
 	}
 
-	//Get the Pato's home block
+	//Get the Pato's Neighbouring blocks from their block
 	TArray<ABlock*> BlockNeighbours = Home->GetNeighbours();
 
 	//Clear the list of neighbours the Pato has
@@ -237,10 +301,8 @@ void APato::FindNeighbours()
 			continue;
 		}
 
-		//Get the Pato in each neighbouring block
+		//Try to get the Pato in each neighbouring block
 		APato* Pato = Block->GetPato();
-
-		//If there is a Pato in the block
 		if (IsValid(Pato) && Pato != this)
 		{
 			//Add the Pato to this Pato's neighbours
@@ -329,14 +391,6 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 			{
 				//Flip the available patos array and set the target pato to the equvailent pato in the flipped array
 				TargetPato = AvailablePatos[AvailablePatos.Num() - i - 1];
-				//Update the target pato's state to be the interaction target
-				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
-				//Update this pato's state to moving room in prep to move to the target's room
-				SetPatoState(EPatoState::MOVING_ROOM);
-
-
-				//GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(1000);
-
 
 				//return the target pato
 				return TargetPato;
@@ -345,14 +399,6 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 			{
 				//Set the target pato to the current pato
 				TargetPato = AvailablePatos[i];
-				//Update the target pato's state to be the interaction target
-				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
-				//Update this pato's state to moving room in prep to move to the target's room
-				SetPatoState(EPatoState::MOVING_ROOM);
-
-
-				//GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(1000);
-
 
 				//return the target pato
 				return TargetPato;
@@ -471,7 +517,15 @@ void APato::MoveToWaypoint(float DeltaTime)
 
 			if (TargetWaypoint == NextWaypoint)
 			{
-				TargetLocation = CurrentBlock->GetRandomWaypointPosition(NextWaypoint);
+				if (CurrentBlock == Home)
+				{
+					TargetLocation = CurrentBlock->GetRandomWaypointPosition(NextWaypoint);
+				}
+				else
+				{
+					//Get Interaction position
+					//TargetLocation = CurrentBlock->GetWaypointPosition() + TargetInteraction->InteractionOffset;
+				}
 			}
 			else
 			{
@@ -564,6 +618,7 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 		else
 		{
 			MoveToBlock(TargetBlock);
+
 			if (IsValid(InteractionTarget) && CurrentBlock != Home)
 			{
 				TargetWaypoint = InteractionTarget->TargetWaypoint;
@@ -592,13 +647,14 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 			}
 			if (IsValid(InteractionTarget))
 			{
-				if (InteractionTarget->CurrentWaypoint == InteractionTarget->TargetWaypoint)
+				CurrentState = EPatoState::INTERACTING;
+				/*if (InteractionTarget->CurrentWaypoint == InteractionTarget->TargetWaypoint)
 				{
 					CurrentState = EPatoState::INTERACTING;
 					InteractionTimer = 5.0f;
 					InteractionTarget->SetPatoState(EPatoState::INTERACTING);
 					InteractionTarget->InteractionTimer = 5.0f;
-				}
+				}*/
 			}
 		}
 	}
@@ -814,6 +870,26 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	InventoryReference->RemoveFromInventory(Item);
 }
 
+TArray<UItemDefinition*> APato::GetEquippedItems() const
+{
+	TArray< UItemDefinition*> Items = {};
+
+	if (IsValid(HeadSlot))
+	{
+		Items.AddUnique(HeadSlot);
+	}
+	if (IsValid(TorsoSlot))
+	{
+		Items.AddUnique(TorsoSlot);
+	}
+	if (IsValid(LegSlot))
+	{
+		Items.AddUnique(LegSlot);
+	}
+
+	return Items;
+}
+
 UWaypointComponent* APato::GetCurrentWaypoint() const
 {
 	return CurrentWaypoint;
@@ -832,6 +908,90 @@ UWaypointComponent* APato::GetTargetWaypoint() const
 void APato::SetTargetWaypoint(UWaypointComponent* Waypoint)
 {
 	TargetWaypoint = Waypoint;
+}
+
+void APato::SetInteraction(UInteraction* Interaction)
+{
+	if (!IsValid(Interaction))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set interaction to invalid interaction"));
+		return;
+	}
+	TargetInteraction = Interaction;
+}
+
+void APato::SetInteractionTarget(APato* Target)
+{
+	if (!IsValid(Target))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Target Pato is not valid"));
+		return;
+	}
+	InteractionTarget = Target;
+}
+
+APato* APato::GetInteractionTarget() const
+{
+	return InteractionTarget;
+}
+
+FVector APato::GetCurrentLocation() const
+{
+	return CurrentLocation;
+}
+
+void APato::SetReadyToInteract(bool Ready)
+{
+	ReadyToInteract = Ready;
+}
+
+bool APato::GetReadyToInteract() const
+{
+	return ReadyToInteract;
+}
+
+void APato::RunInteraction(UAnimSequenceBase* Animation, bool IsTarget)
+{
+	if (!IsValid(Animation))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Interaction has no valid animation"));
+		return;
+	}
+
+	//Set Animation mode and Animation
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && InteractionTimer  <  0)
+	{
+		//Set animation mode to single node and play the animation once
+		PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		PatoMesh->PlayAnimation(Animation, false);
+
+		//Set the interaction timer to the animation length
+		InteractionTimer = Animation->GetPlayLength();
+	}
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode && InteractionTimer < 0)
+	{
+		//Set the Animation back to the blueprint
+		PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+
+		if (IsTarget)
+		{
+			UpdatePatoChemistry(InteractionTarget, TargetInteraction->ChemistryGain);
+			InteractionTarget = nullptr;
+			TargetInteraction = nullptr;
+			ResetInteractionTimer();
+			SetPatoState(EPatoState::IDLE);
+		}
+		else
+		{
+			UpdatePatoChemistry(InteractionTarget, TargetInteraction->ChemistryGain);
+			GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(TargetInteraction->XPGain);
+			InteractionTarget = nullptr;
+			TargetInteraction = nullptr;
+			TargetBlock = Home;
+			ResetInteractionTimer();
+			SetPatoState(EPatoState::MOVING_ROOM);
+		}
+	}
 }
 
 // Called to bind functionality to input

@@ -15,6 +15,8 @@ class ABlock;
 class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
+class APatoManager;
+class UInteraction;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -22,7 +24,7 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
-	MINIGAME,
+	INTERUPTED,
 	IDLE,
 	MOVING_ROOM,
 	INTERACTION_TARGET,
@@ -44,6 +46,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	void Init();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
+	void SetPatoManager(APatoManager* Manager);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	USkeletalMeshComponent* GetPatoMesh() const;
@@ -109,6 +114,12 @@ public:
 	void SetTargetWaypoint(UWaypointComponent* Waypoint);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetReadyToInteract(bool Ready);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	bool GetReadyToInteract() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
@@ -130,13 +141,31 @@ public:
 	void ResetInteractionTimer();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetInteraction(UInteraction* Interaction);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void SetInteractionTarget(APato* Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	APato* GetInteractionTarget() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	FVector GetCurrentLocation() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void RunInteraction(UAnimSequenceBase* Animation, bool IsTarget);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
 	void ReceiveItem(UItemDefinition* Item);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
+	TArray<UItemDefinition*> GetEquippedItems() const;
 
 protected:
 	//Called when the game starts or when spawned
@@ -158,16 +187,25 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
-	EPatoState CurrentState = EPatoState::IDLE;
+	EPatoState CurrentState = EPatoState::SPAWNED;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<ABlock> Home = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	TObjectPtr<APatoManager> PatoManager = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
 	TObjectPtr<UInventory> InventoryReference = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Traits")
 	FST_PatoStats PatoTraits;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	bool ReadyToInteract = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	TObjectPtr<UInteraction> TargetInteraction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	TArray<TObjectPtr<APato>> NeighbourPatos;

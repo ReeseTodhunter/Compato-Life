@@ -6,6 +6,8 @@
 #include "Pato.h"
 #include "Block.h"
 #include "DraggablePato.h"
+#include"Interaction.h"
+#include"ItemDefinition.h"
 
 // Sets default values
 APatoManager::APatoManager()
@@ -65,10 +67,15 @@ void APatoManager::SpawnPato()
 	//Set the linked Pato's state to spawned so they don't do anything
 	NewPato->SetPatoState(EPatoState::SPAWNED);
 
+	//Give the Pato a reference to this PatoManager
+	NewPato->SetPatoManager(this);
 
+	//Get the Mesh of the Draggable Pato and Pato
 	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
 	USkeletalMeshComponent* DraggablePatoMesh = NewDraggablePato->GetPatoMesh();
 
+
+	//If there are materials in the materials array pick one at random and apply it to the Patos
 	if (!Materials.IsEmpty())
 	{
 		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
@@ -154,4 +161,59 @@ void APatoManager::RemoveFromPatoQueue(ADraggablePato* DraggablePato)
 void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
+}
+
+UInteraction* APatoManager::GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const
+{
+	TArray<TObjectPtr<UInteraction>> AvailableInteractions = {};
+	TArray<UItemDefinition*> Items = {};
+
+	int32 Compatibility = Pato->GetPatoStats().Compatibility[Target];
+	int32 Chemistry = Pato->GetPatoStats().Chemistry[Target];
+
+	AvailableInteractions = NeutralInteractions;
+
+	////If the Patos have low compatibility or bad chemistry add the good interactions
+	if (Compatibility <= 20 || Chemistry < 0)
+	{
+		for (UInteraction* BadInt : BadInteractions)
+		{
+			AvailableInteractions.AddUnique(BadInt);
+		}
+	}
+
+	//If the Patos have high compatibility or good chemistry add the good interactions
+	if (Compatibility >= 60 || Chemistry >= 60)
+	{
+		for (UInteraction* GoodInt : GoodInteractions)
+		{
+			AvailableInteractions.AddUnique(GoodInt);
+		}
+	}
+
+	//Get the Pato's equipped items and add any special interactions tied to them to the available interactions
+	Items = Pato->GetEquippedItems();
+	if (!Items.IsEmpty())
+	{
+		for (UItemDefinition* Item : Items)
+		{
+			if (SpecialInteractions.Contains(Item))
+			{
+				AvailableInteractions.AddUnique(SpecialInteractions[Item]);
+			}
+		}
+	}
+
+	//If no available interactions throw an error and return a nullptr
+	if (AvailableInteractions.IsEmpty())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to find an available interaction"));
+		return nullptr;
+	}
+
+	//Get a random interaction from the available interactions
+	int32 random = FMath::RandRange(0, AvailableInteractions.Num() - 1);
+	UInteraction* Interaction = AvailableInteractions[random];
+
+	return Interaction;
 }
