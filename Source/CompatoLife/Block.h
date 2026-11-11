@@ -82,6 +82,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
 	TArray<UWaypointComponent*> GetWaypointPath(UWaypointComponent* StartWaypoint, UWaypointComponent* TargetWaypoint) const;
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	UWaypointComponent* GetWaypointOfType(EWaypointType Type) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Waypoint")
+	FVector GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offset = FVector2D::ZeroVector) const;
+
 	UFUNCTION(BlueprintCallable, Category = "Block|Status")
 	void UpdateBlockStatus(UMaterialInterface* NewMaterial);
 

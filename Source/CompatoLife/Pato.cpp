@@ -524,7 +524,7 @@ void APato::MoveToWaypoint(float DeltaTime)
 				else
 				{
 					//Get Interaction position
-					//TargetLocation = CurrentBlock->GetWaypointPosition() + TargetInteraction->InteractionOffset;
+					TargetLocation = CurrentBlock->GetWaypointPosition(TargetWaypoint, TargetInteraction->InteractionOffset);
 				}
 			}
 			else

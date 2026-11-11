@@ -26,10 +26,10 @@ public:
 	EWaypointType WaypointType{};
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Offsets")
-	FVector InteractionOffset = FVector::ZeroVector;
+	FVector2D InteractionOffset = FVector2D::ZeroVector;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Offsets")
-	FVector ReceivingInteractionOffset = FVector::ZeroVector;
+	FVector2D ReceivingInteractionOffset = FVector2D::ZeroVector;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Rewards")
 	float XPGain = 0.0f;

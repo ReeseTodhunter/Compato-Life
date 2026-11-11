@@ -436,6 +436,39 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 	return Path;
 }
 
+UWaypointComponent* ABlock::GetWaypointOfType(EWaypointType Type) const
+{
+	TArray<UWaypointComponent*> tempWaypoints = {};
+
+	for (UWaypointComponent* Waypoint : Waypoints)
+	{
+		if (IsValid(Waypoint) && Waypoint->GetWaypointType() == Type)
+		{
+			tempWaypoints.AddUnique(Waypoint);
+		}
+	}
+
+	if (!tempWaypoints.IsEmpty())
+	{
+		return tempWaypoints[FMath::RandRange(0, tempWaypoints.Num() - 1)];
+	}
+
+	UE_LOG(LogTemp, Error, TEXT("Failed to get a valid door waypoint"));
+	return nullptr;
+}
+
+FVector ABlock::GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offset) const
+{
+	if (!IsValid(Waypoint))
+	{
+		return FVector(0.0f, 0.0f, FloorOffset);
+	}
+
+	//Convert waypoint position into Block local space and add the offset to the waypoint position before returning
+	const FVector LocalWaypointPosition = GetActorTransform().InverseTransformPosition(Waypoint->GetComponentLocation());
+	return LocalWaypointPosition + FVector(Offset.X, Offset.Y, 0.0f);
+}
+
 void ABlock::UpdateBlockStatus(UMaterialInterface* NewMaterial)
 {
 	if (!NewMaterial || !BlockStatusMesh) return;
