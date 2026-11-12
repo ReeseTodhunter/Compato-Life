@@ -50,13 +50,13 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Block|Input")
 	TObjectPtr<UInputAction> IA_LeftClick;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Tick")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Minigame")
 	float GeneratorTickSize = 10.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Tick")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Minigame")
 	float TickRate = 5.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Tick")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Minigame")
 	float CurrentTick;
 
 	UPROPERTY()
