@@ -114,6 +114,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void SetTargetWaypoint(UWaypointComponent* Waypoint);
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	bool RotateToFace(const FVector& Target, float DeltaTime);
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void SetReadyToInteract(bool Ready);
 
