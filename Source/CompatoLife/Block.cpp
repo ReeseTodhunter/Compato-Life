@@ -8,6 +8,7 @@
 #include "BreakerMinigame.h"
 #include "TrashMinigame.h"
 #include "BackButtonWidget.h"
+#include "GeneratorMinigame.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -71,16 +72,28 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!IsValid(Pato) || !IsValid(Breaker))
+	if (!IsValid(Pato))
 		return;
 
-	if (BlockStatusActive)
-		return;
+	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE))
+	{
+		if (BlockStatusActive)
+			return;
 
-	if (SelfMinigameViewActive)
+		ToggleBlockStatus();
+		ActiveMinigame = EMinigameType::AptGenerator;
 		return;
-
+	}
+	else if (!GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
+	{
+		ExitMinigame();
+		ActiveMinigame = EMinigameType::None;
+		return;
+	}
 	if (Pato->GetPatoState() != EPatoState::IDLE)
+		return;
+
+	if (BlockStatusActive || SelfMinigameViewActive)
 		return;
 
 	if (TimeTillMinigame <= 0) 
@@ -97,7 +110,9 @@ void ABlock::OnLeftClick()
 	if (GridManager->GetIsBuildMode())
 		return;
 
-	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
+	UMinigameSubsystem* MinigameSubsystem = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
+
+	if (MinigameSubsystem->GetIsMinigameZoomedIn())
 		return;
 
 	FVector RayOrigin;
@@ -118,6 +133,13 @@ void ABlock::OnLeftClick()
 
 		if (HitBlock == this && BlockStatusActive)
 		{
+			if ((MinigameSubsystem->GetIsAptMinigameActive()) && (MinigameSubsystem->GetActiveAptMinigame() == EAptMinigameType::Generator))
+			{
+				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
+				MinigameZoom(Generator->GetActorLocation());
+				return;
+			}
+
 			if (Breaker->GetIsMinigameActive())
 			{
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
@@ -188,7 +210,7 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(false);
+	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(false);
 
 	if (BackButtonWidget)
 	{
@@ -216,7 +238,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
 		return;
 
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsAnyMinigameActive(true);
+	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(true);
 
 	FVector Offset;
 
@@ -246,10 +268,12 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 		
 		case EMinigameType::AptDumpster:
 
+			Offset = CameraOffset[EMinigameType::AptDumpster];
 			break;
 		
 		case EMinigameType::AptGenerator:
 
+			Offset = CameraOffset[EMinigameType::AptGenerator];
 			break;
 	}
 

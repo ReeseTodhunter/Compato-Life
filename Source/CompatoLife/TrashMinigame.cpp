@@ -50,7 +50,7 @@ void UTrashMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 
 void UTrashMinigame::OnLeftClick()
 {
-	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
+	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsMinigameZoomedIn())
 		return;
 
 	FVector RayOrigin;
@@ -86,11 +86,6 @@ void UTrashMinigame::OnLeftClick()
 	{
 		return;
 	}
-}
-
-void UTrashMinigame::InitializeTrashMinigame()
-{
-
 }
 
 bool UTrashMinigame::StartGame(APato* Pato)
