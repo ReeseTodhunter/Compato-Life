@@ -227,7 +227,10 @@ void ABlock::ExitMinigame()
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 	{
 		PC->GetPawn()->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
-		PC->GetPawn()->SetActorLocation(OldPos);
+		if(OldPos == FVector(0.0f,0.0f,0.0f))
+			PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f));
+		else
+			PC->GetPawn()->SetActorLocation(OldPos);
 	}
 
 	SetSelfMinigameViewActive(false);
