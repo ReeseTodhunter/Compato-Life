@@ -519,7 +519,7 @@ TArray<UWaypointComponent*> ABlock::GetWaypointPath(UWaypointComponent* StartWay
 		EvaluatedWaypoints.Add(Current);
 
 		// Examine every connected waypoint
-		for (UWaypointComponent* Neighbour :	Current->GetConnectedWaypoints())
+		for (UWaypointComponent* Neighbour : Current->GetConnectedWaypoints())
 		{
 			if (!IsValid(Neighbour) || !Waypoints.Contains(Neighbour) || EvaluatedWaypoints.Contains(Neighbour))
 			{
@@ -561,7 +561,7 @@ UWaypointComponent* ABlock::GetWaypointOfType(EWaypointType Type) const
 
 	for (UWaypointComponent* Waypoint : Waypoints)
 	{
-		if (IsValid(Waypoint) && Waypoint->GetWaypointType() == Type)
+		if (IsValid(Waypoint) && (Waypoint->GetWaypointType() == Type || Type == EWaypointType::ANY))
 		{
 			tempWaypoints.AddUnique(Waypoint);
 		}
