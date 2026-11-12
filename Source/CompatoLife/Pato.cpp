@@ -129,7 +129,7 @@ void APato::Tick(float DeltaTime)
 		
 		case EPatoState::INTERACTION_TARGET:
 			//Wander(DeltaTime);
-			if (TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType)
+			if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
 			{
 				SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
 			}
