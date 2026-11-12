@@ -28,7 +28,8 @@ enum class EPatoState : uint8
 	IDLE,
 	MOVING_ROOM,
 	INTERACTION_TARGET,
-	INTERACTING
+	INTERACTING,
+	MINIGAME
 };
 
 UCLASS()
@@ -112,6 +113,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void SetTargetWaypoint(UWaypointComponent* Waypoint);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	bool RotateToFace(const FVector& Target, float DeltaTime);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void SetReadyToInteract(bool Ready);

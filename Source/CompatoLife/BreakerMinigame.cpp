@@ -4,6 +4,7 @@
 #include "BreakerMinigame.h"
 #include "Pato.h"
 #include "Block.h"
+#include "MinigameSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -24,20 +25,20 @@ void UBreakerMinigame::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	ParentBlock = Cast<ABlock>(GetOwner());
+	IA_LeftClick = ParentBlock->GetIA_LeftClick();
+
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &UBreakerMinigame::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &UBreakerMinigame::OnLeftClick);
 	}
 }
 
-void UBreakerMinigame::OnLeftClickStarted()
+void UBreakerMinigame::OnLeftClick()
 {
-	if (!IsMinigameActive)
-		return;
-
-	if (!IsValid(PC))
+	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsMinigameZoomedIn())
 		return;
 
 	if (!IsMinigameInitialized)
@@ -69,7 +70,6 @@ void UBreakerMinigame::OnLeftClickStarted()
 	{
 		return;
 	}
-
 }
 
 // Called every frame
@@ -80,7 +80,7 @@ void UBreakerMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	// ...
 }
 
-void UBreakerMinigame::InitializeBreaker(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
+void UBreakerMinigame::InitializeBreakerMinigame(UStaticMeshComponent* BoardMesh, const TArray<UStaticMeshComponent*>& SwitchMeshes)
 {
 	BreakerBoardMesh = BoardMesh;
 	BreakerSwitchMesh = SwitchMeshes;
@@ -100,7 +100,7 @@ bool UBreakerMinigame::StartGame(APato* Pato)
 
 	EPatoState State = Pato->GetPatoState();
 
-	if (State == EPatoState::IDLE)
+	if (State == EPatoState::MINIGAME)
 	{
 		for (const auto& BreakerSwitch : BreakerSwitchMesh)
 		{
@@ -226,14 +226,9 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 
 void UBreakerMinigame::ResolveGame()
 {
-	if (IsValid(PC) && IsValid(PC->GetPawn()))
-		PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f)); // Reset to default start location
-	
-	ABlock* ParentBlock = Cast<ABlock>(GetOwner());
+    IsMinigameActive = false;
+    IsMinigameInitialized = false;
 
-	if (ParentBlock)
-		ParentBlock->ToggleBlockStatus();
-
-	IsMinigameActive = false;
-	IsMinigameInitialized = false;
+    if (ParentBlock)
+        ParentBlock->ExitMinigame();
 }
