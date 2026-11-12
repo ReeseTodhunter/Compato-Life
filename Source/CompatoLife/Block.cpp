@@ -95,6 +95,7 @@ void ABlock::Tick(float DeltaTime)
 		ActiveMinigame = EMinigameType::None;
 		return;
 	}
+
 	if (Pato->GetPatoState() != EPatoState::IDLE)
 		return;
 
@@ -603,3 +604,4 @@ void ABlock::ToggleBlockStatus()
 		BlockStatusActive = true;
 	}
 }
+
