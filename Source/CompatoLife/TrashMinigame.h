@@ -24,9 +24,6 @@ public:
 	//====================================================================
 
 	UFUNCTION()
-	void InitializeTrashMinigame();
-
-	UFUNCTION()
 	bool StartGame(APato* Pato);
 
 	UFUNCTION()

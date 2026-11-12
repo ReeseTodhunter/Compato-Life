@@ -62,7 +62,7 @@ void AGridManager::Tick(float DeltaTime)
 // Helper to get where mouse is pointing on Grid
 bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector& OutIntersection)
 {
-	if (!IsValid(PC) || GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
+	if (!IsValid(PC) || GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsMinigameZoomedIn())
 		return false;
 
 	FVector RayOrigin;

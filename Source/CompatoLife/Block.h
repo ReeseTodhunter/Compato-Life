@@ -24,7 +24,8 @@ enum class EMinigameType : uint8
 	BlockBreaker,
 	BlockTrash,
 	AptDumpster,
-	AptGenerator
+	AptGenerator,
+	None
 };
 
 UCLASS()
@@ -124,6 +125,7 @@ protected:
 	//====================================================================
 	//=======================Component Declaration========================
 	//====================================================================
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> Root;
 

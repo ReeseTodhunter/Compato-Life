@@ -38,7 +38,7 @@ void UBreakerMinigame::BeginPlay()
 
 void UBreakerMinigame::OnLeftClick()
 {
-	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAnyMinigameActive())
+	if (!IsMinigameActive || !IsValid(PC) || !GetWorld()->GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsMinigameZoomedIn())
 		return;
 
 	if (!IsMinigameInitialized)
