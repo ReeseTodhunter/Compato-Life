@@ -75,12 +75,10 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
-	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE))
+	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
-		if (BlockStatusActive)
-			return;
-
-		ToggleBlockStatus();
+		if (!BlockStatusActive)
+			ToggleBlockStatus();
 
 		if(GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetActiveAptMinigame() == EAptMinigameType::Generator)
 			ActiveMinigame = EMinigameType::AptGenerator;
@@ -95,6 +93,7 @@ void ABlock::Tick(float DeltaTime)
 		ActiveMinigame = EMinigameType::None;
 		return;
 	}
+
 	if (Pato->GetPatoState() != EPatoState::IDLE)
 		return;
 
@@ -147,11 +146,13 @@ void ABlock::OnLeftClick()
 
 			if (Breaker->GetIsMinigameActive())
 			{
+				ActiveMinigame = EMinigameType::BlockBreaker;
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
 			else if (Trash->GetIsMinigameActive())
 			{
+				ActiveMinigame = EMinigameType::BlockTrash;
 				MinigameZoom(BlockMesh->GetComponentLocation());
 				return;
 			}
@@ -226,7 +227,10 @@ void ABlock::ExitMinigame()
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 	{
 		PC->GetPawn()->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
-		PC->GetPawn()->SetActorLocation(OldPos);
+		if(OldPos == FVector(0.0f,0.0f,0.0f))
+			PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f));
+		else
+			PC->GetPawn()->SetActorLocation(OldPos);
 	}
 
 	SetSelfMinigameViewActive(false);
@@ -603,3 +607,4 @@ void ABlock::ToggleBlockStatus()
 		BlockStatusActive = true;
 	}
 }
+
