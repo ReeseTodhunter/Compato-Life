@@ -81,7 +81,12 @@ void ABlock::Tick(float DeltaTime)
 			return;
 
 		ToggleBlockStatus();
-		ActiveMinigame = EMinigameType::AptGenerator;
+
+		if(GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetActiveAptMinigame() == EAptMinigameType::Generator)
+			ActiveMinigame = EMinigameType::AptGenerator;
+		else
+			ActiveMinigame = EMinigameType::AptDumpster;
+
 		return;
 	}
 	else if (!GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
