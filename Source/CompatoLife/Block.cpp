@@ -75,12 +75,10 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
-	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE))
+	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
-		if (BlockStatusActive)
-			return;
-
-		ToggleBlockStatus();
+		if (!BlockStatusActive)
+			ToggleBlockStatus();
 
 		if(GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetActiveAptMinigame() == EAptMinigameType::Generator)
 			ActiveMinigame = EMinigameType::AptGenerator;
@@ -148,11 +146,13 @@ void ABlock::OnLeftClick()
 
 			if (Breaker->GetIsMinigameActive())
 			{
+				ActiveMinigame = EMinigameType::BlockBreaker;
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
 			else if (Trash->GetIsMinigameActive())
 			{
+				ActiveMinigame = EMinigameType::BlockTrash;
 				MinigameZoom(BlockMesh->GetComponentLocation());
 				return;
 			}
