@@ -148,10 +148,10 @@ public:
 	void SetInteraction(UInteraction* Interaction);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	void SetInteractionTarget(APato* Target);
+	void SetTargetPato(APato* Target);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	APato* GetInteractionTarget() const;
+	APato* GetTargetPato() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	FVector GetCurrentLocation() const;
@@ -160,7 +160,10 @@ public:
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	void RunInteraction(UAnimSequenceBase* Animation, bool IsTarget);
+	void RunInteraction(UAnimSequenceBase* Animation);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	void EndInteraction(bool IsTarget);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);
@@ -218,7 +221,7 @@ protected:
 	float InteractionTimer = 0.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
-	APato* InteractionTarget;
+	APato* TargetPato = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
 	float TimeTillInteraction = 0.0f;
