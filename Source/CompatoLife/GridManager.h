@@ -78,6 +78,9 @@ public:
 	UFUNCTION()
 	void OnLeftClickCompleted();
 
+	UFUNCTION(BlueprintCallable, Category = "GridManager")
+	TMap<FIntPoint, ABlock*> GetListOfBlocks() const { return Blocks; };
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

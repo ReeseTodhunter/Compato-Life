@@ -66,6 +66,9 @@ public:
 	void StopDragging();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void AddToBlock(ABlock* Block);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
 	bool GetMousePlaneIntersection(FVector& OutIntersection);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")

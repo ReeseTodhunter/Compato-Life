@@ -8,25 +8,65 @@
 #include "DraggablePato.h"
 #include"Interaction.h"
 #include"ItemDefinition.h"
+#include"GridManager.h"
 
 // Sets default values
 APatoManager::APatoManager()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-
 }
 
 // Called when the game starts or when spawned
 void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (IsValid(GridManager))
+	{
+		for (int i = 0; i < 6; ++i)
+		{
+			SpawnPato();
+		}
+
+		TArray<ABlock*> AvailableBlocks;
+		TMap<FIntPoint, ABlock*> Blocks = GridManager->GetListOfBlocks();
+
+		for (const auto& MapEntry : Blocks)
+		{
+			ABlock* Block = MapEntry.Value;
+
+			if (IsValid(Block) && !IsValid(Block->GetPato()))
+			{
+				AvailableBlocks.AddUnique(Block);
+			}
+		}
+
+		UE_LOG(LogTemp, Warning, TEXT("Queued Patos: %d | Empty Blocks: %d"),QueuingPatos.Num(), AvailableBlocks.Num());
+
+		while (!QueuingPatos.IsEmpty() && !AvailableBlocks.IsEmpty())
+		{
+			int32 RandIndex = FMath::RandRange(0, AvailableBlocks.Num() - 1);
+			QueuingPatos[0]->AddToBlock(AvailableBlocks[RandIndex]);
+			AvailableBlocks.RemoveAt(RandIndex);
+		}
+
+		UE_LOG(LogTemp, Warning, TEXT("Pato List: %d"), PatoList.Num());
+	}
 }
 
 // Called every frame
 void APatoManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+}
+
+void APatoManager::SetGridManager(AGridManager* Grid)
+{
+	if (IsValid(Grid))
+	{
+		GridManager = Grid;
+	}
 }
 
 void APatoManager::SpawnPato()
