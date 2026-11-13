@@ -214,20 +214,54 @@ void ADraggablePato::StopDragging()
 	// Check whether we hit a Block
 	ABlock* TargetBlock = Cast<ABlock>(HitResult.GetActor());
 
-	if (!IsValid(TargetBlock)|| !IsValid(PatoManager))
+	AddToBlock(TargetBlock);
+
+	//if (!IsValid(TargetBlock)|| !IsValid(PatoManager))
+	//{
+	//	return;
+	//}
+
+	//// Check whether the Block already has a Pato
+	//if (IsValid(TargetBlock->GetPato()))
+	//{
+	//	UE_LOG(LogTemp, Warning, TEXT("Block already occupied!"));
+	//	return;
+	//}
+
+	//// Add our linked Pato to the empty Block
+	//TargetBlock->AddPatoToBlock(LinkedPato);
+
+	////Add the Pato to the list of Pato's once it's in a block
+	//PatoManager->AddToPatoList(LinkedPato);
+
+	//// Allow the linked Pato to start behaving normally
+	//LinkedPato->SetPatoState(EPatoState::IDLE);
+
+	//UE_LOG(LogTemp, Log, TEXT("Pato successfully added to Block!"));
+
+	////Remove the Pato from the Queue first
+	//PatoManager->RemoveFromPatoQueue(this);
+
+	//// Remove the draggable representation
+	//Destroy();
+}
+
+void ADraggablePato::AddToBlock(ABlock* Block)
+{
+	if (!IsValid(Block) || !IsValid(PatoManager))
 	{
 		return;
 	}
 
 	// Check whether the Block already has a Pato
-	if (IsValid(TargetBlock->GetPato()))
+	if (IsValid(Block->GetPato()))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Block already occupied!"));
 		return;
 	}
 
 	// Add our linked Pato to the empty Block
-	TargetBlock->AddPatoToBlock(LinkedPato);
+	Block->AddPatoToBlock(LinkedPato);
 
 	//Add the Pato to the list of Pato's once it's in a block
 	PatoManager->AddToPatoList(LinkedPato);

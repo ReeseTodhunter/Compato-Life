@@ -11,6 +11,7 @@ class ABlock;
 class ADraggablePato;
 class UInteraction;
 class UItemDefinition;
+class AGridManager;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor
@@ -20,6 +21,9 @@ class COMPATOLIFE_API APatoManager : public AActor
 public:	
 	// Sets default values for this actor's properties
 	APatoManager();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
+	void SetGridManager(AGridManager* Grid);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
 	void SpawnPato();
@@ -57,6 +61,9 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato", meta = (ExposeOnSpawn = "true"))
+	TObjectPtr<AGridManager> GridManager;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
 	TSubclassOf<APato> PatoClass;
