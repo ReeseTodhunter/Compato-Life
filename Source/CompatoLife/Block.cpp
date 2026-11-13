@@ -183,8 +183,7 @@ void ABlock::InitializeMinigames()
 
 bool ABlock::StartRandomMinigame()
 {
-	//bool rand = FMath::RandBool();
-	bool rand = false;
+	bool rand = FMath::RandBool();
 
 	if (rand)
 	{
