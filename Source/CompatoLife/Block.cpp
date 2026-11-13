@@ -59,6 +59,8 @@ void ABlock::BeginPlay()
 
 	InitializeMinigames();
 
+	TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
+
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
@@ -192,7 +194,7 @@ bool ABlock::StartRandomMinigame()
 			ActiveMinigame = EMinigameType::BlockBreaker;
 			SelfMinigameViewActive = true;
 			MinigameZoom(BreakerBoardMesh->GetComponentLocation());
-			TimeTillMinigame = MinigameTimer;
+			TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
 			return true;
 		}
 		else
@@ -205,7 +207,7 @@ bool ABlock::StartRandomMinigame()
 			ActiveMinigame = EMinigameType::BlockTrash;
 			SelfMinigameViewActive = true;
 			MinigameZoom(BlockMesh->GetComponentLocation());
-			TimeTillMinigame = MinigameTimer;
+			TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
 			return true;
 		}
 		else
