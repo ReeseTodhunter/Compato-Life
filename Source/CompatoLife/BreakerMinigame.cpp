@@ -169,7 +169,7 @@ void UBreakerMinigame::FlipNextSwitch()
 {
 	if (CurrentSwitchIndex >= BreakerSequence.Num())
 	{
-		CurrentSwitchIndex = BreakerSequence.Num() - 1;
+		CurrentSwitchIndex = 0;
 		GetWorld()->GetTimerManager().ClearTimer(FlipTimer);
 		IsMinigameInitialized = true;
 		return;
@@ -206,13 +206,14 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 {
 	if (BreakerSequence[CurrentSwitchIndex] == HitBreakerSwitch)
 	{
-		--CurrentSwitchIndex;
-
-		if (CurrentSwitchIndex == -1)
+		if (CurrentSwitchIndex == BreakerSequence.Num() - 1)
 		{
 			CurrentSwitchIndex = 0;
 			ResolveGame();
 		}
+
+		++CurrentSwitchIndex;
+
 		return;
 	}
 
