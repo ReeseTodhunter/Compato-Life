@@ -4,18 +4,25 @@
 #include "LevelManager.h"
 #include "Inventory.h"
 #include "EggLootBox.h"
+#include "CashWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
-void ULevelManager::StartGameplay(UInventory* PlayerInventory)
+void ULevelManager::StartGameplay(UInventory* PlayerInventory, TSubclassOf<UCashWidget> CashWidgetClassRef)
 {
+    if(IsValid(CashWidgetClassRef))
+        CashWidgetClass = CashWidgetClassRef;
     InventoryRef = PlayerInventory;
+    CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);
+    CashWidget->AddToViewport();
 }
 
 void ULevelManager::AddCash(int32 CashAmt)
 {
     CurrentCash += CashAmt;
     TotalEarnedCash += CashAmt;
+
+    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
 
     if (CurrentLevelThreshold <= TotalEarnedCash)
     {
@@ -27,7 +34,8 @@ void ULevelManager::AddCash(int32 CashAmt)
 
 void ULevelManager::RemoveCash(int32 CashAmt)
 {
-    CurrentCash += CashAmt;
+    CurrentCash -= CashAmt;
+    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
 }
 
 int32 ULevelManager::CalculateLevelThreshold(int32 PrevLevel)
