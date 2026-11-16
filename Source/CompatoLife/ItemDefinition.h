@@ -23,7 +23,7 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		FName ItemName;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
-		bool IsSpecial = false;
+		bool IsConsumable = false;
 		
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		TObjectPtr<UStaticMesh> ItemModel = nullptr;
@@ -35,8 +35,11 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		TArray<TObjectPtr<UMaterialInterface>> ItemMaterialOverrides;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
-		EItemType ItemType = EItemType::Head;
+		EItemType ItemType;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		int32 MaxStackSize = 64;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		int32 Cost = 25;
 };

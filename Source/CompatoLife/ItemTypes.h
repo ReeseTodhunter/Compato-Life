@@ -17,7 +17,7 @@ public:
 UENUM(BlueprintType)
 enum class EItemType : uint8
 {
-	Head,
-	Torso,
-	Legs,
+	Furniture,
+	Food,
+	Clothing
 };

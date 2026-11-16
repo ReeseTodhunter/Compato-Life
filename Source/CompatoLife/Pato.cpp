@@ -842,41 +842,41 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	UItemDefinition* TempItem = nullptr;
 
 	//Get the items type and run the assignment/swap according to the item type
-	switch (Item->ItemType)
-	{
-		case EItemType::Head:
-			//If the slot is already occupied
-			if (IsValid(HeadSlot))
-			{
-				//Assign the item in the slot to the temporary pointer
-				TempItem = HeadSlot;
-			}
-			//Update the item slot with the input item
-			HeadSlot = Item;
-			break;
+	//switch (Item->ItemType)
+	//{
+	//	case EItemType::Head:
+	//		//If the slot is already occupied
+	//		if (IsValid(HeadSlot))
+	//		{
+	//			//Assign the item in the slot to the temporary pointer
+	//			TempItem = HeadSlot;
+	//		}
+	//		//Update the item slot with the input item
+	//		HeadSlot = Item;
+	//		break;
 
-		case EItemType::Torso:
-			//If the slot is already occupied
-			if (IsValid(TorsoSlot))
-			{
-				//Assign the item in the slot to the temporary pointer
-				TempItem = TorsoSlot;
-			}
-			//Update the item slot with the input item
-			TorsoSlot = Item;
-			break;
+	//	case EItemType::Torso:
+	//		//If the slot is already occupied
+	//		if (IsValid(TorsoSlot))
+	//		{
+	//			//Assign the item in the slot to the temporary pointer
+	//			TempItem = TorsoSlot;
+	//		}
+	//		//Update the item slot with the input item
+	//		TorsoSlot = Item;
+	//		break;
 
-		case EItemType::Legs:
-			//If the slot is already occupied
-			if (IsValid(LegSlot))
-			{
-				//Assign the item in the slot to the temporary pointer
-				TempItem = LegSlot;
-			}
-			//Update the item slot with the input item
-			LegSlot = Item;
-			break;
-	}
+	//	case EItemType::Legs:
+	//		//If the slot is already occupied
+	//		if (IsValid(LegSlot))
+	//		{
+	//			//Assign the item in the slot to the temporary pointer
+	//			TempItem = LegSlot;
+	//		}
+	//		//Update the item slot with the input item
+	//		LegSlot = Item;
+	//		break;
+	//}
 
 	//Check if we have a reference to the inventory
 	if (!IsValid(InventoryReference))
