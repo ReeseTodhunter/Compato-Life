@@ -10,6 +10,7 @@
 
 //Forward Declarations
 class UInventory;
+class UCashWidget;
 
 UCLASS()
 class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
@@ -40,18 +41,24 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 		int32 CurrentLevelThreshold = 1000;
 
-		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level|Cash")
 		int32 CurrentCash = 0;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 		int32 TotalEarnedCash = 0;
+
+		UPROPERTY()
+		UCashWidget* CashWidget;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level|Cash")
+		TSubclassOf<UCashWidget> CashWidgetClass;
 
 		//====================================================================
 		//==========================Public functions==========================
 		//====================================================================
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
-		void StartGameplay(UInventory* PlayerInventory);
+		void StartGameplay(UInventory* PlayerInventory, TSubclassOf<UCashWidget> CashWidgetClassRef);
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
 		void AddCash(int32 CashAmt);

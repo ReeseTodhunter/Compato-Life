@@ -461,7 +461,7 @@ bool AGridManager::AttemptBuyBlock(ABlock* Block)
 	
 	if ((LM->CurrentCash - BlockCost) >= 0)
 	{
-		LM->CurrentCash -= BlockCost;
+		LM->RemoveCash(BlockCost);
 		Block->SetIsOwned(true);
 		BlockCost += 250;
 		return true;
