@@ -12,32 +12,36 @@ void ULevelManager::StartGameplay(UInventory* PlayerInventory)
     InventoryRef = PlayerInventory;
 }
 
-void ULevelManager::AddSocialScore(int32 XP)
+void ULevelManager::AddCash(int32 CashAmt)
 {
-    CurrentSocialScore += XP;
+    CurrentCash += CashAmt;
+    TotalEarnedCash += CashAmt;
 
-    if (CurrentLevelThreshold <= CurrentSocialScore)
+    if (CurrentLevelThreshold <= TotalEarnedCash)
     {
         CurrentLevelThreshold = CalculateLevelThreshold(CurrentLevel);
         UpdateLootPool(5);
-        ItemSpin();
+        DropLootBox();
     }
+}
+
+void ULevelManager::RemoveCash(int32 CashAmt)
+{
+    CurrentCash += CashAmt;
 }
 
 int32 ULevelManager::CalculateLevelThreshold(int32 PrevLevel)
 {
     ++CurrentLevel;
 
-    CurrentSocialScore = 0;
-
     if (CurrentLevel < 10)
-        return 100;
+        return TotalEarnedCash + 1000;
     else if (CurrentLevel < 30)
-        return 250;
+        return TotalEarnedCash + 2500;
     else if (CurrentLevel < 50)
-        return 500;
+        return TotalEarnedCash + 5000;
     else
-        return 1000;
+        return TotalEarnedCash + 7500;
 }
 
 void ULevelManager::UpdateLootPool(int32 NumberOfItemsToAdd)
@@ -71,7 +75,7 @@ void ULevelManager::UpdateLootPool(int32 NumberOfItemsToAdd)
     }
 }
 
-void ULevelManager::ItemSpin()
+void ULevelManager::DropLootBox()
 {
 
     if (!IsValid(InventoryRef))

@@ -28,6 +28,13 @@ enum class EMinigameType : uint8
 	None
 };
 
+UENUM(BlueprintType)
+enum class EBlockStatus : uint8
+{
+	Notification,
+	Buy
+};
+
 UCLASS()
 class COMPATOLIFE_API ABlock : public AActor
 {
@@ -58,6 +65,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
 	void SetGridPos(FIntPoint NewGridPos) { GridPos = NewGridPos; }
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
+	bool GetIsOwned() { return IsOwned; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
+	void SetIsOwned(bool Status) { IsOwned = Status; }
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
@@ -116,6 +129,9 @@ public:
 	void ToggleBlockStatus();
 
 	UFUNCTION()
+	void UpdateBlockStatusMesh(EBlockStatus Status);
+
+	UFUNCTION()
 	void ExitMinigame();
 
 protected:
@@ -150,6 +166,7 @@ protected:
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
 	int32 BlockID = 0;
 
@@ -158,6 +175,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
 	bool IsSelected = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
+	bool IsOwned = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Grid")
 	TObjectPtr<AGridManager> GridManager = nullptr;
@@ -218,6 +238,9 @@ protected:
 
 	UPROPERTY()
 	FVector OldPos;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|Status")
+	TMap<EBlockStatus, TObjectPtr<UStaticMesh>> BlockStatusMeshes;
 
 public:	
 	// Called every frame

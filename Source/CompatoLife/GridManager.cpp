@@ -4,6 +4,7 @@
 #include "GridManager.h"
 #include "Block.h"
 #include "MinigameSubsystem.h"
+#include "LevelManager.h"
 #include "EnhancedInputComponent.h"
 #include "Math/Plane.h"
 #include "Math/UnrealMathUtility.h"
@@ -104,7 +105,6 @@ bool AGridManager::GetMousePlaneIntersection(const FVector& PlanePoint, FVector&
 	return true;
 }
 
-
 FVector AGridManager::GetInteractionPlane() const
 {
 	FVector PlaneNormal = GetActorTransform().TransformVectorNoScale(FVector::YAxisVector).GetSafeNormal();
@@ -122,7 +122,20 @@ void AGridManager::OnLeftClickStarted()
 
 	SelectedBlock = GetBlockAtPos(GridPos);
 
-	if (IsValid(SelectedBlock) && isBuildMode)
+	if (!IsValid(SelectedBlock))
+	{
+		SelectedBlock = nullptr;
+		IsDragging = false;
+		return;
+	}
+
+	if (!SelectedBlock->GetIsOwned())
+	{
+		if (!AttemptBuyBlock(SelectedBlock))
+			return;
+	}
+
+	if (isBuildMode)
 	{
 		OriginalLocation = SelectedBlock->GetActorLocation();
 		DragOffset = OriginalLocation - Intersection;
@@ -207,7 +220,6 @@ FVector AGridManager::GridToWorld(FIntPoint GridPos)
 	return WorldPos;
 }
 
-
 bool AGridManager::IsGridSpaceOccupied(FIntPoint Coordinates) const
 {
 	return IsValid(GetBlockAtPos(Coordinates));
@@ -266,11 +278,14 @@ void AGridManager::AddBlockAtCell(FIntPoint Coordinates)
 	
 	Blocks.Add(FIntPoint(Coordinates), SpawnedBlock);
 
-	if (Materials.Num() > 0 && IsValid(SpawnedBlock->GetBlockMesh()))
-	{
-		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
-		SpawnedBlock->GetBlockMesh()->SetMaterial(2, Materials[RandomColorIndex]);
-	}
+	if (Materials.Num() > 0 && IsValid(SpawnedBlock->GetBlockMesh()) && SpawnedBlock->GetIsOwned())
+		SetRandomColor(SpawnedBlock);
+}
+
+void AGridManager::SetRandomColor(ABlock* Block)
+{
+	int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
+	Block->GetBlockMesh()->SetMaterial(2, Materials[RandomColorIndex]);
 }
 
 void AGridManager::SwapBlocks(ABlock* A, ABlock* B)
@@ -433,4 +448,21 @@ void AGridManager::RefreshDraggingBlockVisual()
 		return;
 
 	SelectedBlock->SetActorLocation(Intersection + DragOffset);
+}
+
+bool AGridManager::AttemptBuyBlock(ABlock* Block)
+{
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+	
+	if ((LM->CurrentCash - BlockCost) >= 0)
+	{
+		LM->CurrentCash -= BlockCost;
+		SetRandomColor(Block);
+		Block->SetIsOwned(true);
+		Block->ToggleBlockStatus();
+		Block->UpdateBlockStatusMesh(EBlockStatus::Notification);
+		return true;
+	}
+	else
+		return false;
 }

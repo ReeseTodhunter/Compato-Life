@@ -67,6 +67,9 @@ void ABlock::BeginPlay()
 	{
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &ABlock::OnLeftClick);
 	}
+
+	UpdateBlockStatusMesh(EBlockStatus::Buy);
+	ToggleBlockStatus();
 }
 
 // Called every frame
@@ -111,6 +114,9 @@ void ABlock::Tick(float DeltaTime)
 void ABlock::OnLeftClick()
 {
 	if (!IsValid(PC))
+		return;
+
+	if (!IsOwned)
 		return;
 
 	if (GridManager->GetIsBuildMode())
@@ -244,7 +250,6 @@ void ABlock::ExitMinigame()
 
 void ABlock::MinigameZoom(FVector ZoomLocation)
 {
-
 	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
 		return;
 
@@ -357,6 +362,10 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 		UE_LOG(LogTemp, Error, TEXT("Adding Invalid Pato to Block!"));
 		return;
 	}
+
+	if (!IsOwned) // Eats Pato if not owned KNOWN BUG FIX LATER by Reese
+		return;
+
 	Pato = NewPato;
 	Pato->SetHomeBlock(this);
 	Pato->FindNeighbours();
@@ -599,13 +608,30 @@ void ABlock::ToggleBlockStatus()
 
 	if (BlockStatusActive)
 	{
-		Pato->SetPatoState(EPatoState::IDLE);
+		if (IsValid(Pato))
+			Pato->SetPatoState(EPatoState::IDLE);
 		BlockStatusActive = false;
 	}
 	else
 	{
-		Pato->SetPatoState(EPatoState::MINIGAME);
+		if (IsValid(Pato))
+			Pato->SetPatoState(EPatoState::MINIGAME);
 		BlockStatusActive = true;
 	}
 }
 
+void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
+{
+	switch (Status)
+	{
+		case EBlockStatus::Buy:
+
+			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Buy]);
+			break;
+
+		case EBlockStatus::Notification:
+			
+			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Notification]);
+			break;
+	}
+}

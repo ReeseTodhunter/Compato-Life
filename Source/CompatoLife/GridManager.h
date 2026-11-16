@@ -78,6 +78,12 @@ public:
 	UFUNCTION()
 	void OnLeftClickCompleted();
 
+	UFUNCTION()
+	void SetRandomColor(ABlock* Block);
+
+	UFUNCTION()
+	bool AttemptBuyBlock(ABlock* Block);
+
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	TMap<FIntPoint, ABlock*> GetListOfBlocks() const { return Blocks; };
 
@@ -110,17 +116,26 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> IA_LeftClick;
 
+	UPROPERTY()
 	ABlock* SelectedBlock = nullptr;
 
+	UPROPERTY()
 	int32 NextBlockID = 0;
 
+	UPROPERTY()
 	bool IsDragging = false;
 
+	UPROPERTY()
 	APlayerController* PC;
 
+	UPROPERTY()
 	FVector OriginalLocation = FVector::ZeroVector;
 	
+	UPROPERTY()
 	FVector DragOffset = FVector::ZeroVector;
+
+	UPROPERTY()
+	int32 BlockCost = 500;
 
 public:	
 	// Called every frame

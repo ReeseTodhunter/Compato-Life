@@ -32,7 +32,7 @@ public:
 	FVector2D ReceivingInteractionOffset = FVector2D::ZeroVector;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Rewards")
-	float XPGain = 0.0f;
+	float CashAmtGain = 0.0f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction|Rewards")
 	float ChemistryGain = 0.0f;

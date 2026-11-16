@@ -18,6 +18,10 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 	
 	public:
 
+		//====================================================================
+		//======================Variable Declaration==========================
+		//====================================================================
+
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 		TObjectPtr<UInventory> InventoryRef = nullptr;
 
@@ -34,16 +38,23 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		int32 CurrentLevel = 1;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
-		int32 CurrentLevelThreshold = 100;
+		int32 CurrentLevelThreshold = 1000;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
-		int32 CurrentSocialScore = 0;
+		int32 CurrentCash = 0;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
+		int32 TotalEarnedCash = 0;
+
+		//====================================================================
+		//==========================Public functions==========================
+		//====================================================================
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
 		void StartGameplay(UInventory* PlayerInventory);
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
-		void AddSocialScore(int32 XP);
+		void AddCash(int32 CashAmt);
 
 		UFUNCTION(BlueprintCallable, Category = "Level")
 		int32 CalculateLevelThreshold(int32 PrevLevel);
@@ -52,6 +63,8 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		void UpdateLootPool(int32 NumberOfItemsToAdd);
 
 		UFUNCTION(BlueprintCallable, Category = "Loot")
-		void ItemSpin();
+		void DropLootBox();
 
+		UFUNCTION()
+		void RemoveCash(int32 CashAmt);
 };

@@ -195,7 +195,7 @@ void APato::Tick(float DeltaTime)
 			{
 				
 				//==================================================================
-				GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(5);
+				GetGameInstance()->GetSubsystem<ULevelManager>()->AddCash(5);
 				//==================================================================
 				
 				if (GEngine)
@@ -1057,7 +1057,7 @@ void APato::EndInteraction(bool IsTarget)
 		else
 		{
 			UE_LOG(LogTemp, Error, TEXT("Returning to Room"));
-			GetGameInstance()->GetSubsystem<ULevelManager>()->AddSocialScore(TargetInteraction->XPGain);
+			GetGameInstance()->GetSubsystem<ULevelManager>()->AddCash(TargetInteraction->CashAmtGain);
 			TargetBlock = Home;
 			SetPatoState(EPatoState::MOVING_ROOM);
 		}
