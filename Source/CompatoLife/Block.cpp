@@ -644,6 +644,6 @@ void ABlock::SetIsOwned(bool Status)
 		if (BlockStatusActive)
 			ToggleBlockStatus();
 		GridManager->UpdateBuyableBlocks(this);
-		GridManager->SetRandomColor(this);
+		//GridManager->SetRandomColor(this);
 	}
 }
