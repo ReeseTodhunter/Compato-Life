@@ -70,7 +70,7 @@ public:
 	bool GetIsOwned() { return IsOwned; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
-	void SetIsOwned(bool Status) { IsOwned = Status; }
+	void SetIsOwned(bool Status);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;
@@ -133,6 +133,9 @@ public:
 
 	UFUNCTION()
 	void ExitMinigame();
+
+	UFUNCTION()
+	bool GetBlockStatusActive() { return BlockStatusActive; };
 
 protected:
 	// Called when the game starts or when spawned

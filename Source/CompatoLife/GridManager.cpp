@@ -35,6 +35,11 @@ void AGridManager::BeginPlay()
 		}
 	}
 
+	Blocks[FIntPoint(2, 0)]->SetIsOwned(true);
+	Blocks[FIntPoint(2, 1)]->SetIsOwned(true);
+	Blocks[FIntPoint(3, 0)]->SetIsOwned(true);
+	Blocks[FIntPoint(3, 1)]->SetIsOwned(true);
+
 	for (const auto& Block : Blocks)
 	{
 		if (IsValid(Block.Value))
@@ -131,7 +136,7 @@ void AGridManager::OnLeftClickStarted()
 
 	if (!SelectedBlock->GetIsOwned())
 	{
-		if (!AttemptBuyBlock(SelectedBlock))
+		if (AttemptBuyBlock(SelectedBlock))
 			return;
 	}
 
@@ -457,12 +462,19 @@ bool AGridManager::AttemptBuyBlock(ABlock* Block)
 	if ((LM->CurrentCash - BlockCost) >= 0)
 	{
 		LM->CurrentCash -= BlockCost;
-		SetRandomColor(Block);
 		Block->SetIsOwned(true);
-		Block->ToggleBlockStatus();
-		Block->UpdateBlockStatusMesh(EBlockStatus::Notification);
+		BlockCost += 250;
 		return true;
 	}
 	else
 		return false;
+}
+
+void AGridManager::UpdateBuyableBlocks(ABlock* Block)
+{
+	for (ABlock* Neighbour : Block->FindNeighbours())
+	{
+		if(!Neighbour->GetIsOwned() && !Neighbour->GetBlockStatusActive())
+			Neighbour->ToggleBlockStatus();
+	}
 }

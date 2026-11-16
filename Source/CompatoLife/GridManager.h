@@ -83,6 +83,9 @@ public:
 
 	UFUNCTION()
 	bool AttemptBuyBlock(ABlock* Block);
+	
+	UFUNCTION()
+	void UpdateBuyableBlocks(ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	TMap<FIntPoint, ABlock*> GetListOfBlocks() const { return Blocks; };

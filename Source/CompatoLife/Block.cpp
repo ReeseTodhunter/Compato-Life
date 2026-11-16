@@ -69,7 +69,6 @@ void ABlock::BeginPlay()
 	}
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
-	ToggleBlockStatus();
 }
 
 // Called every frame
@@ -633,5 +632,18 @@ void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
 			
 			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Notification]);
 			break;
+	}
+}
+
+void ABlock::SetIsOwned(bool Status)
+{
+	if (Status)
+	{
+		IsOwned = true;
+		UpdateBlockStatusMesh(EBlockStatus::Notification);
+		if (BlockStatusActive)
+			ToggleBlockStatus();
+		GridManager->UpdateBuyableBlocks(this);
+		GridManager->SetRandomColor(this);
 	}
 }
