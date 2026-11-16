@@ -24,11 +24,11 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
-	INTERUPTED,
+	DRAGGING,
 	IDLE,
-	MOVING_ROOM,
-	INTERACTION_TARGET,
+	RETURN_HOME,
 	INTERACTING,
+	SELECTED,
 	MINIGAME
 };
 
@@ -94,7 +94,7 @@ public:
 	void MoveToWaypoint(float DeltaTime);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	void Wander(float DeltaTime);
+	void Wander(float DeltaTime, bool UseWanderWaitTimer);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	void MoveToBlock(ABlock* Block);

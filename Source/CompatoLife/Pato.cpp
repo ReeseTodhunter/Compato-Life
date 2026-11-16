@@ -65,51 +65,13 @@ void APato::Tick(float DeltaTime)
 		case EPatoState::SPAWNED:
 			break;
 
+		case EPatoState::DRAGGING:
+			break;
+
 		case EPatoState::IDLE:
 
-			if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
+			if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
 			{
-				TargetPato = SetupInteraction(NeighbourPatos);
-
-				if (!IsValid(TargetPato))
-				{
-					UE_LOG(LogTemp, Error, TEXT("No valid interaction target"));
-					return;
-				}
-				if (!IsValid(PatoManager))
-				{
-					UE_LOG(LogTemp, Error, TEXT("Pato has no reference to Pato Manager"));
-					return;
-				}
-
-				//Set this Pato's target block to the interaction target's Block
-				TargetBlock = TargetPato->Home;
-
-				//Try to get an interaction from the interaction library
-				TargetInteraction = PatoManager->GetInteraction(this, TargetPato, TargetBlock);
-
-				if (!IsValid(TargetInteraction))
-				{
-					UE_LOG(LogTemp, Error, TEXT("Couldn't find Target Interaction"));
-					return;
-				}
-
-				//Update the target Pato's interaction, interaction targer and target waypoint then set them into Interaction Target state
-				TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
-				TargetPato->SetInteraction(TargetInteraction);
-				TargetPato->SetTargetPato(this);
-				TargetPato->SetTargetWaypoint(TargetBlock->GetWaypointOfType(TargetInteraction->WaypointType));
-
-				FString TempString = TargetPato->GetTargetWaypoint()->GetName();
-
-				UE_LOG(LogTemp, Warning, TEXT("Interaction Target: %s"), *TempString);
-
-				//Update this pato's state to moving room in prep to move to the target's room
-				SetPatoState(EPatoState::MOVING_ROOM);
-			}
-			else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
-			{
-
 				//ADD UPSET / DISCONTENT CALCULATIONS HERE 
 				//FOR PATO NOT ABLE TO INTERACT AFTER BEING
 				//ALONE ON SEVERAL ATTEMPTS
@@ -119,15 +81,70 @@ void APato::Tick(float DeltaTime)
 			else
 			{
 				TimeTillInteraction -= DeltaTime;
-				Wander(DeltaTime);
+				Wander(DeltaTime, true);
 			}
 			break;
 
-		case EPatoState::MOVING_ROOM:
+			//if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
+			//{
+			//	TargetPato = SetupInteraction(NeighbourPatos);
+
+			//	if (!IsValid(TargetPato))
+			//	{
+			//		UE_LOG(LogTemp, Error, TEXT("No valid interaction target"));
+			//		return;
+			//	}
+			//	if (!IsValid(PatoManager))
+			//	{
+			//		UE_LOG(LogTemp, Error, TEXT("Pato has no reference to Pato Manager"));
+			//		return;
+			//	}
+
+			//	//Set this Pato's target block to the interaction target's Block
+			//	TargetBlock = TargetPato->Home;
+
+			//	//Try to get an interaction from the interaction library
+			//	TargetInteraction = PatoManager->GetInteraction(this, TargetPato, TargetBlock);
+
+			//	if (!IsValid(TargetInteraction))
+			//	{
+			//		UE_LOG(LogTemp, Error, TEXT("Couldn't find Target Interaction"));
+			//		return;
+			//	}
+
+			//	//Update the target Pato's interaction, interaction targer and target waypoint then set them into Interaction Target state
+			//	TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
+			//	TargetPato->SetInteraction(TargetInteraction);
+			//	TargetPato->SetTargetPato(this);
+			//	TargetPato->SetTargetWaypoint(TargetBlock->GetWaypointOfType(TargetInteraction->WaypointType));
+
+			//	FString TempString = TargetPato->GetTargetWaypoint()->GetName();
+
+			//	UE_LOG(LogTemp, Warning, TEXT("Interaction Target: %s"), *TempString);
+
+			//	//Update this pato's state to moving room in prep to move to the target's room
+			//	SetPatoState(EPatoState::MOVING_ROOM);
+			//}
+			//else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
+			//{
+
+			//	//ADD UPSET / DISCONTENT CALCULATIONS HERE 
+			//	//FOR PATO NOT ABLE TO INTERACT AFTER BEING
+			//	//ALONE ON SEVERAL ATTEMPTS
+
+			//	ResetInteractionTimer();
+			//}
+			//else
+			//{
+			//	TimeTillInteraction -= DeltaTime;
+			//	Wander(DeltaTime);
+			//}
+
+		case EPatoState::RETURN_HOME:
 			ChangeRoom(DeltaTime, TargetBlock);
 			break;
 		
-		case EPatoState::INTERACTION_TARGET:
+		case EPatoState::INTERACTING:
 			//Wander(DeltaTime);
 			if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
 			{
@@ -171,7 +188,7 @@ void APato::Tick(float DeltaTime)
 			EndInteraction(true);
 			break;
 
-		case EPatoState::INTERACTING:
+		/*case EPatoState::INTERACTING:
 			if (TargetPato->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
 			{
 				if (!RotateToFace(TargetPato->GetCurrentLocation(), DeltaTime))
@@ -187,7 +204,9 @@ void APato::Tick(float DeltaTime)
 				RunInteraction(TargetInteraction->InteractionAnimation);
 			}
 			EndInteraction(false);
-			/*if (InteractionTimer > 0.0f)
+
+			//===============================================================================================
+			if (InteractionTimer > 0.0f)
 			{
 				InteractionTimer -= DeltaTime;
 			}
@@ -209,7 +228,12 @@ void APato::Tick(float DeltaTime)
 				TargetBlock = Home;
 				CurrentState = EPatoState::MOVING_ROOM;
 				ResetInteractionTimer();
-			}*/
+			}
+			break;*/
+		case EPatoState::SELECTED:
+			break;
+
+		case EPatoState::MINIGAME:
 			break;
 	}
 
@@ -580,14 +604,14 @@ void APato::MoveToWaypoint(float DeltaTime)
 	}
 }
 
-void APato::Wander(float DeltaTime)
+void APato::Wander(float DeltaTime, bool UseWanderWaitTimer)
 {
 	if (!IsValid(CurrentBlock) || !IsValid(CurrentWaypoint))
 	{
 		return;
 	}
 
-	if (WanderWaitTimer > 0.0f)
+	if (WanderWaitTimer > 0.0f && UseWanderWaitTimer)
 	{
 		WanderWaitTimer -= DeltaTime;
 		return;
@@ -606,7 +630,10 @@ void APato::Wander(float DeltaTime)
 	}
 	else
 	{
-		WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+		if (UseWanderWaitTimer)
+		{
+			WanderWaitTimer = FMath::FRandRange(MinWanderWaitTime, MaxWanderWaitTime);
+		}
 
 		SetTargetWaypoint(CurrentBlock->GetRandomWaypoint(CurrentWaypoint));
 		if (!IsValid(TargetWaypoint) || TargetWaypoint == CurrentWaypoint)
