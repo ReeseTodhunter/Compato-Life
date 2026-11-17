@@ -30,3 +30,13 @@ enum class EFurnitureType : uint8
 	Mirror,
 	Drawer
 };
+
+UENUM(BlueprintType)
+enum class EBuildingStats : uint8
+{
+	Charisma,
+	Dexterity,
+	Inteligence,
+	Resillience,
+	Creativity
+};

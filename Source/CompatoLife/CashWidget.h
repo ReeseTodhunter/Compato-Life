@@ -16,10 +16,19 @@ class COMPATOLIFE_API UCashWidget : public UUserWidget
 	GENERATED_BODY()
    
     public:
+
+        //====================================================================
+        //=======================Public Functions=============================
+        //====================================================================
+
         UFUNCTION(BlueprintCallable, Category = "CashWidget|UI")
         void UpdateText(const FText& UpdatedText);
 
     protected:
+
+        //====================================================================
+        //=======================Variable Declaration=========================
+        //====================================================================
 
         virtual void NativeConstruct() override;
 
