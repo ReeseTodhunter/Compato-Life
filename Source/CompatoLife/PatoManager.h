@@ -8,7 +8,6 @@
 
 class APato;
 class ABlock;
-class ADraggablePato;
 class UInteraction;
 class UItemDefinition;
 class AGridManager;
@@ -44,13 +43,13 @@ public:
 	void ClearPatoList();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	TArray<ADraggablePato*> GetPatoQueue() const;
+	TArray<APato*> GetPatoQueue() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void AddToPatoQueue(ADraggablePato* DraggablePato);
+	void AddToPatoQueue(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
-	void RemoveFromPatoQueue(ADraggablePato* DraggablePato);
+	void RemoveFromPatoQueue(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void ClearPatoQueue();
@@ -68,9 +67,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
 	TSubclassOf<APato> PatoClass;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
-	TSubclassOf<ADraggablePato> DraggablePatoClass;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
 	TArray<UMaterialInterface*> Materials;
 
@@ -78,7 +74,7 @@ protected:
 	TArray<TObjectPtr<APato>> PatoList;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
-	TArray<TObjectPtr<ADraggablePato>> QueuingPatos;
+	TArray<TObjectPtr<APato>> QueuingPatos;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	FVector SpawnLocation = FVector(2000.0f,-500.0f,0.0f);

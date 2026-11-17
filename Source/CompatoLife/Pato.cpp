@@ -28,11 +28,13 @@ APato::APato()
 
 	//Setup the Pato's Mesh component
 	PatoMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("PatoMesh"));
-	PatoMesh-> SetupAttachment(Root);
+	PatoMesh->SetupAttachment(Root);
 
 	//Setup the Pato's collider
 	HitBox = CreateDefaultSubobject<UCapsuleComponent>(TEXT("HitBox"));
-	HitBox -> SetupAttachment(Root);
+	HitBox->SetupAttachment(Root);
+	HitBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	HitBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 }
 
 // Called when the game starts or when spawned
@@ -60,30 +62,56 @@ void APato::Tick(float DeltaTime)
 
 #pragma region SPAWNED
 		case EPatoState::SPAWNED:
+
+			//Move Pato to location in Queue
+			MovePato(DeltaTime, TargetLocation);
+			//=====================================
+			//=========ADD IN QUEUING CODE=========
+			//=====================================
+
 			break;
 #pragma endregion
 
 #pragma region DRAGGING
 		case EPatoState::DRAGGING:
+
+			//=====================================
+			//=========ADD IN DRAGGING CODE========
+			//=====================================
+
 			break;
 #pragma endregion
 
 #pragma region IDLE
 		case EPatoState::IDLE:
+
+			//=====================================
+			//=====ADD IN ANIMATION SWITCH CODE====
+			//=====================================
+
+			//Wander while idle
 			Wander(DeltaTime, true);
+
+			//=====================================
+			//==========ADD IN NEEDS CODE==========
+			//=====================================
+
 			break;
 #pragma endregion
 
 #pragma region RETURN_HOME
 		case EPatoState::RETURN_HOME:
+
+			//Return to home block
 			ReturnHome(DeltaTime);
+
 			break;
 #pragma endregion
 
 #pragma region INTERACTING
 		case EPatoState::INTERACTING:
 
-			if (IsValid(TargetInteraction))
+			if (!IsValid(TargetInteraction))
 			{
 				if (CurrentBlock == Home)
 				{
@@ -163,7 +191,14 @@ void APato::Tick(float DeltaTime)
 
 #pragma region MINIGAME
 		case EPatoState::MINIGAME:
+
+			//=====================================
+			//=====ADD IN ANIMATION SWITCH CODE====
+			//=====================================
+			
+			//Run wander with no pauses
 			Wander(DeltaTime, false);
+
 			break;
 #pragma endregion	
 	}
@@ -727,43 +762,6 @@ void APato::ReceiveItem(UItemDefinition* Item)
 	//Create a pointer for a temporary item definition for swaping items out
 	UItemDefinition* TempItem = nullptr;
 
-	//Get the items type and run the assignment/swap according to the item type
-	//switch (Item->ItemType)
-	//{
-	//	case EItemType::Head:
-	//		//If the slot is already occupied
-	//		if (IsValid(HeadSlot))
-	//		{
-	//			//Assign the item in the slot to the temporary pointer
-	//			TempItem = HeadSlot;
-	//		}
-	//		//Update the item slot with the input item
-	//		HeadSlot = Item;
-	//		break;
-
-	//	case EItemType::Torso:
-	//		//If the slot is already occupied
-	//		if (IsValid(TorsoSlot))
-	//		{
-	//			//Assign the item in the slot to the temporary pointer
-	//			TempItem = TorsoSlot;
-	//		}
-	//		//Update the item slot with the input item
-	//		TorsoSlot = Item;
-	//		break;
-
-	//	case EItemType::Legs:
-	//		//If the slot is already occupied
-	//		if (IsValid(LegSlot))
-	//		{
-	//			//Assign the item in the slot to the temporary pointer
-	//			TempItem = LegSlot;
-	//		}
-	//		//Update the item slot with the input item
-	//		LegSlot = Item;
-	//		break;
-	//}
-
 	//Check if we have a reference to the inventory
 	if (!IsValid(InventoryReference))
 	{
@@ -959,3 +957,12 @@ void APato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 
 }*/
 
+void APato::StartDragging()
+{
+
+}
+
+void APato::StopDragging()
+{
+
+}

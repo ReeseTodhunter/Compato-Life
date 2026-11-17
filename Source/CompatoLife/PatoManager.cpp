@@ -5,7 +5,6 @@
 
 #include "Pato.h"
 #include "Block.h"
-#include "DraggablePato.h"
 #include"Interaction.h"
 #include"ItemDefinition.h"
 #include"GridManager.h"
@@ -36,13 +35,14 @@ void APatoManager::BeginPlay()
 		{
 			ABlock* Block = MapEntry.Value;
 
-			if (IsValid(Block) && !IsValid(Block->GetPato()))
+			if (IsValid(Block) && !IsValid(Block->GetPato()) && !Block->GetIsOwned())
 			{
 				AvailableBlocks.AddUnique(Block);
 			}
 		}
 
 		UE_LOG(LogTemp, Warning, TEXT("Queued Patos: %d | Empty Blocks: %d"),QueuingPatos.Num(), AvailableBlocks.Num());
+
 
 		while (!QueuingPatos.IsEmpty() && !AvailableBlocks.IsEmpty())
 		{
@@ -76,19 +76,12 @@ void APatoManager::SpawnPato()
 		UE_LOG(LogTemp, Error, TEXT("PatoClass not valid when spawning Patos"));
 		return;
 	}
-	if (!IsValid(DraggablePatoClass))
-	{
-		UE_LOG(LogTemp, Error, TEXT("DraggablePatoClass not valid when spawning Patos"));
-		return;
-	}
 
 	//Set the spawn location for the draggable Pato off screen on the right
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
 	//Set a hidden spawn location for the actual Patos under the floor
 	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0, -1000.0f), FVector(1.0f, 1.0f, 1.0f));
 
-	//Spawn the Draggable Pato at the spawn location
-	ADraggablePato* NewDraggablePato = GetWorld()->SpawnActor<ADraggablePato>(DraggablePatoClass, SpawnTransform);
 	//Spawn the linked Pato under the floor
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, HiddenSpawnTransform);
 
@@ -167,29 +160,29 @@ void APatoManager::ClearPatoList()
 	PatoList.Empty();
 }
 
-TArray<ADraggablePato*> APatoManager::GetPatoQueue() const
+TArray<APato*> APatoManager::GetPatoQueue() const
 {
 	return QueuingPatos;
 }
 
-void APatoManager::AddToPatoQueue(ADraggablePato* DraggablePato)
+void APatoManager::AddToPatoQueue(APato* Pato)
 {
-	if(IsValid(DraggablePato))
+	if(IsValid(Pato))
 	{
-		QueuingPatos.AddUnique(DraggablePato);
+		QueuingPatos.AddUnique(Pato);
 	}
 }
 
-void APatoManager::RemoveFromPatoQueue(ADraggablePato* DraggablePato)
+void APatoManager::RemoveFromPatoQueue(APato* Pato)
 {
-	if(!IsValid(DraggablePato))
+	if(!IsValid(Pato))
 	{
 		return;
 	}
 
-	if(QueuingPatos.Contains(DraggablePato))
+	if(QueuingPatos.Contains(Pato))
 	{
-		QueuingPatos.Remove(DraggablePato);
+		QueuingPatos.Remove(Pato);
 
 		for(int i = 0; i < QueuingPatos.Num(); ++i)
 		{

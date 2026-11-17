@@ -168,6 +168,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
 	TArray<UItemDefinition*> GetEquippedItems() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StartDragging();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	void StopDragging();
+
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
