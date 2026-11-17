@@ -21,3 +21,12 @@ enum class EItemType : uint8
 	Food,
 	Clothing
 };
+
+UENUM(BlueprintType)
+enum class EFurnitureType : uint8
+{
+	Bed,
+	Chair,
+	Mirror,
+	Drawer
+};
