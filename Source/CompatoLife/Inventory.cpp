@@ -68,7 +68,7 @@ void UInventory::AddToInventory(UItemDefinition* ItemDefinition, int32 Quantity)
 
 void UInventory::RemoveFromInventory(UItemDefinition* ItemDefinition)
 {
-	if (ItemDefinition == nullptr)
+	if (ItemDefinition == nullptr || !ItemDefinition->IsConsumable())
 		return;
 
 	for (int32 i = Items.Num() - 1; i >= 0; i--)
