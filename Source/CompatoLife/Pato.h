@@ -100,7 +100,7 @@ public:
 	void MoveToBlock(ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
-	void ChangeRoom(float DeltaTime, ABlock* TargetRoom);
+	void ReturnHome(float DeltaTime);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
 	UWaypointComponent* GetCurrentWaypoint() const;

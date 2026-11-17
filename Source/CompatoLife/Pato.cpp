@@ -69,101 +69,48 @@ void APato::Tick(float DeltaTime)
 			break;
 
 		case EPatoState::IDLE:
-
-			if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
-			{
-				//ADD UPSET / DISCONTENT CALCULATIONS HERE 
-				//FOR PATO NOT ABLE TO INTERACT AFTER BEING
-				//ALONE ON SEVERAL ATTEMPTS
-
-				ResetInteractionTimer();
-			}
-			else
-			{
-				TimeTillInteraction -= DeltaTime;
-				Wander(DeltaTime, true);
-			}
+			Wander(DeltaTime, true);
 			break;
 
-			//if (TimeTillInteraction <= 0 && !NeighbourPatos.IsEmpty())
-			//{
-			//	TargetPato = SetupInteraction(NeighbourPatos);
-
-			//	if (!IsValid(TargetPato))
-			//	{
-			//		UE_LOG(LogTemp, Error, TEXT("No valid interaction target"));
-			//		return;
-			//	}
-			//	if (!IsValid(PatoManager))
-			//	{
-			//		UE_LOG(LogTemp, Error, TEXT("Pato has no reference to Pato Manager"));
-			//		return;
-			//	}
-
-			//	//Set this Pato's target block to the interaction target's Block
-			//	TargetBlock = TargetPato->Home;
-
-			//	//Try to get an interaction from the interaction library
-			//	TargetInteraction = PatoManager->GetInteraction(this, TargetPato, TargetBlock);
-
-			//	if (!IsValid(TargetInteraction))
-			//	{
-			//		UE_LOG(LogTemp, Error, TEXT("Couldn't find Target Interaction"));
-			//		return;
-			//	}
-
-			//	//Update the target Pato's interaction, interaction targer and target waypoint then set them into Interaction Target state
-			//	TargetPato->SetPatoState(EPatoState::INTERACTION_TARGET);
-			//	TargetPato->SetInteraction(TargetInteraction);
-			//	TargetPato->SetTargetPato(this);
-			//	TargetPato->SetTargetWaypoint(TargetBlock->GetWaypointOfType(TargetInteraction->WaypointType));
-
-			//	FString TempString = TargetPato->GetTargetWaypoint()->GetName();
-
-			//	UE_LOG(LogTemp, Warning, TEXT("Interaction Target: %s"), *TempString);
-
-			//	//Update this pato's state to moving room in prep to move to the target's room
-			//	SetPatoState(EPatoState::MOVING_ROOM);
-			//}
-			//else if (TimeTillInteraction <= 0 && NeighbourPatos.IsEmpty())
-			//{
-
-			//	//ADD UPSET / DISCONTENT CALCULATIONS HERE 
-			//	//FOR PATO NOT ABLE TO INTERACT AFTER BEING
-			//	//ALONE ON SEVERAL ATTEMPTS
-
-			//	ResetInteractionTimer();
-			//}
-			//else
-			//{
-			//	TimeTillInteraction -= DeltaTime;
-			//	Wander(DeltaTime);
-			//}
-
 		case EPatoState::RETURN_HOME:
-			ChangeRoom(DeltaTime, TargetBlock);
+			ReturnHome(DeltaTime);
 			break;
 		
 		case EPatoState::INTERACTING:
-			//Wander(DeltaTime);
-			if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
+			//If at home recieve the interaction
+			if (CurrentBlock == Home)
 			{
-				SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
-			}
-
-
-			if (CurrentWaypoint != TargetWaypoint)
-			{
-				if (WaypointPath.IsEmpty())
+				//If the TargetWaypoint Type is not the interaction Waypoint type and the interaction Waypoint type is not ANY
+				if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
 				{
-					CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+					//Set the target waypoint
+					SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
 				}
-				//UE_LOG(LogTemp, Warning, TEXT("Moving to Target Waypoint"));
-				//Update to get Interaction position from Target Interaction
 
-				MoveToWaypoint(DeltaTime);
-				return;
+				if (CurrentWaypoint != TargetWaypoint)
+				{
+					if (WaypointPath.IsEmpty())
+					{
+						CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+					}
+					//UE_LOG(LogTemp, Warning, TEXT("Moving to Target Waypoint"));
+					//Update to get Interaction position from Target Interaction
+
+					MoveToWaypoint(DeltaTime);
+					return;
+				}
 			}
+			//Otherwise run interaction as host
+			else
+			{
+
+			}
+
+			//Wander(DeltaTime);
+			
+
+
+			
 
 			//UE_LOG(LogTemp, Warning, TEXT("Waiting for Interaction target to reach block"));
 
@@ -234,6 +181,7 @@ void APato::Tick(float DeltaTime)
 			break;
 
 		case EPatoState::MINIGAME:
+			Wander(DeltaTime, true);
 			break;
 	}
 
@@ -666,15 +614,15 @@ float APato::GetCurrentVelocity() const
 	return CurrentVelocity;
 }
 
-void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
+void APato::ReturnHome(float DeltaTime)
 {
-	if (!IsValid(TargetRoom))
+	if (!IsValid(Home))
 	{
 		return;
 	}
 	UWaypointComponent* Door;
 
-	if (CurrentBlock != TargetRoom)
+	if (CurrentBlock != Home)
 	{
 		Door = CurrentBlock->GetDoorWaypoint();
 		if (TargetWaypoint != Door)
@@ -688,77 +636,10 @@ void APato::ChangeRoom(float DeltaTime, ABlock* TargetRoom)
 		}
 		else
 		{
-			MoveToBlock(TargetBlock);
-
-			if (IsValid(TargetPato) && CurrentBlock != Home)
-			{
-				SetTargetWaypoint(TargetPato->GetTargetWaypoint());
-			}
-			else if (CurrentBlock == Home)
-			{
-				CurrentState = EPatoState::IDLE;
-				return;
-			}
+			MoveToBlock(Home);
+			CurrentState = EPatoState::IDLE;
 		}
 	}
-	else //If we are in the target room
-	{
-		if (CurrentWaypoint != TargetWaypoint)
-		{
-			MoveToWaypoint(DeltaTime);
-		}
-		else
-		{
-			if (CurrentBlock == Home)
-			{
-				CurrentState = EPatoState::IDLE;
-				TargetBlock = nullptr;
-				return;
-			}
-			if (IsValid(TargetPato))
-			{
-				CurrentState = EPatoState::INTERACTING;
-				/*if (TargetPato->CurrentWaypoint == TargetPato->TargetWaypoint)
-				{
-					CurrentState = EPatoState::INTERACTING;
-					InteractionTimer = 5.0f;
-					TargetPato->SetPatoState(EPatoState::INTERACTING);
-					TargetPato->InteractionTimer = 5.0f;
-				}*/
-			}
-		}
-	}
-
-	/*if (FVector::Distance(CurrentLocation, CurrentBlock->GetExitPosition()) > ThresholdDistance) 
-	{
-		MovePato(DeltaTime, CurrentBlock->GetExitPosition());
-	}
-	else
-	{
-		MoveToBlock(TargetBlock);
-	}*/
-	
-	/*if(TargetBlock == CurrentBlock)
-	{
-		if (FVector::Distance(CurrentLocation, FVector(0.0f, 0.0f, 16.6f)) > ThresholdDistance)
-		{
-			MovePato(DeltaTime, FVector(0.0f, 0.0f, 16.6f));
-		}
-		else
-		{
-			if (TargetBlock == Home)
-			{
-				CurrentState = EPatoState::IDLE;
-			}
-			else if(!(FVector::Distance(TargetPato->Root->GetRelativeLocation(), TargetPato->TargetLocation) > ThresholdDistance))
-			{
-				CurrentState = EPatoState::INTERACTING;
-				InteractionTimer = 5.0f;
-				TargetPato->SetPatoState(EPatoState::INTERACTING);
-				TargetPato->InteractionTimer = 5.0f;
-			}
-		}
-	}*/
 }
 
 void APato::SetHomeBlock(ABlock* Block)
