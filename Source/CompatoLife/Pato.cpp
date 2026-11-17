@@ -40,7 +40,6 @@ void APato::BeginPlay()
 {
 	Super::BeginPlay();
 
-	ResetInteractionTimer();
 	SetReadyToInteract(false);
 }
 
@@ -52,146 +51,122 @@ void APato::Tick(float DeltaTime)
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
 
-	if (InteractionTimer > 0.0f)
-	{
-		InteractionTimer -= DeltaTime;
-	}
-
 	switch (CurrentState)
 	{
+#pragma region PAUSED
 		case EPatoState::PAUSED:
 			break;
+#pragma endregion
 
+#pragma region SPAWNED
 		case EPatoState::SPAWNED:
 			break;
+#pragma endregion
 
+#pragma region DRAGGING
 		case EPatoState::DRAGGING:
 			break;
+#pragma endregion
 
+#pragma region IDLE
 		case EPatoState::IDLE:
 			Wander(DeltaTime, true);
 			break;
+#pragma endregion
 
+#pragma region RETURN_HOME
 		case EPatoState::RETURN_HOME:
 			ReturnHome(DeltaTime);
 			break;
-		
+#pragma endregion
+
+#pragma region INTERACTING
 		case EPatoState::INTERACTING:
-			//If at home recieve the interaction
-			if (CurrentBlock == Home)
+
+			if (IsValid(TargetInteraction))
 			{
-				//If the TargetWaypoint Type is not the interaction Waypoint type and the interaction Waypoint type is not ANY
-				if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
+				if (CurrentBlock == Home)
 				{
-					//Set the target waypoint
-					SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
+					UE_LOG(LogTemp, Error, TEXT("No Interaction found returning to idle"));
+					SetPatoState(EPatoState::IDLE);
+					return;
 				}
-
-				if (CurrentWaypoint != TargetWaypoint)
+				else
 				{
-					if (WaypointPath.IsEmpty())
-					{
-						CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
-					}
-					//UE_LOG(LogTemp, Warning, TEXT("Moving to Target Waypoint"));
-					//Update to get Interaction position from Target Interaction
-
-					MoveToWaypoint(DeltaTime);
+					UE_LOG(LogTemp, Error, TEXT("No Interaction found returning home"));
+					SetPatoState(EPatoState::RETURN_HOME);
 					return;
 				}
 			}
-			//Otherwise run interaction as host
-			else
-			{
 
-			}
-
-			//Wander(DeltaTime);
-			
-
-
-			
-
-			//UE_LOG(LogTemp, Warning, TEXT("Waiting for Interaction target to reach block"));
-
-
-			if (TargetPato->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
-			{
-				if (!RotateToFace(TargetPato->GetCurrentLocation(), DeltaTime))
-				{
-					return;
-					UE_LOG(LogTemp, Warning, TEXT("Turning to face target"));
-				}
-
-				SetReadyToInteract(true);
-				return;
-			}
-
-			if(TargetPato->GetReadyToInteract() && GetReadyToInteract())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("Running Interaction"));
-				RunInteraction(TargetInteraction->ReceivingInteractionAnimation);
-			}
-			EndInteraction(true);
-			break;
-
-		/*case EPatoState::INTERACTING:
-			if (TargetPato->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
-			{
-				if (!RotateToFace(TargetPato->GetCurrentLocation(), DeltaTime))
-				{
-					return;
-				}
-
-				SetReadyToInteract(true);
-				return;
-			}
-			if (TargetPato->GetReadyToInteract() && GetReadyToInteract())
-			{
-				RunInteraction(TargetInteraction->InteractionAnimation);
-			}
-			EndInteraction(false);
-
-			//===============================================================================================
+			//Decrement the interaction timer
 			if (InteractionTimer > 0.0f)
 			{
 				InteractionTimer -= DeltaTime;
 			}
-			else
-			{
-				
-				//==================================================================
-				GetGameInstance()->GetSubsystem<ULevelManager>()->AddCash(5);
-				//==================================================================
-				
-				if (GEngine)
-				{
-					const FString PatoName = GetActorLabel();
-					const FString TargetName = IsValid(TargetPato) ? TargetPato->GetActorLabel() : TEXT("INVALID TARGET");
 
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("%s interacted with: %s"), *PatoName, *TargetName));
-				}
-				TargetPato = nullptr;
-				TargetBlock = Home;
-				CurrentState = EPatoState::MOVING_ROOM;
-				ResetInteractionTimer();
+
+			//If the TargetWaypoint Type is not the interaction Waypoint type and the interaction Waypoint type is not ANY
+			if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
+			{
+				//Reset the target waypoint
+				SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
 			}
-			break;*/
+
+			//Move to the Target Waypoint
+			if (CurrentWaypoint != TargetWaypoint)
+			{
+				if (WaypointPath.IsEmpty())
+				{
+					CurrentBlock->GetWaypointPath(CurrentWaypoint, TargetWaypoint);
+				}
+				MoveToWaypoint(DeltaTime);
+				return;
+			}
+			
+			//If the TargetPato has reached the interaction location and this Pato is not yet ready to interact
+			if (TargetPato->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
+			{
+				//Turn to face the TargetPato
+				if (!RotateToFace(TargetPato->GetCurrentLocation(), DeltaTime))
+				{
+					return;
+				}
+				SetReadyToInteract(true);
+			}
+
+			//If both Patos ready to interact run the interaction
+			if (TargetPato->GetReadyToInteract() && GetReadyToInteract())
+			{
+				UE_LOG(LogTemp, Log, TEXT("Running Interaction"));
+				//If in home block run recieve interaction animation
+				if (CurrentBlock == Home)
+				{
+					RunInteraction(TargetInteraction->ReceivingInteractionAnimation);
+				}
+				//If not in home block run main interaction animation
+				else
+				{
+					RunInteraction(TargetInteraction->InteractionAnimation);
+				}
+			}
+
+			//Run the end interaction
+			EndInteraction();
+			break;
+#pragma endregion
+
+#pragma region SELECTED
 		case EPatoState::SELECTED:
 			break;
+#pragma endregion
 
+#pragma region MINIGAME
 		case EPatoState::MINIGAME:
-			Wander(DeltaTime, true);
+			Wander(DeltaTime, false);
 			break;
+#pragma endregion	
 	}
-
-
-	
-}
-
-void APato::Init()
-{
-	ResetInteractionTimer();
 }
 
 void APato::SetPatoManager(APatoManager* Manager)
@@ -331,18 +306,11 @@ TArray<APato*> APato::GetNeighbours() const
 	return NeighbourPatos;
 }
 
-void APato::ResetInteractionTimer()
-{
-	TimeTillInteraction = FMath::FRandRange(MinTimeTillInteraction, MaxTimeTillInteraction);
-}
-
 APato* APato::SetupInteraction(const TArray<APato*> Patos)
 {
 	//Check the array of patos is not empty
 	if (Patos.IsEmpty())
 	{
-		//If it is empty reset the timer until the next interaction and return
-		ResetInteractionTimer();
 		return nullptr;
 	}
 
@@ -376,8 +344,6 @@ APato* APato::SetupInteraction(const TArray<APato*> Patos)
 	//Check if the available patos array is empty
 	if (AvailablePatos.IsEmpty())
 	{
-		//If it is empty reset the timer until the next interaction and return
-		ResetInteractionTimer();
 		return nullptr;
 	}
 
@@ -507,24 +473,26 @@ void APato::MoveToWaypoint(float DeltaTime)
 	{
 		return;
 	}
+	//If not within the threshold range of the target position move towards the target
 	if (FVector::Distance(CurrentLocation, TargetLocation) > ThresholdDistance)
 	{
 		MovePato(DeltaTime, TargetLocation);
 	}
 	else
-	{
+	{	//If the waypoint path is not empty update our current waypoint and remove it from the waypoint path
 		if (!WaypointPath.IsEmpty())
 		{
 			CurrentWaypoint = WaypointPath[0];
 			WaypointPath.RemoveAt(0);
 
+			//If the waypoint path is now empty return
 			if (WaypointPath.IsEmpty())
 			{
 				return;
 			}
 
+			//Check the next waypoint is vaild
 			UWaypointComponent* NextWaypoint = WaypointPath[0];
-
 			if (!IsValid(NextWaypoint))
 			{
 				UE_LOG(LogTemp, Error, TEXT("Invalid next waypoint"));
@@ -532,18 +500,28 @@ void APato::MoveToWaypoint(float DeltaTime)
 				return;
 			}
 
+			//If the next waypoint is the target waypoint
 			if (TargetWaypoint == NextWaypoint)
 			{
-				if (CurrentBlock == Home)
+				//If the pato has an interaction get the position to interact based on the offset on the interaction
+				if (IsValid(TargetInteraction))
+				{
+					if (CurrentBlock == Home)
+					{
+						TargetLocation = CurrentBlock->GetWaypointPosition(TargetWaypoint, TargetInteraction->ReceivingInteractionOffset);
+					}
+					else
+					{
+						TargetLocation = CurrentBlock->GetWaypointPosition(TargetWaypoint, TargetInteraction->InteractionOffset);
+					}
+				}
+				//If the Pato has no interaction get a random position at it's target waypoint
+				else
 				{
 					TargetLocation = CurrentBlock->GetRandomWaypointPosition(NextWaypoint);
 				}
-				else if(TargetBlock != Home)
-				{
-					//Get Interaction position if we are not in our home block
-					TargetLocation = CurrentBlock->GetWaypointPosition(TargetWaypoint, TargetInteraction->InteractionOffset);
-				}
 			}
+			//If the next waypoint is not the target waypoint get an inner position on the waypoint and set it as the target position
 			else
 			{
 				TargetLocation = CurrentBlock->GetRandomWaypointInnerPosition(NextWaypoint);
@@ -944,20 +922,20 @@ void APato::RunInteraction(UAnimSequenceBase* Animation)
 	}
 }
 
-void APato::EndInteraction(bool IsTarget)
+void APato::EndInteraction()
 {
+	//Check if the Pato's animation mode is AnimationSingleNode and the interaction timer has dropped to 0
 	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode && InteractionTimer <= 0)
 	{
 		UE_LOG(LogTemp, Error, TEXT("Returning to animation blueprint"));
 		//Set the Animation back to the blueprint
 		PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 		UpdatePatoChemistry(TargetPato, TargetInteraction->ChemistryGain);
-		ResetInteractionTimer();
 		SetReadyToInteract(false);
 		TargetPato = nullptr;
 
 
-		if (IsTarget)
+		if (CurrentBlock == Home)
 		{
 			UE_LOG(LogTemp, Error, TEXT("Returning to Idle"));
 			SetPatoState(EPatoState::IDLE);
@@ -967,7 +945,7 @@ void APato::EndInteraction(bool IsTarget)
 			UE_LOG(LogTemp, Error, TEXT("Returning to Room"));
 			GetGameInstance()->GetSubsystem<ULevelManager>()->AddCash(TargetInteraction->CashAmtGain);
 			TargetBlock = Home;
-			SetPatoState(EPatoState::MOVING_ROOM);
+			SetPatoState(EPatoState::RETURN_HOME);
 		}
 		TargetInteraction = nullptr;
 	}

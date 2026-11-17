@@ -46,9 +46,6 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
-	void Init();
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
 	void SetPatoManager(APatoManager* Manager);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
@@ -142,9 +139,6 @@ public:
 	void CheckCompatibilities(const TArray<APato*> Patos);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	void ResetInteractionTimer();
-
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
 	void SetInteraction(UInteraction* Interaction);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
@@ -163,7 +157,7 @@ public:
 	void RunInteraction(UAnimSequenceBase* Animation);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
-	void EndInteraction(bool IsTarget);
+	void EndInteraction();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
 	void SetTargetLocation(FVector Target);
