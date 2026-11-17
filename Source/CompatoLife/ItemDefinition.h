@@ -40,6 +40,9 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
 		EFurnitureType FurnitureType;
 
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
+		TMap <EBuildingStats, int32> StatScore;
+
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		int32 MaxStackSize = 64;
 
