@@ -3,10 +3,10 @@
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
+#include "ItemDefinition.h"
 #include "Components/Button.h"
 #include "Components/Border.h"
-#include "Components/UniformGridPanel.h"
-#include "Components/UniformGridSlot.h"
+#include "Components/WrapBox.h"
 
 void UShopWidget::NativeConstruct()
 {
@@ -28,20 +28,37 @@ void UShopWidget::OnFurnitureTabButtonClicked()
 {
     ActiveShop = EShopType::Furniture;
 
-    for (int32 i = 0; i < 5; i++)
+    ShopWrapBox->ClearChildren();
+
+    for (UItemDefinition* Item : FurnitureItems)
     {
-        UShopItemWidget* Item = CreateWidget<UShopItemWidget>(GetWorld(), ButtonWidgetClass);
+        UShopItemWidget* ItemWidget = CreateWidget<UShopItemWidget>(this, ButtonWidgetClass);
 
-        UUniformGridSlot* GridSlot = ShopUniformGrid->AddChildToUniformGrid(Item);
+        ItemWidget->InitializeShopItemWidget(Item, this);
 
-        GridSlot->SetRow(i / 4);
-        GridSlot->SetColumn(i % 4);
+        ShopWrapBox->AddChildToWrapBox(ItemWidget);
     }
 }
 
 void UShopWidget::OnFoodTabButtonClicked()
 {
     ActiveShop = EShopType::Food;
+
+    ShopWrapBox->ClearChildren();
+
+    for (UItemDefinition* Item : FoodItems)
+    {
+        UShopItemWidget* ItemWidget = CreateWidget<UShopItemWidget>(this, ButtonWidgetClass);
+
+        ItemWidget->InitializeShopItemWidget(Item, this);
+
+        ShopWrapBox->AddChildToWrapBox(ItemWidget);
+    }
+}
+
+void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)
+{
+    FurnitureItems.Remove(ItemToRemove);
 }
 
 void UShopWidget::ToggleShopVisibility()

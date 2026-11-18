@@ -47,5 +47,5 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		int32 MaxStackSize = 64;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
-		int32 Cost = 25;
+		int32 ItemCost = 25;
 };

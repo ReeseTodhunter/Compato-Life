@@ -9,6 +9,10 @@
 //Forward Declarations
 class UButton;
 class UTextBlock;
+class UItemDefinition;
+class UImage;
+class ULevelManager;
+class UShopWidget;
 
 UCLASS()
 class COMPATOLIFE_API UShopItemWidget : public UUserWidget
@@ -21,7 +25,11 @@ class COMPATOLIFE_API UShopItemWidget : public UUserWidget
 		//=======================Public Functions=============================
 		//====================================================================
 
+		UFUNCTION()
+		void InitializeShopItemWidget(UItemDefinition* ShopItem, UShopWidget* ShopWidget);
 
+		UFUNCTION()
+		void OnItemButtonClicked();
 
 	protected:
 
@@ -35,8 +43,22 @@ class COMPATOLIFE_API UShopItemWidget : public UUserWidget
 		UButton* ItemButton;
 
 		UPROPERTY(meta = (BindWidget))
+		UImage* ItemIcon;
+
+		UPROPERTY(meta = (BindWidget))
 		UTextBlock* ItemName;
 
 		UPROPERTY(meta = (BindWidget))
 		UTextBlock* ItemCost;
+
+		UPROPERTY()
+		UItemDefinition* Item;
+
+		UPROPERTY()
+		APlayerController* PC;
+
+		UPROPERTY()
+		ULevelManager* LM;
+
+		UShopWidget* ShopWidgetRef;
 };
