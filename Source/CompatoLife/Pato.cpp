@@ -499,7 +499,6 @@ void APato::MovePato(float DeltaTime, FVector Target)
 	{
 		CurrentVelocity = FVector::Dist2D(CurrentLocation, NewPos) / DeltaTime;
 	}
-	
 }
 
 void APato::MoveToWaypoint(float DeltaTime)

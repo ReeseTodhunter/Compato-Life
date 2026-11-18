@@ -27,6 +27,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
 	void SpawnPato();
 
+	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
+	bool AddToBlock(APato* Pato, ABlock* Block);
+
 	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
 	void SetPatoList(TArray<APato*> Patos);
 

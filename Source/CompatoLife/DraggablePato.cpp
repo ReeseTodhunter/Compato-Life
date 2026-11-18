@@ -81,10 +81,6 @@ USkeletalMeshComponent* ADraggablePato::GetPatoMesh() const
 }
 
 // Called to bind functionality to input
-void ADraggablePato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{	
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-}
 
 void ADraggablePato::MovePato(float DeltaTime, FVector Target)
 {
@@ -272,7 +268,7 @@ void ADraggablePato::AddToBlock(ABlock* Block)
 	UE_LOG(LogTemp, Log, TEXT("Pato successfully added to Block!"));
 
 	//Remove the Pato from the Queue first
-	PatoManager->RemoveFromPatoQueue(this);
+	//PatoManager->RemoveFromPatoQueue(this);
 
 	// Remove the draggable representation
 	Destroy();

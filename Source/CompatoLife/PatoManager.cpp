@@ -20,39 +20,6 @@ APatoManager::APatoManager()
 void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (IsValid(GridManager))
-	{
-		for (int i = 0; i < 6; ++i)
-		{
-			SpawnPato();
-		}
-
-		TArray<ABlock*> AvailableBlocks;
-		TMap<FIntPoint, ABlock*> Blocks = GridManager->GetListOfBlocks();
-
-		for (const auto& MapEntry : Blocks)
-		{
-			ABlock* Block = MapEntry.Value;
-
-			if (IsValid(Block) && !IsValid(Block->GetPato()) && !Block->GetIsOwned())
-			{
-				AvailableBlocks.AddUnique(Block);
-			}
-		}
-
-		UE_LOG(LogTemp, Warning, TEXT("Queued Patos: %d | Empty Blocks: %d"),QueuingPatos.Num(), AvailableBlocks.Num());
-
-
-		while (!QueuingPatos.IsEmpty() && !AvailableBlocks.IsEmpty())
-		{
-			int32 RandIndex = FMath::RandRange(0, AvailableBlocks.Num() - 1);
-			QueuingPatos[0]->AddToBlock(AvailableBlocks[RandIndex]);
-			AvailableBlocks.RemoveAt(RandIndex);
-		}
-
-		UE_LOG(LogTemp, Warning, TEXT("Pato List: %d"), PatoList.Num());
-	}
 }
 
 // Called every frame
@@ -79,36 +46,24 @@ void APatoManager::SpawnPato()
 
 	//Set the spawn location for the draggable Pato off screen on the right
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
-	//Set a hidden spawn location for the actual Patos under the floor
-	FTransform HiddenSpawnTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0, -1000.0f), FVector(1.0f, 1.0f, 1.0f));
 
 	//Spawn the linked Pato under the floor
-	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, HiddenSpawnTransform);
+	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
 
 	//Add the Draggable Pato to the Queue of Patos
-	AddToPatoQueue(NewDraggablePato);
+	AddToPatoQueue(NewPato);
 
 	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
-	NewDraggablePato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewDraggablePato)), 0.0f, 0.0f));
-	//Link the Pato to the Draggable Pato
-	NewDraggablePato->SetLinkedPato(NewPato);
+	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
 	//Set the Draggable Pato to moving to queue state so it moves onto screen when spawned
-	NewDraggablePato->SetState(EDraggablePatoState::MOVING_TO_QUEUE);
-	//Give the Draggable Pato a reference to the Pato Manager
-	NewDraggablePato->SetPatoManager(this);
-
-	//Set the linked Pato's state to spawned so they don't do anything
 	NewPato->SetPatoState(EPatoState::SPAWNED);
-
-	//Give the Pato a reference to this PatoManager
+	//Give the Draggable Pato a reference to the Pato Manager
 	NewPato->SetPatoManager(this);
 
 	//Get the Mesh of the Draggable Pato and Pato
 	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
-	USkeletalMeshComponent* DraggablePatoMesh = NewDraggablePato->GetPatoMesh();
 
-
-	//If there are materials in the materials array pick one at random and apply it to the Patos
+	//If there are materials in the materials array pick one at random and apply it to the Pato
 	if (!Materials.IsEmpty())
 	{
 		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
@@ -117,14 +72,42 @@ void APatoManager::SpawnPato()
 		{
 			PatoMesh->SetMaterial(0, Materials[RandomColorIndex]);
 		}
-		if (IsValid(DraggablePatoMesh))
-		{
-			DraggablePatoMesh->SetMaterial(0, Materials[RandomColorIndex]);
-		}
 	}
 }
 
+bool APatoManager::AddToBlock(APato* Pato, ABlock* Block)
+{
+	if (!IsValid(Block) || !IsValid(Pato))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Block or Pato passed into Add to block invalid"));
+		return false;
+	}
 
+	// Check whether the Block already has a Pato
+	if (IsValid(Block->GetPato()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Block already occupied!"));
+		return false;
+	}
+	//Remove the Pato from the Queue first
+	RemoveFromPatoQueue(Pato);
+
+	//Add the Pato to the empty Block
+	Block->AddPatoToBlock(Pato);
+
+	//Add the Pato to the list of Pato's once it's in a block
+	AddToPatoList(Pato);
+
+	//Set the Pato to Idle behaviour
+	Pato->SetPatoState(EPatoState::IDLE);
+
+	UE_LOG(LogTemp, Log, TEXT("Pato successfully added to Block!"));
+
+	
+	return true;
+}
+
+#pragma region Pato List Management
 TArray<APato*> APatoManager::GetPatoList() const
 {
 	if(!PatoList.IsEmpty())
@@ -159,7 +142,9 @@ void APatoManager::ClearPatoList()
 {
 	PatoList.Empty();
 }
+#pragma endregion
 
+#pragma region Queue Management
 TArray<APato*> APatoManager::GetPatoQueue() const
 {
 	return QueuingPatos;
@@ -195,6 +180,7 @@ void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
 }
+#pragma endregion
 
 UInteraction* APatoManager::GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const
 {
