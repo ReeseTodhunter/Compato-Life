@@ -10,6 +10,7 @@
 class UButton;
 class UWrapBox;
 class UBorder;
+class ULevelManager;
 
 UCLASS()
 class COMPATOLIFE_API UInventoryPanel : public UUserWidget
@@ -33,9 +34,14 @@ public:
 	UFUNCTION()
 	void ToggleShopVisibility();
 
+	UFUNCTION()
+	void RefreshInventory();
+
 protected:
 
 	virtual void NativeConstruct() override;
+
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 	//====================================================================
 	//=======================Variable Declaration=========================
@@ -56,9 +62,21 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	UWrapBox* InventoryWrapBox;
 
-	//UPROPERTY(EditDefaultsOnly, Category = "Inventory|Widget")
-	//TSubclassOf<UInventoryItemWidget> InventoryItemWidget;
+	UPROPERTY(EditDefaultsOnly, Category = "Inventory|Widget")
+	TSubclassOf<UUserWidget> InventoryItemWidgetClass;
 
 	UPROPERTY()
 	bool IsInventoryOpen = true;
+
+	UPROPERTY()
+	int32 LastItemCount = 0;
+
+	UPROPERTY()
+	bool IsFurnitureTabOpen = true;
+
+	UPROPERTY()
+	APlayerController* PC;
+
+	UPROPERTY()
+	ULevelManager* LM;
 };
