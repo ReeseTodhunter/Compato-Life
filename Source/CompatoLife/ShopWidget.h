@@ -9,7 +9,7 @@
 
 //Forward Declaration
 class UButton;
-class UUniformGridPanel;
+class UWrapBox;
 class UBorder;
 class UShopItemWidget;
 
@@ -41,6 +41,9 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 		void OnFoodTabButtonClicked();
 
 		UFUNCTION()
+		void RemoveFurnitureItem(UItemDefinition* ItemToRemove);
+
+		UFUNCTION()
 		void ToggleShopVisibility();
 
 	protected:
@@ -64,11 +67,11 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 		UBorder* ShopBorder;
 
 		UPROPERTY(meta = (BindWidget))
-		UUniformGridPanel* ShopUniformGrid;
+		UWrapBox* ShopWrapBox;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Items|Furniture Items")
 		TArray<UItemDefinition*> FurnitureItems;
-
+			
 		UPROPERTY(EditDefaultsOnly, Category = "Items|Food Items")
 		TArray<UItemDefinition*> FoodItems;
 

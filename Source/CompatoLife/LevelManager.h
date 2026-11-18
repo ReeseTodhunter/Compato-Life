@@ -63,6 +63,12 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		UFUNCTION(BlueprintCallable, Category = "Level")
 		void AddCash(int32 CashAmt);
 
+		UFUNCTION()
+		void RemoveCash(int32 CashAmt);
+
+		UFUNCTION(BlueprintCallable, Category = "Level")
+		int32 GetCurrentCash() const { return CurrentCash; };
+
 		UFUNCTION(BlueprintCallable, Category = "Level")
 		int32 CalculateLevelThreshold(int32 PrevLevel);
 
@@ -71,7 +77,4 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 
 		UFUNCTION(BlueprintCallable, Category = "Loot")
 		void DropLootBox();
-
-		UFUNCTION()
-		void RemoveCash(int32 CashAmt);
 };
