@@ -21,40 +21,40 @@ public:
 	// Sets default values for this actor's properties
 	APatoManager();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawn")
 	void SetGridManager(AGridManager* Grid);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawn")
 	void SpawnPato();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Spawn")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawn")
 	bool AddToBlock(APato* Pato, ABlock* Block);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void SetPatoList(TArray<APato*> Patos);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void AddToPatoList(APato* Pato);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	TArray<APato*> GetPatoList() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void RemoveFromPatoList(APato* Pato);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void ClearPatoList();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	TArray<APato*> GetPatoQueue() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void AddToPatoQueue(APato* Pato);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void RemoveFromPatoQueue(APato* Pato);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Management")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Management")
 	void ClearPatoQueue();
 
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
@@ -72,6 +72,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
 	TArray<UMaterialInterface*> Materials;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
+	TArray<UMaterialInterface*> AvailableMaterials;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato")
 	TArray<TObjectPtr<APato>> PatoList;

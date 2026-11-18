@@ -17,6 +17,7 @@ class UInventory;
 class UWaypointComponent;
 class APatoManager;
 class UInteraction;
+class UInputAction;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -45,133 +46,136 @@ public:
 	//==========================Public functions==========================
 	//====================================================================
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	void SetPatoManager(APatoManager* Manager);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Initialise")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	USkeletalMeshComponent* GetPatoMesh() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	FST_PatoStats GetPatoStats() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	void SetPatoCompatibility(APato* Pato, const int32 Compatibility);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Stats")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	void UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Spawning")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawning")
 	void SetHomeBlock(ABlock* Block);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Compatibility")
 	int32 CalculateCompatibilityWithPato(const APato* OtherPato) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Compatibility")
 	float GetSimilarityScoreWithPato(const FST_PatoStats& OtherPatoStats) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Compatibility")
 	float GetTraitSimilarityScore(const int32 TraitA = 0, const int32 TraitB = 0) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Compatibility")
 	float GetComplimentaryScoreWithPato(const FST_PatoStats& OtherPatoStats) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Compatibility")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Compatibility")
 	float GetTraitComplimentaryScore(const int32 PatoATraitA = 0, const int32 PatoATraitB = 0, const int32 PatoBTraitA = 0, const int32 PatoBTraitB = 0) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Idle")
 	FVector GetWanderTarget() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Idle")
 	float GetCurrentVelocity() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void MovePato(float DeltaTime, FVector Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void MoveToWaypoint(float DeltaTime);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void Wander(float DeltaTime, bool UseWanderWaitTimer);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void MoveToBlock(ABlock* Block);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void ReturnHome(float DeltaTime);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	UWaypointComponent* GetCurrentWaypoint() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void SetCurrentWaypoint(UWaypointComponent* Waypoint);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	UWaypointComponent* GetTargetWaypoint() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void SetTargetWaypoint(UWaypointComponent* Waypoint);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	bool RotateToFace(const FVector& Target, float DeltaTime);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void SetReadyToInteract(bool Ready);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	bool GetReadyToInteract() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	APato* SetupInteraction(const TArray<APato*> Patos);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	EPatoState GetPatoState() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void SetPatoState(const EPatoState State);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void FindNeighbours();
 	
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	TArray<APato*> GetNeighbours() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void CheckCompatibilities(const TArray<APato*> Patos);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void SetInteraction(UInteraction* Interaction);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void SetTargetPato(APato* Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	APato* GetTargetPato() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	FVector GetCurrentLocation() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	TArray<APato*> SortPatosByCompatibility(const TArray<APato*> Patos) const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void RunInteraction(UAnimSequenceBase* Animation);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void EndInteraction();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Idle")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Idle")
 	void SetTargetLocation(FVector Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Items")
 	void ReceiveItem(UItemDefinition* Item);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Items")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Items")
 	TArray<UItemDefinition*> GetEquippedItems() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Selection")
+	void SelectPato();
+
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StartDragging();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StopDragging();
 
 
@@ -194,107 +198,103 @@ protected:
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato")
-	EPatoState CurrentState = EPatoState::SPAWNED;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY()
+	APlayerController* PlayerController;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|InputActions")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<ABlock> Home = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<APatoManager> PatoManager = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<UInventory> InventoryReference = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Traits")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Traits")
+	EPatoState CurrentState = EPatoState::SPAWNED;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Traits")
 	FST_PatoStats PatoTraits;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	bool ReadyToInteract = false;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	TObjectPtr<UInteraction> TargetInteraction;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	TArray<TObjectPtr<APato>> NeighbourPatos;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	float InteractionTimer = 0.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	APato* TargetPato = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	float TimeTillInteraction = 0.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	float MaxTimeTillInteraction = 30.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	float MinTimeTillInteraction = 15.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	TObjectPtr<ABlock> CurrentBlock = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	TObjectPtr<ABlock> TargetBlock = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Interaction")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Interaction")
 	int32 ChanceToInteractWithLowCompatibility = 50;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
-	float MoveSpeed = 600.0f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Idle")
 	float MinWanderWaitTime = 1.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Idle")
 	float MaxWanderWaitTime = 5.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Idle")
 	float WanderWaitTimer = 0.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
+	float MoveSpeed = 600.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	float ThresholdDistance = 1.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	FVector CurrentLocation = FVector(0.0f, 0.0f, 0.0f);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	FVector TargetLocation = FVector(0.0f, 0.0f, 0.0f);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	float CurrentVelocity = 0.0f;
 
-
-
-
-	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato Variables|Waypoints")
 	TObjectPtr<UWaypointComponent> CurrentWaypoint;
 
-	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato Variables|Waypoints")
 	TArray<TObjectPtr<UWaypointComponent>> WaypointPath;
 
-	UPROPERTY(BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(BlueprintReadWrite, Category = "Pato Variables|Waypoints")
 	TObjectPtr<UWaypointComponent> TargetWaypoint;
 
-
-
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Items")
 	TObjectPtr<UItemDefinition> HeadSlot;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
-	TObjectPtr<UItemDefinition> TorsoSlot;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Items")
-	TObjectPtr<UItemDefinition> LegSlot;
+	UPROPERTY()
+	FVector DragOffset = FVector::ZeroVector;
+	UPROPERTY()
+	float DragPlaneY = 0.0f;
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	//virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 };
