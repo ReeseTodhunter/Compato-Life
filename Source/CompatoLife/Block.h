@@ -70,7 +70,7 @@ public:
 	bool GetIsOwned() { return IsOwned; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Block|Grid")
-	void SetIsOwned(bool Status);
+	void SetIsOwned(bool Status, int32 NewBlockCost);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Neighbour")
 	TArray<ABlock*> GetNeighbours() const;

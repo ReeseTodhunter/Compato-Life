@@ -8,6 +8,9 @@
 
 //Forward Declaration
 class UButton;
+class UTextBlock;
+class ABlock;
+class AGridManager;
 
 UCLASS()
 class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
@@ -20,7 +23,14 @@ class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
 		//=======================Public Functions=============================
 		//====================================================================
 
+		UFUNCTION()
+		void SpawnConfirmationWidget(int32 Cost, ABlock* BlockRef, AGridManager* GridManagerRef);
 
+		UFUNCTION()
+		void OnNoButtonClicked();
+
+		UFUNCTION()
+		void OnYesButtonClicked();
 
 	protected:
 
@@ -35,4 +45,19 @@ class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
 
 		UPROPERTY(meta = (BindWidget))
 		UButton* YesButton;
+
+		UPROPERTY(meta = (BindWidget))
+		UTextBlock* ConfirmationMsg;
+
+		UPROPERTY()
+		int32 BlockCost;
+
+		UPROPERTY()
+		ABlock* Block;
+
+		UPROPERTY()
+		AGridManager* GridManagerRef;
+
+		UPROPERTY()
+		int32 IncrementCost = 250;
 };

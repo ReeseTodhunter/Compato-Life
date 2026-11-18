@@ -635,7 +635,7 @@ void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
 	}
 }
 
-void ABlock::SetIsOwned(bool Status)
+void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 {
 	if (Status)
 	{
@@ -644,6 +644,7 @@ void ABlock::SetIsOwned(bool Status)
 		if (BlockStatusActive)
 			ToggleBlockStatus();
 		GridManager->UpdateBuyableBlocks(this);
+		GridManager->SetBlockCost(NewBlockCost);
 		//GridManager->SetRandomColor(this);
 	}
 }
