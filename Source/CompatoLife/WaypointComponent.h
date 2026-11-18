@@ -36,16 +36,16 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Waypoints")
 	TArray<TObjectPtr<UWaypointComponent>> ConnectedWaypoints = {};
  
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Waypoints", meta = (ClampMin = "0.0"))
 	float Radius = 50.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints", meta = (ClampMin = "0.0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Waypoints", meta = (ClampMin = "0.0"))
 	float InnerRadius = 10.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Waypoints")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Waypoints")
 	EWaypointType WaypointType = EWaypointType::TRANSITION;
 
 public:	

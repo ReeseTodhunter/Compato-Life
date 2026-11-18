@@ -66,11 +66,17 @@ void APatoManager::SpawnPato()
 	//If there are materials in the materials array pick one at random and apply it to the Pato
 	if (!Materials.IsEmpty())
 	{
-		int32 RandomColorIndex = FMath::RandRange(0, Materials.Num() - 1);
+		if (AvailableMaterials.IsEmpty())
+		{
+			AvailableMaterials = Materials;
+		}
+
+		int32 RandomColorIndex = FMath::RandRange(0, AvailableMaterials.Num() - 1);
 
 		if (IsValid(PatoMesh))
 		{
-			PatoMesh->SetMaterial(0, Materials[RandomColorIndex]);
+			PatoMesh->SetMaterial(0, AvailableMaterials[RandomColorIndex]);
+			AvailableMaterials.RemoveAt(RandomColorIndex);
 		}
 	}
 }

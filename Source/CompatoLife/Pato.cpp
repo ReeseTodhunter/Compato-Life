@@ -11,7 +11,9 @@
 #include "PatoManager.h"
 #include "Interaction.h"
 
+#include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -43,6 +45,15 @@ void APato::BeginPlay()
 	Super::BeginPlay();
 
 	SetReadyToInteract(false);
+
+	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APato::SelectPato);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Triggered, this, &APato::StartDragging);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APato::StopDragging);
+	}
 }
 
 // Called every frame
@@ -750,66 +761,16 @@ void APato::MoveToBlock(ABlock* Block)
 
 void APato::ReceiveItem(UItemDefinition* Item)
 {
-	//Check the item passed in is a valid item definition
-	if (!IsValid(Item))
-	{
-		//Throw an error if it is not
-		UE_LOG(LogTemp, Error, TEXT("Item reference is not valid"));
-		return;
-	}
-	
-	//Create a pointer for a temporary item definition for swaping items out
-	UItemDefinition* TempItem = nullptr;
 
-	//Check if we have a reference to the inventory
-	if (!IsValid(InventoryReference))
-	{
-		//Get a reference to the Player Pawn 
-		APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
-
-		//If we can't get a reference to the Player Pawn throw an error
-		if (!IsValid(PlayerPawn))
-		{
-			UE_LOG(LogTemp, Error, TEXT("Couldn't find Player Pawn when Pato received item"));
-			return;
-		}
-
-		//Get a reference to the Inventory from the Player Pawn
-		InventoryReference = PlayerPawn->FindComponentByClass<UInventory>();
-
-		//If we can't get a reference to the Inventory throw an error
-		if (!IsValid(InventoryReference))
-		{
-			UE_LOG(LogTemp, Error, TEXT("Couldn't get reference to Inventory when Pato received item"));
-			return;
-		}
-	}
-
-	//If the Pato already had an item
-	if (IsValid(TempItem))
-	{
-		//Add the item back into the inventory
-		InventoryReference->AddToInventory(TempItem);
-	}
-	//Remove the item added to the Pato from the inventory
-	InventoryReference->RemoveFromInventory(Item);
 }
 
 TArray<UItemDefinition*> APato::GetEquippedItems() const
 {
-	TArray< UItemDefinition*> Items = {};
+	TArray<UItemDefinition*> Items;
 
 	if (IsValid(HeadSlot))
 	{
 		Items.AddUnique(HeadSlot);
-	}
-	if (IsValid(TorsoSlot))
-	{
-		Items.AddUnique(TorsoSlot);
-	}
-	if (IsValid(LegSlot))
-	{
-		Items.AddUnique(LegSlot);
 	}
 
 	return Items;
@@ -948,20 +909,46 @@ void APato::EndInteraction()
 	}
 }
 
-// Called to bind functionality to input
-/*
-void APato::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
-}*/
-
-void APato::StartDragging()
+void APato::SelectPato()
 {
 
 }
 
+void APato::StartDragging()
+{
+	UE_LOG(LogTemp, Log, TEXT("Attempting Drag"));
+
+	if (!IsValid(PlayerController))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No valid player controller for drag"));
+		return;
+	}
+
+	FHitResult HitResult;
+
+	const bool bHit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
+
+	if (!bHit)
+	{
+		//No collision on the raytrace
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Cursor hit %s at %s"), *GetNameSafe(HitResult.GetActor()), *HitResult.ImpactPoint.ToString());
+	
+	if (HitResult.GetActor() == this)
+	{
+		
+	}
+}
+
 void APato::StopDragging()
 {
+	UE_LOG(LogTemp, Log, TEXT("Drag attempt ended"));
 
+	if (!IsValid(PlayerController))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No valid player controller for drag"));
+		return;
+	}
 }

@@ -47,31 +47,31 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato")
 	APato* GetLinkedPato() const;
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void MovePato(float DeltaTime, FVector Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void SetTargetLocation(FVector Target);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	void SetState(EDraggablePatoState State);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Movement")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Movement")
 	EDraggablePatoState GetState() const;
 	
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StartDragging();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StopDragging();
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void AddToBlock(ABlock* Block);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	bool GetMousePlaneIntersection(FVector& OutIntersection);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato|Dragging")
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void SetPatoManager(APatoManager* Manager);
 
 protected:
@@ -94,25 +94,25 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<APatoManager> PatoManager = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Reference")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<APato> LinkedPato = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Dragging")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Dragging")
 	EDraggablePatoState CurrentState = EDraggablePatoState::MOVING_TO_QUEUE;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	float MoveSpeed = 600.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	float CurrentVelocity = 0.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	FVector CurrentLocation = FVector(0.0f, 0.0f, 0.0f);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato|Movement")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Movement")
 	FVector TargetLocation = FVector(0.0f, 0.0f, 0.0f);
 
 	APlayerController* PlayerController = nullptr;
