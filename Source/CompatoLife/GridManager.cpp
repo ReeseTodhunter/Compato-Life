@@ -35,10 +35,10 @@ void AGridManager::BeginPlay()
 		}
 	}
 
-	Blocks[FIntPoint(2, 0)]->SetIsOwned(true);
-	Blocks[FIntPoint(2, 1)]->SetIsOwned(true);
-	Blocks[FIntPoint(3, 0)]->SetIsOwned(true);
-	Blocks[FIntPoint(3, 1)]->SetIsOwned(true);
+	for (const auto& Pos : StartBlocks)
+	{
+		Blocks[Pos]->SetIsOwned(true);
+	}
 
 	for (const auto& Block : Blocks)
 	{

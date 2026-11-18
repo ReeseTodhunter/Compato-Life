@@ -90,6 +90,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	TMap<FIntPoint, ABlock*> GetListOfBlocks() const { return Blocks; };
 
+	UFUNCTION()
+	TArray<FIntPoint> GetStartBlocks() const { return StartBlocks; };
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -139,6 +142,9 @@ protected:
 
 	UPROPERTY()
 	int32 BlockCost = 500;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TArray<FIntPoint> StartBlocks;
 
 public:	
 	// Called every frame
