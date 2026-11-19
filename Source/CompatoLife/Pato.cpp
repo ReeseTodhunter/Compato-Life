@@ -123,6 +123,10 @@ void APato::Tick(float DeltaTime)
 
 			this->SetActorLocation(MouseWorldPosition + DragOffset);
 			
+			if (!RotateToFace(RayOrigin, DeltaTime))
+			{
+			}
+
 			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint)
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -475,6 +479,11 @@ void APato::MovePato(float DeltaTime, FVector Target)
 
 	FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
 	FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
+	if (!IsValid(CurrentBlock))
+	{
+		NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed * 5);
+	}
+
 	SetActorRelativeRotation(NewRot);
 	SetActorRelativeLocation(NewPos);
 	
