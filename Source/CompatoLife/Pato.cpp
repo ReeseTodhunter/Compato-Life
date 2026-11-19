@@ -188,6 +188,11 @@ void APato::Tick(float DeltaTime)
 				SetTargetWaypoint(CurrentBlock->GetWaypointOfType(TargetInteraction->WaypointType));
 			}
 
+			if (TargetInteraction->WaypointType == EWaypointType::ANY && TargetWaypoint != TargetPato->GetTargetWaypoint())
+			{
+				SetTargetWaypoint(TargetPato->GetTargetWaypoint());
+			}
+
 			//Move to the Target Waypoint
 			if (CurrentWaypoint != TargetWaypoint)
 			{
