@@ -18,6 +18,9 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 
+#include "Engine/EngineTypes.h"
+#include "HAL/PlatformTime.h"
+
 // Sets default values
 APato::APato()
 {
@@ -50,7 +53,6 @@ void APato::BeginPlay()
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APato::SelectPato);
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Triggered, this, &APato::StartDragging);
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APato::StopDragging);
 	}
@@ -911,44 +913,142 @@ void APato::EndInteraction()
 
 void APato::SelectPato()
 {
-
+	//CurrentState = EPatoState::SELECTED;
 }
 
 void APato::StartDragging()
 {
-	UE_LOG(LogTemp, Log, TEXT("Attempting Drag"));
-
 	if (!IsValid(PlayerController))
 	{
 		UE_LOG(LogTemp, Error, TEXT("No valid player controller for drag"));
 		return;
 	}
 
-	FHitResult HitResult;
-
-	const bool bHit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
-
-	if (!bHit)
+	if (!PressCheck)
 	{
-		//No collision on the raytrace
+		PressCheck = true;
+
+		if (CurrentState != EPatoState::SPAWNED && CurrentState != EPatoState::IDLE)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
+			return;
+		}
+
+		FHitResult HitResult;
+
+		const bool Hit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
+
+		if (!Hit || HitResult.GetActor() != this)
+		{
+			return;
+		}
+
+		Dragging = false;
+		PressedThisPato = true;
+
+		PressStartTime = FPlatformTime::Seconds();
+		StateBeforePress = CurrentState;
+
+		CurrentState = EPatoState::DRAGGING;
+
+		FVector ViewLocation;
+		FRotator ViewRotation;
+		PlayerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+
+		DragPlanePoint = HitResult.ImpactPoint;
+		DragPlaneNormal = ViewRotation.Vector();
+		DragOffset = GetActorLocation() - HitResult.ImpactPoint;
+	}
+
+	//UE_LOG(LogTemp, Log, TEXT("Cursor hit %s at %s"), *GetNameSafe(HitResult.GetActor()), *HitResult.ImpactPoint.ToString());
+	
+	if (!PressedThisPato)
+	{
 		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Cursor hit %s at %s"), *GetNameSafe(HitResult.GetActor()), *HitResult.ImpactPoint.ToString());
-	
-	if (HitResult.GetActor() == this)
+	if (!Dragging)
 	{
-		
+		const double HeldSeconds =
+			FPlatformTime::Seconds() - PressStartTime;
+
+		if (HeldSeconds < DragHoldSeconds)
+		{
+			return;
+		}
+
+		Dragging = true;
+		CurrentState = EPatoState::DRAGGING;
 	}
+
+	// Everything below runs continuously while dragging.
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PlayerController->DeprojectMousePositionToWorld(
+		RayOrigin, RayDirection))
+	{
+		return;
+	}
+
+	const double RayPlaneDot =
+		FVector::DotProduct(RayDirection, DragPlaneNormal);
+
+	if (FMath::IsNearlyZero(RayPlaneDot))
+	{
+		return;
+	}
+
+	const double DistanceAlongRay =
+		FVector::DotProduct(
+			DragPlanePoint - RayOrigin,
+			DragPlaneNormal) / RayPlaneDot;
+
+	if (DistanceAlongRay < 0.0)
+	{
+		return;
+	}
+
+	const FVector CursorWorldPosition =
+		RayOrigin + RayDirection * DistanceAlongRay;
+
+	SetActorLocation(CursorWorldPosition + DragOffset, false);
 }
 
 void APato::StopDragging()
 {
-	UE_LOG(LogTemp, Log, TEXT("Drag attempt ended"));
+	PressCheck = false;
 
-	if (!IsValid(PlayerController))
+	if (!PressedThisPato)
 	{
-		UE_LOG(LogTemp, Error, TEXT("No valid player controller for drag"));
 		return;
+	}
+
+	const bool WasDragging = Dragging;
+	const double HeldSeconds = FPlatformTime::Seconds() - PressStartTime;
+
+	const bool WasClick = !WasDragging && HeldSeconds < DragHoldSeconds;
+
+	PressedThisPato = false;
+	Dragging = false;
+
+	CurrentState = StateBeforePress;
+
+	if (WasDragging)
+	{
+		// Add your Block/drop handling here.
+		return;
+	}
+
+	if (WasClick && IsValid(PlayerController))
+	{
+		FHitResult HitResult;
+
+		const bool bHit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
+
+		if (bHit && HitResult.GetActor() == this)
+		{
+			SelectPato();
+		}
 	}
 }

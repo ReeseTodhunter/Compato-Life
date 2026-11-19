@@ -290,9 +290,26 @@ protected:
 	TObjectPtr<UItemDefinition> HeadSlot;
 
 	UPROPERTY()
+	bool PressCheck = false;
+	UPROPERTY()
+	bool PressedThisPato = false;
+
+	UPROPERTY()
+	bool Dragging = false;
+	UPROPERTY()
 	FVector DragOffset = FVector::ZeroVector;
 	UPROPERTY()
 	float DragPlaneY = 0.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Dragging", meta = (ClampMin = "0.01"))
+	float DragHoldSeconds = 0.2f;
+
+	FVector DragPlanePoint = FVector::ZeroVector;
+	FVector DragPlaneNormal = FVector::ForwardVector;
+
+	EPatoState StateBeforePress = EPatoState::IDLE;
+
+	double PressStartTime = 0.0;
 
 public:	
 	// Called every frame
