@@ -5,6 +5,7 @@
 #include "Block.h"
 #include "MinigameSubsystem.h"
 #include "LevelManager.h"
+#include "ConfirmationWidget.h"
 #include "EnhancedInputComponent.h"
 #include "Math/Plane.h"
 #include "Math/UnrealMathUtility.h"
@@ -35,10 +36,10 @@ void AGridManager::BeginPlay()
 		}
 	}
 
-	Blocks[FIntPoint(2, 0)]->SetIsOwned(true);
-	Blocks[FIntPoint(2, 1)]->SetIsOwned(true);
-	Blocks[FIntPoint(3, 0)]->SetIsOwned(true);
-	Blocks[FIntPoint(3, 1)]->SetIsOwned(true);
+	for (const auto& Pos : StartBlocks)
+	{
+		Blocks[Pos]->SetIsOwned(true, 500);
+	}
 
 	for (const auto& Block : Blocks)
 	{
@@ -459,15 +460,34 @@ bool AGridManager::AttemptBuyBlock(ABlock* Block)
 {
 	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 	
+	if (!Block->GetBlockStatusActive())
+		return false;
+
 	if ((LM->CurrentCash - BlockCost) >= 0)
 	{
-		LM->RemoveCash(BlockCost);
-		Block->SetIsOwned(true);
-		BlockCost += 250;
+		ConfirmationWidget = CreateWidget<UConfirmationWidget>(PC, ConfirmationWidgetClass);
+		if (!IsValid(ConfirmationWidget))
+			return false;
+		ConfirmationWidget->SpawnConfirmationWidget(BlockCost, Block, this);
+		ConfirmationWidget->AddToViewport();
 		return true;
 	}
 	else
 		return false;
+}
+
+void AGridManager::SetBlockCost(int32 NewCost)
+{
+	BlockCost = NewCost;
+}
+
+void AGridManager::RemoveConfirmationWidget()
+{
+	if (ConfirmationWidget)
+	{
+		ConfirmationWidget->RemoveFromParent();
+		ConfirmationWidget = nullptr;
+	}
 }
 
 void AGridManager::UpdateBuyableBlocks(ABlock* Block)

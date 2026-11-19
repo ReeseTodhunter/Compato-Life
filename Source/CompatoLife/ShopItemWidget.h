@@ -60,5 +60,6 @@ class COMPATOLIFE_API UShopItemWidget : public UUserWidget
 		UPROPERTY()
 		ULevelManager* LM;
 
+		UPROPERTY()
 		UShopWidget* ShopWidgetRef;
 };

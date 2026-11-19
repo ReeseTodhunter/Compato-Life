@@ -4,6 +4,12 @@
 #include "InventoryPanel.h"
 #include "ShopItemWidget.h"
 #include "ItemDefinition.h"
+#include "LevelManager.h"
+#include "Inventory.h"
+#include "InventoryItem.h"
+#include "Blueprint/UserWidget.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/Button.h"
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
@@ -17,6 +23,32 @@ void UInventoryPanel::NativeConstruct()
     FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
 
     ToggleShopVisibility();
+
+    PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+    LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+}
+
+void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+    Super::NativeTick(MyGeometry, InDeltaTime);
+
+    if (!IsInventoryOpen || !LM || !LM->InventoryRef)
+        return;
+
+    int32 CurrentItemCount = 0;
+
+    for (FInventoryItem& Item : LM->InventoryRef->Items)
+    {
+        if (!Item.ItemDefinition)
+            continue;
+
+        if (Item.ItemDefinition->IsConsumable() != IsFurnitureTabOpen)
+            CurrentItemCount++;
+    }
+
+    if (CurrentItemCount != LastItemCount)
+        RefreshInventory();
 }
 
 void UInventoryPanel::OnInventoryButtonClicked()
@@ -26,12 +58,44 @@ void UInventoryPanel::OnInventoryButtonClicked()
 
 void UInventoryPanel::OnFurnitureTabButtonClicked()
 {
-
+    IsFurnitureTabOpen = true;
+    RefreshInventory();
 }
 
 void UInventoryPanel::OnFoodTabButtonClicked()
 {
-   
+    IsFurnitureTabOpen = false;
+    RefreshInventory();
+}
+
+void UInventoryPanel::RefreshInventory()
+{
+    InventoryWrapBox->ClearChildren();
+
+    for (FInventoryItem& Item : LM->InventoryRef->Items)
+    {
+        UItemDefinition* ItemDef = Item.ItemDefinition;
+
+        if (!ItemDef)
+            continue;
+
+        if (ItemDef->IsConsumable() == IsFurnitureTabOpen)
+            continue;
+
+        UUserWidget* ItemWidget = CreateWidget<UUserWidget>(this, InventoryItemWidgetClass);
+
+        FObjectPropertyBase* ItemDefProperty = CastField<FObjectPropertyBase>(ItemWidget->GetClass()->FindPropertyByName(TEXT("ItemDefinition")));
+        if (ItemDefProperty)
+            ItemDefProperty->SetObjectPropertyValue_InContainer(ItemWidget, ItemDef);
+
+        FObjectPropertyBase* IconProperty = CastField<FObjectPropertyBase>(ItemWidget->GetClass()->FindPropertyByName(TEXT("ItemIcon")));
+        if (IconProperty)
+            IconProperty->SetObjectPropertyValue_InContainer(ItemWidget, ItemDef->ItemTexture);
+
+        InventoryWrapBox->AddChildToWrapBox(ItemWidget);
+    }
+
+    LastItemCount = InventoryWrapBox->GetChildrenCount();
 }
 
 void UInventoryPanel::ToggleShopVisibility()

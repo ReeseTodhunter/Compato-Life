@@ -10,6 +10,9 @@
 #include "Block.h"
 #include "GridManager.generated.h"
 
+//Forward Declarations
+class UConfirmationWidget;
+
 UCLASS()
 class COMPATOLIFE_API AGridManager : public AActor
 {
@@ -83,12 +86,21 @@ public:
 
 	UFUNCTION()
 	bool AttemptBuyBlock(ABlock* Block);
+
+	UFUNCTION()
+	void SetBlockCost(int32 NewCost);
+
+	UFUNCTION()
+	void RemoveConfirmationWidget();
 	
 	UFUNCTION()
 	void UpdateBuyableBlocks(ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
 	TMap<FIntPoint, ABlock*> GetListOfBlocks() const { return Blocks; };
+
+	UFUNCTION()
+	TArray<FIntPoint> GetStartBlocks() const { return StartBlocks; };
 
 protected:
 	// Called when the game starts or when spawned
@@ -139,6 +151,15 @@ protected:
 
 	UPROPERTY()
 	int32 BlockCost = 500;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TArray<FIntPoint> StartBlocks;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
+	TSubclassOf<UConfirmationWidget> ConfirmationWidgetClass;
+	
+	UPROPERTY()
+	UConfirmationWidget* ConfirmationWidget;
 
 public:	
 	// Called every frame
