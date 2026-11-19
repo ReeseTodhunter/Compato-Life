@@ -60,8 +60,6 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 
 void AGeneratorMinigame::OnLeftClick()
 {
-	UE_LOG(LogTemp, Warning, TEXT("LeftClicked"));
-
 	FVector RayOrigin;
 	FVector RayDirection;
 

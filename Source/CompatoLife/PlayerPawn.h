@@ -1,0 +1,128 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Camera/CameraComponent.h"
+#include "InputAction.h"
+#include "MinigameSubsystem.h"
+#include "Inventory.h"
+#include "PlayerPawn.generated.h"
+
+UCLASS()
+class COMPATOLIFE_API APlayerPawn : public APawn
+{
+	GENERATED_BODY()
+
+	public:
+		// Sets default values for this pawn's properties
+		APlayerPawn();
+
+		//====================================================================
+		//==========================Public functions==========================
+		//====================================================================
+
+		UFUNCTION()
+		void OnLeftClick();
+
+		UFUNCTION()
+		void OnRightClickStarted();
+
+		UFUNCTION()
+		void OnRightClickCompleted();
+
+		UFUNCTION()
+		void OnScrollWheelTriggered(const FInputActionValue& Value);
+
+		UFUNCTION()
+		void OnMovementTriggered(const FInputActionValue& Value);
+
+		UFUNCTION()
+		void DragCamera();
+
+		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")
+		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted);
+
+	protected:
+		// Called when the game starts or when spawned
+		virtual void BeginPlay() override;
+
+		//====================================================================
+		//=======================Component Declaration========================
+		//====================================================================
+
+		UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+		TObjectPtr<USceneComponent> Root;
+
+		UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components|Camera")
+		TObjectPtr<USpringArmComponent> CameraBoom;
+
+		UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components|Camera")
+		TObjectPtr<UCameraComponent> Camera;
+
+		UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components|Invnetory")
+		TObjectPtr<UInventory> Inventory;
+
+		//====================================================================
+		//======================Variable Declaration==========================
+		//====================================================================
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
+		float ScrollSpeed = 100.0f;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
+		float MovementSpeed = 5.0f;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
+		FIntPoint MinMaxMovementSpeed = FIntPoint(15, 25);
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
+		float PanSpeed = 15.0f;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
+		FIntPoint MinMaxPanSpeed = FIntPoint(5, 35);
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Position")
+		FVector OldWorldPos;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Position")
+		FVector DefaultCameraLocation;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
+		TObjectPtr<UInputAction> IA_ScrollWheel;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
+		TObjectPtr<UInputAction> IA_Movement;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
+		TObjectPtr<UInputAction> IA_LeftClick;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
+		TObjectPtr<UInputAction> IA_RightClick;
+
+		UPROPERTY()
+		bool IsBuildMode = false;
+
+		UPROPERTY()
+		bool IsDragging = false;
+
+		UPROPERTY()
+		bool IsBlockSelected = false;
+		
+		UPROPERTY()
+		TObjectPtr<UMinigameSubsystem> MG;
+		
+		UPROPERTY()
+		APlayerController* PC;
+
+
+	public:	
+		// Called every frame
+		virtual void Tick(float DeltaTime) override;
+
+		// Called to bind functionality to input
+		virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+};

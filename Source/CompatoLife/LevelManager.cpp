@@ -12,6 +12,7 @@ void ULevelManager::StartGameplay(UInventory* PlayerInventory, TSubclassOf<UCash
 {
     if(IsValid(CashWidgetClassRef))
         CashWidgetClass = CashWidgetClassRef;
+
     InventoryRef = PlayerInventory;
     CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);
     CashWidget->AddToViewport();

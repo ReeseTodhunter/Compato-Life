@@ -1,0 +1,177 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "PlayerPawn.h"
+#include "MinigameSubsystem.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
+
+// Sets default values
+APlayerPawn::APlayerPawn()
+{
+ 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	//Setup the scene root
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	
+	//Setup the CameraSpringArm
+	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+	CameraBoom->SetupAttachment(Root);
+
+	//Setup Camera
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(CameraBoom);
+
+	//Setup Inventory
+	Inventory = CreateDefaultSubobject<UInventory>(TEXT("Invenotry"));
+}
+
+// Called when the game starts or when spawned
+void APlayerPawn::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	SetActorLocation(DefaultCameraLocation);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APlayerPawn::OnLeftClick);
+		EIC->BindAction(IA_RightClick, ETriggerEvent::Started, this, &APlayerPawn::OnRightClickStarted);
+		EIC->BindAction(IA_RightClick, ETriggerEvent::Completed, this, &APlayerPawn::OnRightClickCompleted);
+		EIC->BindAction(IA_ScrollWheel, ETriggerEvent::Triggered, this, &APlayerPawn::OnScrollWheelTriggered);
+		EIC->BindAction(IA_Movement, ETriggerEvent::Triggered, this, &APlayerPawn::OnMovementTriggered);
+	}
+}
+
+// Called every frame
+void APlayerPawn::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (IsDragging)
+		DragCamera();
+}
+
+// Called to bind functionality to input
+void APlayerPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+}
+
+void APlayerPawn::OnLeftClick()
+{
+	
+}
+
+void APlayerPawn::OnRightClickStarted()
+{
+	IsDragging = true;
+}
+
+void APlayerPawn::OnRightClickCompleted()
+{
+	IsDragging = false;
+}
+
+void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
+{
+	if (IsBuildMode || MG->GetIsMinigameZoomedIn())
+		return;
+
+	float Input = Value.Get<float>();
+
+	FVector CurrentLocation = GetActorLocation();
+	FVector NewLocation = CurrentLocation;
+
+	NewLocation.Y += Input * 100.0f;
+	NewLocation.Y = FMath::Clamp(NewLocation.Y, -1200.0f, -115.0f);
+
+	SetActorLocation(NewLocation);
+
+	float NewMovementSpeed = NewLocation.Y / -1200.0f;
+
+	MovementSpeed = 1 / NewMovementSpeed * 15.0f;
+
+	MovementSpeed =	FMath::Clamp(MovementSpeed, MinMaxMovementSpeed.X, MinMaxMovementSpeed.Y);
+
+	float NewPanSpeed = NewMovementSpeed * 30.0f;
+
+	NewPanSpeed = FMath::Clamp(NewPanSpeed, MinMaxPanSpeed.X, MinMaxPanSpeed.Y);
+
+	PanSpeed = NewPanSpeed;
+}
+
+void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
+{
+	if (IsBuildMode || MG->GetIsMinigameZoomedIn())
+		return;
+
+	FVector2D Input = Value.Get<FVector2D>();
+
+	FVector CurrentLocation = GetActorLocation();
+	FVector NewLocation = CurrentLocation;
+
+	NewLocation.Z += Input.Y * MovementSpeed;
+	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
+
+	NewLocation.X += Input.X * MovementSpeed;
+	NewLocation.X = FMath::Clamp(NewLocation.X, -700.0f, 700.0f);
+
+	SetActorLocation(NewLocation);
+}
+
+void APlayerPawn::DragCamera()
+{
+	float DeltaX;
+	float DeltaY;
+
+	PC->GetInputMouseDelta(DeltaX, DeltaY);
+
+	DeltaX *= PanSpeed;
+	DeltaY *= -PanSpeed;
+
+	FVector CurrentLocation = GetActorLocation();
+	FVector NewLocation = CurrentLocation;
+
+	NewLocation.X += DeltaX;
+	NewLocation.X = FMath::Clamp(NewLocation.X, -700.0f, 700.0f);
+
+	NewLocation.Z += DeltaY;
+	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
+
+	SetActorLocation(NewLocation);
+}
+
+void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
+{
+	FVector NewLocation = WorldPos;
+
+	if (!SwitchSeleted)
+	{
+		if (IsBlockSelected)
+		{
+			SetActorLocation(OldWorldPos);
+			IsBlockSelected = false;
+
+			return;
+		}
+
+		OldWorldPos = GetActorLocation();
+	}
+		NewLocation.Y -= 115.0f;
+		NewLocation.Z += 100.0f;
+
+		SetActorLocation(NewLocation);
+
+		IsBlockSelected = true;
+
+		PanSpeed = MinMaxPanSpeed.X;
+		MovementSpeed = MinMaxMovementSpeed.X;
+}

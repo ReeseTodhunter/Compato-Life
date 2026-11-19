@@ -460,6 +460,9 @@ bool AGridManager::AttemptBuyBlock(ABlock* Block)
 {
 	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 	
+	if (!Block->GetBlockStatusActive())
+		return false;
+
 	if ((LM->CurrentCash - BlockCost) >= 0)
 	{
 		ConfirmationWidget = CreateWidget<UConfirmationWidget>(PC, ConfirmationWidgetClass);

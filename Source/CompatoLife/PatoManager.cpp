@@ -22,7 +22,7 @@ void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (IsValid(GridManager))
+	/*if (IsValid(GridManager))
 	{
 		for (int i = 0; i < 6; ++i)
 		{
@@ -52,7 +52,7 @@ void APatoManager::BeginPlay()
 		}
 
 		UE_LOG(LogTemp, Warning, TEXT("Pato List: %d"), PatoList.Num());
-	}
+	}*/
 }
 
 // Called every frame
