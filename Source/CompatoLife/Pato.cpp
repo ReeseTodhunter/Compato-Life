@@ -53,7 +53,7 @@ void APato::BeginPlay()
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Triggered, this, &APato::StartDragging);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APato::StartDragging);
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APato::StopDragging);
 	}
 }
@@ -65,6 +65,19 @@ void APato::Tick(float DeltaTime)
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
+
+	if (PressedThisPato && PressCheck && CurrentState != EPatoState::DRAGGING)
+	{
+		if (DragTimer < DragHoldSeconds)
+		{
+			DragTimer += DeltaTime;
+		}
+		else
+		{
+			StateBeforePress = CurrentState;
+			CurrentState = EPatoState::DRAGGING;
+		}
+	}
 
 	switch (CurrentState)
 	{
@@ -88,6 +101,28 @@ void APato::Tick(float DeltaTime)
 #pragma region DRAGGING
 		case EPatoState::DRAGGING:
 
+			if (!IsValid(PlayerController))
+			{
+				return;
+			}
+
+			FVector RayOrigin;
+			FVector RayDirection;
+
+			if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+			{
+				return;
+			}
+
+			if (FMath::IsNearlyZero(FVector::DotProduct(RayDirection, DragPlaneNormal)))
+			{
+				return;
+			}
+
+			const FVector MouseWorldPosition = FMath::RayPlaneIntersection(RayOrigin, RayDirection, FPlane(DragPlanePoint, DragPlaneNormal));
+
+			this->SetActorLocation(MouseWorldPosition + DragOffset);
+			
 			//=====================================
 			//=========ADD IN DRAGGING CODE========
 			//=====================================
@@ -145,7 +180,6 @@ void APato::Tick(float DeltaTime)
 			{
 				InteractionTimer -= DeltaTime;
 			}
-
 
 			//If the TargetWaypoint Type is not the interaction Waypoint type and the interaction Waypoint type is not ANY
 			if ((TargetWaypoint->GetWaypointType() != TargetInteraction->WaypointType) && (TargetInteraction->WaypointType != EWaypointType::ANY))
@@ -354,104 +388,30 @@ TArray<APato*> APato::GetNeighbours() const
 	return NeighbourPatos;
 }
 
-APato* APato::SetupInteraction(const TArray<APato*> Patos)
+APato* APato::SetupInteraction(APato* Pato)
 {
-	//Check the array of patos is not empty
-	if (Patos.IsEmpty())
+	if (!IsValid(Pato) || Pato == this)
 	{
 		return nullptr;
 	}
 
-	//Check all pato's Compatibilities
-	CheckCompatibilities(Patos);
-
-	//Setup Temporary Array of available patos and the total compatibility of all Patos in the array
-	TArray<APato*> AvailablePatos;
-	int32 TotalCompatibility = 0;
-
-	//For each pato in the array of patos
-	for (APato* Pato : Patos)
-	{
-		//Check the current pato is valid
-		if (!IsValid(Pato) || Pato == this)
-		{
-			UE_LOG(LogTemp, Error, TEXT("Invalid Pato in Neighbour Patos put into Setup Interaction"));
-			continue;
-		}
-
-		//If the pato is not interacting
-		if (Pato->GetPatoState() == EPatoState::IDLE)
-		{
-			//Add the pato to the array of available patos
-			AvailablePatos.Add(Pato);
-			//Increment the total compatibility by the pato's compatibility
-			TotalCompatibility += PatoTraits.Compatibility[Pato];
-		}
-	}
-
-	//Check if the available patos array is empty
-	if (AvailablePatos.IsEmpty())
-	{
-		return nullptr;
-	}
-
-	//Sort the available patos by their compatibility
-	AvailablePatos = SortPatosByCompatibility(AvailablePatos);
-
-	//Setup temporary variables for randomising which pato we interact with
-	int32 HighestOrLowestCompatibilityRoll = FMath::RandRange(0, 99);
-	int32 InteractionRandomRoll = FMath::RandRange(0, TotalCompatibility);
-	int32 AccumulatedCompatibility = 0;
-
-	//Setup a temporary variable for the target pato
-	APato* Target;
-
-	//for each pato in the available patos array
-	for (int32 i = 0; i < AvailablePatos.Num(); ++i)
-	{
-		//Increment the accumulated compatibility by the pato's compatibility
-		AccumulatedCompatibility += PatoTraits.Compatibility[AvailablePatos[i]];
-		
-		//If the accumulated compatibility is greater than the randomly rolled interaction
-		if (InteractionRandomRoll <= AccumulatedCompatibility)
-		{
-			//If the roll for favouring interacting with a low compatibility pato is less than the chance to interact with the low compativility pato and the pato is not interacting
-			if ((HighestOrLowestCompatibilityRoll < ChanceToInteractWithLowCompatibility) && (AvailablePatos[AvailablePatos.Num() - i - 1]->GetPatoState() != EPatoState::INTERACTING))
-			{
-				//Flip the available patos array and set the target pato to the equvailent pato in the flipped array
-				Target = AvailablePatos[AvailablePatos.Num() - i - 1];
-
-				//return the target pato
-				return Target;
-			}
-			else if(AvailablePatos[i]->GetPatoState() == EPatoState::IDLE)
-			{
-				//Set the target pato to the current pato
-				Target = AvailablePatos[i];
-
-				//return the target pato
-				return Target;
-			}
-		}
-	}
+	//Check the Pato's compatibility
+	CheckCompatibility(Pato);
 
 	return nullptr;
 }
 
-void APato::CheckCompatibilities(const TArray<APato*> Patos)
+void APato::CheckCompatibility(APato* Pato)
 {
-	for (APato* Pato : Patos)
+	if (!PatoTraits.Compatibility.Contains(Pato))
 	{
-		if (!PatoTraits.Compatibility.Contains(Pato))
-		{
-			int32 Compatibility = CalculateCompatibilityWithPato(Pato);
+		int32 Compatibility = CalculateCompatibilityWithPato(Pato);
 
-			SetPatoCompatibility(Pato, Compatibility);
-			UpdatePatoChemistry(Pato,0);
+		SetPatoCompatibility(Pato, Compatibility);
+		UpdatePatoChemistry(Pato,0);
 			
-			Pato->SetPatoCompatibility(this, Compatibility);
-			Pato->UpdatePatoChemistry(this, 0);
-		}
+		Pato->SetPatoCompatibility(this, Compatibility);
+		Pato->UpdatePatoChemistry(this, 0);
 	}
 }
 
@@ -924,85 +884,80 @@ void APato::StartDragging()
 		return;
 	}
 
+	if (CurrentState != EPatoState::SPAWNED && CurrentState != EPatoState::IDLE)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
+		return;
+	}
+
 	if (!PressCheck)
 	{
 		PressCheck = true;
-
-		if (CurrentState != EPatoState::SPAWNED && CurrentState != EPatoState::IDLE)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
-			return;
-		}
-
-		FHitResult HitResult;
-
-		const bool Hit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
-
-		if (!Hit || HitResult.GetActor() != this)
-		{
-			return;
-		}
-
-		Dragging = false;
-		PressedThisPato = true;
-
-		PressStartTime = FPlatformTime::Seconds();
-		StateBeforePress = CurrentState;
-
-		CurrentState = EPatoState::DRAGGING;
-
-		FVector ViewLocation;
-		FRotator ViewRotation;
-		PlayerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
-
-		DragPlanePoint = HitResult.ImpactPoint;
-		DragPlaneNormal = ViewRotation.Vector();
-		DragOffset = GetActorLocation() - HitResult.ImpactPoint;
 	}
 
-	//UE_LOG(LogTemp, Log, TEXT("Cursor hit %s at %s"), *GetNameSafe(HitResult.GetActor()), *HitResult.ImpactPoint.ToString());
-	
-	if (!PressedThisPato)
+	//Get the mouse position and direction in the world
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
 	{
 		return;
 	}
 
-	if (!Dragging)
-	{
-		const double HeldSeconds =
-			FPlatformTime::Seconds() - PressStartTime;
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000);
+	FHitResult HitResult;
 
-		if (HeldSeconds < DragHoldSeconds)
+	if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility))
+	{
+		return;
+	}
+
+	if (HitResult.GetActor() != this)
+	{
+		return;
+	}
+
+	//Dragging = false;
+	PressedThisPato = true;
+
+	//PressStartTime = FPlatformTime::Seconds();
+	DragOffset = GetActorLocation() - HitResult.ImpactPoint;
+	DragPlanePoint = HitResult.ImpactPoint;
+
+	FVector CameraLocation;
+	FRotator CameraRotation;
+
+	//Get the camera's location and rotation
+	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
+	//Face the plane towards the camera.
+	DragPlaneNormal = CameraRotation.Vector();
+
+	//===============================================================================
+	/*if (!Dragging)
+	{
+		if (FPlatformTime::Seconds() - PressStartTime < DragHoldSeconds)
 		{
 			return;
 		}
 
 		Dragging = true;
+		StateBeforePress = CurrentState;
 		CurrentState = EPatoState::DRAGGING;
-	}
+	}*/
 
-	// Everything below runs continuously while dragging.
-	FVector RayOrigin;
-	FVector RayDirection;
-
-	if (!PlayerController->DeprojectMousePositionToWorld(
-		RayOrigin, RayDirection))
+	if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
 	{
 		return;
 	}
 
-	const double RayPlaneDot =
-		FVector::DotProduct(RayDirection, DragPlaneNormal);
+	const double RayPlaneDot = FVector::DotProduct(RayDirection, DragPlaneNormal);
 
 	if (FMath::IsNearlyZero(RayPlaneDot))
 	{
 		return;
 	}
 
-	const double DistanceAlongRay =
-		FVector::DotProduct(
-			DragPlanePoint - RayOrigin,
-			DragPlaneNormal) / RayPlaneDot;
+	const double DistanceAlongRay =	FVector::DotProduct(DragPlanePoint - RayOrigin,	DragPlaneNormal) / RayPlaneDot;
 
 	if (DistanceAlongRay < 0.0)
 	{
@@ -1018,37 +973,124 @@ void APato::StartDragging()
 void APato::StopDragging()
 {
 	PressCheck = false;
-
+	
 	if (!PressedThisPato)
 	{
 		return;
 	}
 
-	const bool WasDragging = Dragging;
-	const double HeldSeconds = FPlatformTime::Seconds() - PressStartTime;
-
-	const bool WasClick = !WasDragging && HeldSeconds < DragHoldSeconds;
-
-	PressedThisPato = false;
-	Dragging = false;
-
-	CurrentState = StateBeforePress;
-
-	if (WasDragging)
+	if (CurrentState == EPatoState::DRAGGING)
 	{
-		// Add your Block/drop handling here.
-		return;
-	}
+		if (!IsValid(PlayerController))
+		{
+			SetPatoState(StateBeforePress);
+			PressedThisPato = false;
+		}
 
-	if (WasClick && IsValid(PlayerController))
-	{
+		FVector RayOrigin;
+		FVector RayDirection;
+
+		if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+		{
+			return;
+		}
+
+		FCollisionQueryParams TraceParams;
+
+		TraceParams.AddIgnoredActor(this);
+
+		FVector TraceEnd = RayOrigin + (RayDirection * 10000);
 		FHitResult HitResult;
 
-		const bool bHit = PlayerController->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, HitResult);
-
-		if (bHit && HitResult.GetActor() == this)
+		if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility, TraceParams))
 		{
-			SelectPato();
+			SetPatoState(StateBeforePress);
+			PressedThisPato = false;
+			return;
 		}
+
+		ABlock* HitBlock = Cast<ABlock>(HitResult.GetActor());
+
+		if(!IsValid(HitBlock))
+		{
+			SetPatoState(StateBeforePress);
+			PressedThisPato = false;
+			return;
+		}
+
+		if (!HitBlock->GetIsOwned())
+		{
+			SetPatoState(StateBeforePress);
+			PressedThisPato = false;
+			return;
+		}
+
+		APato* TargetBlockPato = HitBlock->GetPato();
+
+		if (!IsValid(Home))
+		{
+			if (!IsValid(PatoManager))
+			{
+				SetPatoState(StateBeforePress);
+				PressedThisPato = false;
+				return;
+			}
+
+			if (IsValid(TargetBlockPato))
+			{
+				SetPatoState(StateBeforePress);
+				PressedThisPato = false;
+				return;
+			}
+
+			HitBlock->AddPatoToBlock(this);
+
+			PatoManager->AddToPatoList(this);
+			PatoManager->RemoveFromPatoQueue(this);
+
+			SetPatoState(EPatoState::IDLE);
+			PressedThisPato = false;
+		}
+		else 
+		{
+			if (IsValid(TargetBlockPato))
+			{
+				if (TargetBlockPato->GetPatoState() != EPatoState::IDLE)
+				{
+					SetPatoState(StateBeforePress);
+					PressedThisPato = false;
+					return;
+				}
+
+				SetTargetPato(TargetBlockPato);
+				TargetBlock = TargetPato->Home;
+
+				CheckCompatibility(TargetPato);
+				TargetInteraction = PatoManager->GetInteraction(this, TargetPato, TargetBlock);
+
+				if (!IsValid(TargetInteraction))
+				{
+					SetPatoState(StateBeforePress);
+					PressedThisPato = false;
+					TargetBlock = Home;
+					TargetPato = nullptr;
+					return;
+				}
+
+				TargetPato->SetTargetPato(this);
+				TargetPato->SetInteraction(TargetInteraction);
+
+				SetPatoState(EPatoState::INTERACTING);
+				TargetPato->SetPatoState(EPatoState::INTERACTING);
+
+				MoveToBlock(TargetBlock);
+				PressedThisPato = false;
+			}
+		}
+
+	}
+	else
+	{
+		SelectPato();
 	}
 }

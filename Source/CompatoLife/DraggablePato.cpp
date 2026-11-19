@@ -178,8 +178,7 @@ void ADraggablePato::StopDragging()
 	FVector RayOrigin;
 	FVector RayDirection;
 
-	if (!PlayerController->DeprojectMousePositionToWorld(
-		RayOrigin, RayDirection))
+	if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
 	{
 		return;
 	}

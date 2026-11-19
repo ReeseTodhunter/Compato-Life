@@ -122,7 +122,7 @@ public:
 	bool GetReadyToInteract() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
-	APato* SetupInteraction(const TArray<APato*> Patos);
+	APato* SetupInteraction(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	EPatoState GetPatoState() const;
@@ -137,7 +137,7 @@ public:
 	TArray<APato*> GetNeighbours() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
-	void CheckCompatibilities(const TArray<APato*> Patos);
+	void CheckCompatibility(APato* Pato);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Interaction")
 	void SetInteraction(UInteraction* Interaction);
@@ -291,25 +291,24 @@ protected:
 
 	UPROPERTY()
 	bool PressCheck = false;
+
 	UPROPERTY()
 	bool PressedThisPato = false;
 
 	UPROPERTY()
-	bool Dragging = false;
-	UPROPERTY()
 	FVector DragOffset = FVector::ZeroVector;
-	UPROPERTY()
-	float DragPlaneY = 0.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Pato Variables|Dragging", meta = (ClampMin = "0.01"))
-	float DragHoldSeconds = 0.2f;
 
 	FVector DragPlanePoint = FVector::ZeroVector;
 	FVector DragPlaneNormal = FVector::ForwardVector;
 
-	EPatoState StateBeforePress = EPatoState::IDLE;
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Dragging", meta = (ClampMin = "0.01"))
+	float DragHoldSeconds = 0.2f;
 
-	double PressStartTime = 0.0;
+	UPROPERTY()
+	float DragTimer = 0.0f;
+
+	UPROPERTY()
+	EPatoState StateBeforePress = EPatoState::IDLE;
 
 public:	
 	// Called every frame
