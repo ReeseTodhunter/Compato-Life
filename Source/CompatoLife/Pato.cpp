@@ -81,26 +81,45 @@ void APato::Tick(float DeltaTime)
 
 	switch (CurrentState)
 	{
-#pragma region PAUSED
 		case EPatoState::PAUSED:
+		{
 			break;
-#pragma endregion
+		}
 
-#pragma region SPAWNED
 		case EPatoState::SPAWNED:
-
+		{
 			//Move Pato to location in Queue
 			MovePato(DeltaTime, TargetLocation);
 			//=====================================
 			//=========ADD IN QUEUING CODE=========
 			//=====================================
+			
+			//Cast ray to get floor position then update pato to stand on floor
+			FVector RayOrigin = GetActorLocation() + FVector(0.0f,0.0f,55.0f);
+			FVector RayDirection = FVector(0.0f, 0.0f, -1.0f);;
+			FCollisionQueryParams TraceParams;
+
+			TraceParams.AddIgnoredActor(this);
+			FVector TraceEnd = RayOrigin + (RayDirection * 10000);
+			FHitResult HitResult;
+
+			if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility, TraceParams))
+			{
+				return;
+			}
+
+			if (IsValid(Cast<APato>(HitResult.GetActor())))
+			{
+				return;
+			}
+
+			SetActorLocation(HitResult.ImpactPoint);
 
 			break;
-#pragma endregion
+		}
 
-#pragma region DRAGGING
 		case EPatoState::DRAGGING:
-
+		{
 			if (!IsValid(PlayerController))
 			{
 				return;
@@ -122,7 +141,7 @@ void APato::Tick(float DeltaTime)
 			const FVector MouseWorldPosition = FMath::RayPlaneIntersection(RayOrigin, RayDirection, FPlane(DragPlanePoint, DragPlaneNormal));
 
 			this->SetActorLocation(MouseWorldPosition + DragOffset);
-			
+
 			if (!RotateToFace(RayOrigin, DeltaTime))
 			{
 			}
@@ -137,11 +156,10 @@ void APato::Tick(float DeltaTime)
 			//=====================================
 
 			break;
-#pragma endregion
+		}
 
-#pragma region IDLE
 		case EPatoState::IDLE:
-
+		{
 			//=====================================
 			//=====ADD IN ANIMATION SWITCH CODE====
 			//=====================================
@@ -154,20 +172,18 @@ void APato::Tick(float DeltaTime)
 			//=====================================
 
 			break;
-#pragma endregion
+		}
 
-#pragma region RETURN_HOME
 		case EPatoState::RETURN_HOME:
-
+		{
 			//Return to home block
 			ReturnHome(DeltaTime);
 
 			break;
-#pragma endregion
+		}
 
-#pragma region INTERACTING
 		case EPatoState::INTERACTING:
-
+		{
 			if (!IsValid(TargetInteraction))
 			{
 				if (CurrentBlock == Home)
@@ -212,7 +228,7 @@ void APato::Tick(float DeltaTime)
 				MoveToWaypoint(DeltaTime);
 				return;
 			}
-			
+
 			//If the TargetPato has reached the interaction location and this Pato is not yet ready to interact
 			if (TargetPato->GetCurrentWaypoint() == TargetWaypoint && !ReadyToInteract)
 			{
@@ -243,25 +259,24 @@ void APato::Tick(float DeltaTime)
 			//Run the end interaction
 			EndInteraction();
 			break;
-#pragma endregion
+		}
 
-#pragma region SELECTED
 		case EPatoState::SELECTED:
+		{
 			break;
-#pragma endregion
+		}
 
-#pragma region MINIGAME
 		case EPatoState::MINIGAME:
-
+		{
 			//=====================================
 			//=====ADD IN ANIMATION SWITCH CODE====
 			//=====================================
-			
+
 			//Run wander with no pauses
 			Wander(DeltaTime, false);
 
 			break;
-#pragma endregion	
+		}
 	}
 }
 
@@ -474,13 +489,25 @@ void APato::SetTargetLocation(FVector Target)
 
 void APato::MovePato(float DeltaTime, FVector Target)
 {
-	FVector Direction = (Target - CurrentLocation).GetSafeNormal();
-	FRotator TargetRotation = ((Target - CurrentLocation).GetSafeNormal()).Rotation();
+	FVector Direction = Target - CurrentLocation;
+	Direction.Z = 0.0f;
+
+	FRotator TargetRotation = Root->GetRelativeRotation();
+
+	if (!Direction.IsNearlyZero())
+	{
+		TargetRotation.Yaw = Direction.Rotation().Yaw;
+	}
+
+	//Keep the Pato upright.
+	TargetRotation.Pitch = 0.0f;
+	TargetRotation.Roll = 0.0f;
 
 	FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
 	FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
 	if (!IsValid(CurrentBlock))
 	{
+		//Move Pato faster when queuing
 		NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed * 5);
 	}
 
