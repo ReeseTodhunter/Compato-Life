@@ -60,6 +60,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	UInteraction* GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const;
 
+	UFUNCTION(BlueprintCallable, Category = "Dragging")
+	UAnimSequence* GetDraggingAnimation()const;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -102,6 +105,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Iteraction")
 	TMap<TObjectPtr<UItemDefinition>, TObjectPtr<UInteraction>> SpecialInteractions = {};
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimSequence> GrabbedAnimation = nullptr;
 
 public:	
 	// Called every frame

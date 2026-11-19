@@ -123,6 +123,11 @@ void APato::Tick(float DeltaTime)
 
 			this->SetActorLocation(MouseWorldPosition + DragOffset);
 			
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(PatoManager->GetDraggingAnimation(), true);
+			}
 			//=====================================
 			//=========ADD IN DRAGGING CODE========
 			//=====================================
@@ -924,6 +929,7 @@ void APato::StartDragging()
 
 	//Dragging = false;
 	PressedThisPato = true;
+	DragTimer = 0.0f;
 
 	//PressStartTime = FPlatformTime::Seconds();
 	DragOffset = GetActorLocation() - HitResult.ImpactPoint;
@@ -990,6 +996,10 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
 		}
 
 		FVector RayOrigin;
@@ -1011,6 +1021,10 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
 			return;
 		}
 
@@ -1020,6 +1034,10 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
 			return;
 		}
 
@@ -1027,6 +1045,10 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
 			return;
 		}
 
@@ -1038,6 +1060,10 @@ void APato::StopDragging()
 			{
 				SetPatoState(StateBeforePress);
 				PressedThisPato = false;
+				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
 				return;
 			}
 
@@ -1045,6 +1071,10 @@ void APato::StopDragging()
 			{
 				SetPatoState(StateBeforePress);
 				PressedThisPato = false;
+				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
 				return;
 			}
 
@@ -1055,6 +1085,10 @@ void APato::StopDragging()
 
 			SetPatoState(EPatoState::IDLE);
 			PressedThisPato = false;
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
 		}
 		else 
 		{
@@ -1064,6 +1098,10 @@ void APato::StopDragging()
 				{
 					SetPatoState(StateBeforePress);
 					PressedThisPato = false;
+					if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+					{
+						PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+					}
 					return;
 				}
 
@@ -1079,6 +1117,10 @@ void APato::StopDragging()
 					PressedThisPato = false;
 					TargetBlock = Home;
 					TargetPato = nullptr;
+					if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+					{
+						PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+					}
 					return;
 				}
 
@@ -1090,6 +1132,10 @@ void APato::StopDragging()
 
 				MoveToBlock(TargetBlock);
 				PressedThisPato = false;
+				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
 			}
 		}
 

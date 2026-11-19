@@ -242,3 +242,14 @@ UInteraction* APatoManager::GetInteraction(const APato* Pato, const APato* Targe
 
 	return Interaction;
 }
+
+UAnimSequence* APatoManager::GetDraggingAnimation()const
+{
+	if (!IsValid(GrabbedAnimation))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No Grabbed Animation On Pato Manager"));
+		return nullptr;
+	}
+
+	return GrabbedAnimation;
+}
