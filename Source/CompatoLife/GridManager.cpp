@@ -135,7 +135,7 @@ void AGridManager::OnLeftClickStarted()
 		return;
 	}
 
-	if (!SelectedBlock->GetIsOwned())
+	if (!SelectedBlock->GetIsOwned() && !IsValid(ConfirmationWidget))
 	{
 		if (AttemptBuyBlock(SelectedBlock))
 			return;
