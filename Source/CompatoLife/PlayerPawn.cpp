@@ -173,7 +173,7 @@ void APlayerPawn::DragCamera()
 	SetActorLocation(NewLocation);
 }
 
-void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
+void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
 {
 	FVector NewLocation = WorldPos;
 
@@ -192,6 +192,8 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
 		NewLocation.Y -= 115.0f;
 		NewLocation.Z += 100.0f;
 
+		NewLocation += DefaultOffset;
+
 		SetActorLocation(NewLocation);
 
 		IsBlockSelected = true;
@@ -202,6 +204,7 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
 
 void APlayerPawn::OpenShop(AActor* ShopActor)
 {
+	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
 	ShopWidget->SetIsShopOpen(true);
 }

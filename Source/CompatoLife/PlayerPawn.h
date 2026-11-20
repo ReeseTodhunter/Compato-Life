@@ -49,7 +49,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		void OpenShop(AActor* ShopActor);
 
 		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")
-		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted);
+		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset = FVector::ZeroVector);
 
 	protected:
 		// Called when the game starts or when spawned

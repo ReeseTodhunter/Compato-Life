@@ -22,7 +22,7 @@ void UInventoryPanel::NativeConstruct()
     FurnitureTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFurnitureTabButtonClicked);
     FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
 
-    ToggleShopVisibility();
+    ClosShop();
 
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
@@ -53,7 +53,7 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
 void UInventoryPanel::OnInventoryButtonClicked()
 {
-    ToggleShopVisibility();
+    ClosShop();
 }
 
 void UInventoryPanel::OnFurnitureTabButtonClicked()
@@ -98,7 +98,7 @@ void UInventoryPanel::RefreshInventory()
     LastItemCount = InventoryWrapBox->GetChildrenCount();
 }
 
-void UInventoryPanel::ToggleShopVisibility()
+void UInventoryPanel::ClosShop()
 {
     if (IsInventoryOpen)
     {
