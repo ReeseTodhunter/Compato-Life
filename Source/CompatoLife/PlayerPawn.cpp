@@ -40,6 +40,7 @@ void APlayerPawn::BeginPlay()
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	SetActorLocation(DefaultCameraLocation);
+	UE_LOG(LogTemp, Warning, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
 	{
@@ -177,9 +178,9 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 {
 	FVector NewLocation = WorldPos;
 
-	if (!SwitchSeleted)
+	if (!SwitchSeleted) // Not called when switching thru pato sidebar from one pato block to another thats why we wont need to update old worldpos
 	{
-		if (IsBlockSelected)
+		if (IsBlockSelected) // Is block is already selected go back to old world pos
 		{
 			SetActorLocation(OldWorldPos);
 			IsBlockSelected = false;
@@ -187,19 +188,25 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 			return;
 		}
 
+		// Sets Oldworldpos
+
 		OldWorldPos = GetActorLocation();
 	}
-		NewLocation.Y -= 115.0f;
-		NewLocation.Z += 100.0f;
 
-		NewLocation += DefaultOffset;
+	// Bunch of offsets for camera pos
+	NewLocation.Y -= 115.0f;
+	NewLocation.Z += 100.0f;
 
-		SetActorLocation(NewLocation);
+	NewLocation += DefaultOffset;
 
-		IsBlockSelected = true;
+	UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *NewLocation.ToString());
 
-		PanSpeed = MinMaxPanSpeed.X;
-		MovementSpeed = MinMaxMovementSpeed.X;
+	SetActorLocation(NewLocation);
+
+	IsBlockSelected = true;
+
+	PanSpeed = MinMaxPanSpeed.X;
+	MovementSpeed = MinMaxMovementSpeed.X;
 }
 
 void APlayerPawn::OpenShop(AActor* ShopActor)

@@ -70,7 +70,7 @@ public:
 	FVector GetInteractionPlane() const;
 
 	UFUNCTION(BlueprintCallable, Category = "GridManager")
-	bool GetIsBuildMode() const { return isBuildMode; };
+	bool GetIsBuildMode() const { return IsBuildMode; };
 
 	UFUNCTION()
 	void RefreshDraggingBlockVisual();
