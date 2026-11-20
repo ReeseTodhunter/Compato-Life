@@ -63,18 +63,19 @@ void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)
 
 void UShopWidget::ToggleShopVisibility()
 {
-    if (IsShopOpen)
-    {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
-        FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
-        ShopBorder->SetVisibility(ESlateVisibility::Hidden);
+
+    UE_LOG(LogTemp, Warning, TEXT("Toggles Visibility to hidden"));
+
+    //if (IsShopOpen)
+    //{
+        SetVisibility(ESlateVisibility::Hidden);
         IsShopOpen = false;
-    }
-    else
-    {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Visible);
-        FoodTabButton->SetVisibility(ESlateVisibility::Visible);
-        ShopBorder->SetVisibility(ESlateVisibility::Visible);
-        IsShopOpen = true;
-    }
+    //}
+    //else
+    //{
+    //    FurnitureTabButton->SetVisibility(ESlateVisibility::Visible);
+    //    FoodTabButton->SetVisibility(ESlateVisibility::Visible);
+    //    ShopBorder->SetVisibility(ESlateVisibility::Visible);
+    //    IsShopOpen = true;
+    //}
 }

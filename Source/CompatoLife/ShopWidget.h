@@ -46,6 +46,9 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 		UFUNCTION()
 		void ToggleShopVisibility();
 
+		UFUNCTION()
+		void SetIsShopOpen(bool IsOpen) { IsShopOpen = IsOpen; };
+
 	protected:
 
 		virtual void NativeConstruct() override;
