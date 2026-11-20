@@ -11,6 +11,9 @@
 #include "Inventory.h"
 #include "PlayerPawn.generated.h"
 
+//Forward Declaration
+class UShopWidget;
+
 UCLASS()
 class COMPATOLIFE_API APlayerPawn : public APawn
 {
@@ -42,8 +45,11 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void DragCamera();
 
+		UFUNCTION()
+		void OpenShop(AActor* ShopActor);
+
 		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")
-		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted);
+		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset = FVector::ZeroVector);
 
 	protected:
 		// Called when the game starts or when spawned
@@ -117,6 +123,14 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UPROPERTY()
 		APlayerController* PC;
 
+		UPROPERTY(EditAnywhere, Category = "Pawn|References")
+		TSubclassOf<AActor> ShopActorClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Shop|References")
+		TSubclassOf<UShopWidget> ShopWidgetClass;
+
+		UPROPERTY()
+		UShopWidget* ShopWidget;
 
 	public:	
 		// Called every frame

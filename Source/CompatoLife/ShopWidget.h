@@ -44,7 +44,10 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 		void RemoveFurnitureItem(UItemDefinition* ItemToRemove);
 
 		UFUNCTION()
-		void ToggleShopVisibility();
+		void ClosShop();
+
+		UFUNCTION()
+		void SetIsShopOpen(bool IsOpen) { IsShopOpen = IsOpen; };
 
 	protected:
 
@@ -83,4 +86,7 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 
 		UPROPERTY()
 		bool IsShopOpen = true;
+
+		UPROPERTY()
+		APlayerController* PC;
 };

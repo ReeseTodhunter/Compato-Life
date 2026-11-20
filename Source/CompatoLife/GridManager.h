@@ -27,7 +27,7 @@ public:
 	//=================================================
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GridManager")
-	bool isBuildMode = false;
+	bool IsBuildMode = false;
 
 	//=================================================
 	//--------------------FUCNTIONS--------------------

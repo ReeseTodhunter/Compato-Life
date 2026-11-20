@@ -4,6 +4,9 @@
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
 #include "ItemDefinition.h"
+#include "PlayerPawn.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/Button.h"
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
@@ -11,17 +14,18 @@
 void UShopWidget::NativeConstruct()
 {
     Super::NativeConstruct();
+    PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     ShopButton->OnClicked.AddDynamic(this, &UShopWidget::OnShopButtonClicked);
     FurnitureTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFurnitureTabButtonClicked);
     FoodTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFoodTabButtonClicked);
 
-    ToggleShopVisibility();
+    ClosShop();
 }
 
 void UShopWidget::OnShopButtonClicked()
 {
-    ToggleShopVisibility();
+    ClosShop();
 }
 
 void UShopWidget::OnFurnitureTabButtonClicked()
@@ -61,20 +65,13 @@ void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)
     FurnitureItems.Remove(ItemToRemove);
 }
 
-void UShopWidget::ToggleShopVisibility()
+void UShopWidget::ClosShop()
 {
-    if (IsShopOpen)
+    if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
     {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
-        FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
-        ShopBorder->SetVisibility(ESlateVisibility::Hidden);
-        IsShopOpen = false;
+        if(IsShopOpen)
+            PlayerPawn->ToggleSelectedBlock(PlayerPawn->GetActorLocation(), false);
     }
-    else
-    {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Visible);
-        FoodTabButton->SetVisibility(ESlateVisibility::Visible);
-        ShopBorder->SetVisibility(ESlateVisibility::Visible);
-        IsShopOpen = true;
-    }
+    SetVisibility(ESlateVisibility::Hidden);
+    IsShopOpen = false;
 }

@@ -3,6 +3,8 @@
 
 #include "PlayerPawn.h"
 #include "MinigameSubsystem.h"
+#include "ShopWidget.h"
+#include "ShopItemWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -47,6 +49,10 @@ void APlayerPawn::BeginPlay()
 		EIC->BindAction(IA_ScrollWheel, ETriggerEvent::Triggered, this, &APlayerPawn::OnScrollWheelTriggered);
 		EIC->BindAction(IA_Movement, ETriggerEvent::Triggered, this, &APlayerPawn::OnMovementTriggered);
 	}
+
+	ShopWidget = CreateWidget<UShopWidget>(PC, ShopWidgetClass);
+	ShopWidget->AddToViewport();
+	ShopWidget->SetVisibility(ESlateVisibility::Hidden);
 }
 
 // Called every frame
@@ -67,7 +73,25 @@ void APlayerPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 void APlayerPawn::OnLeftClick()
 {
-	
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
+		return;
+	}
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+	FHitResult Hit;
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
+	{
+		AActor* HitActor = Hit.GetActor();
+
+		if (IsValid(HitActor) && HitActor->IsA(ShopActorClass))
+			OpenShop(HitActor);
+	}
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -149,7 +173,7 @@ void APlayerPawn::DragCamera()
 	SetActorLocation(NewLocation);
 }
 
-void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
+void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
 {
 	FVector NewLocation = WorldPos;
 
@@ -168,10 +192,19 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted)
 		NewLocation.Y -= 115.0f;
 		NewLocation.Z += 100.0f;
 
+		NewLocation += DefaultOffset;
+
 		SetActorLocation(NewLocation);
 
 		IsBlockSelected = true;
 
 		PanSpeed = MinMaxPanSpeed.X;
 		MovementSpeed = MinMaxMovementSpeed.X;
+}
+
+void APlayerPawn::OpenShop(AActor* ShopActor)
+{
+	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
+	ShopWidget->SetVisibility(ESlateVisibility::Visible);
+	ShopWidget->SetIsShopOpen(true);
 }

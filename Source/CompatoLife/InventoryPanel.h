@@ -32,7 +32,7 @@ public:
 	void OnFoodTabButtonClicked();
 
 	UFUNCTION()
-	void ToggleShopVisibility();
+	void ClosShop();
 
 	UFUNCTION()
 	void RefreshInventory();
