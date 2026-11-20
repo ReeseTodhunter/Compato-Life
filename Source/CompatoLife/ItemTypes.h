@@ -28,7 +28,8 @@ enum class EFurnitureType : uint8
 	Bed,
 	Chair,
 	Mirror,
-	Drawer
+	Drawer,
+	Box
 };
 
 UENUM(BlueprintType)
