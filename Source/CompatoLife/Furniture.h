@@ -12,6 +12,7 @@ class UFurnitureData;
 class USceneComponent;
 class UStaticMeshComponent;
 class UBoxComponent;
+class UFurnitureData;
 
 UCLASS()
 class COMPATOLIFE_API AFurniture : public AActor
@@ -49,11 +50,21 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Furniture")
-	FVector StartPosition;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	TObjectPtr<UFurnitureData> FurnitureData;
 
-	UPROPERTY(EditAnywhere, Category = "Furniture")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	EFurnitureType FurnitureType = EFurnitureType::Box;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	FTransform InteractionTransform;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	TObjectPtr <UAnimSequence> InteractionAnimation;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	float CashAmountGain;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Block.h"
+
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
@@ -9,6 +10,9 @@
 #include "TrashMinigame.h"
 #include "BackButtonWidget.h"
 #include "GeneratorMinigame.h"
+#include "FurnitureData.h"
+#include "Furniture.h"
+
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -17,7 +21,7 @@
 // Sets default values
 ABlock::ABlock()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
 	//Setup the scene root
@@ -69,6 +73,19 @@ void ABlock::BeginPlay()
 	}
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
+
+	if (!IsValid(FurnitureClass) || FurnitureData.IsEmpty())
+	{
+		return;
+	}
+
+	for (UFurnitureData* Data : FurnitureData)
+	{
+		AFurniture* TempFurniture = GetWorld()->SpawnActor<AFurniture>(FurnitureClass, this->GetActorTransform() + Data->GetFurnitureTransform());
+		TempFurniture->AttachToActor(this, FAttachmentTransformRules::KeepRelativeTransform);
+
+		Furniture.AddUnique(TempFurniture);
+	}
 }
 
 // Called every frame
@@ -639,12 +656,24 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 {
 	if (Status)
 	{
-		IsOwned = true;
+		IsOwned = Status;
 		UpdateBlockStatusMesh(EBlockStatus::Notification);
 		if (BlockStatusActive)
 			ToggleBlockStatus();
 		GridManager->UpdateBuyableBlocks(this);
 		GridManager->SetBlockCost(NewBlockCost);
 		//GridManager->SetRandomColor(this);
+
+		if (!Furniture.IsEmpty())
+		{
+			for(int i = 0; i < Furniture.Num() - 1; ++i)
+			{
+				if (!IsValid(Furniture[i]))
+				{
+					continue;
+				}
+				Furniture[i]->SetFurniture(FurnitureData[i]);
+			}
+		}
 	}
 }

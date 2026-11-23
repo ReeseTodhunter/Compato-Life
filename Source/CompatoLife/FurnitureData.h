@@ -16,29 +16,46 @@ class COMPATOLIFE_API UFurnitureData : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
+	//====================================================================
+	//===============================Getters==============================
+	//====================================================================
+
 	UFUNCTION(BlueprintPure, Category = "Furniture")
 	UStaticMesh* GetModel() const { return Model; }
 
 	UFUNCTION(BlueprintPure, Category = "Furniture")
-	FVector GetOffset() const { return Offset; }
+	FTransform GetFurnitureTransform() const { return FurnitureTransform; }
 
 	UFUNCTION(BlueprintPure, Category = "Furniture")
 	EFurnitureType GetFurnitureType() const { return FurnitureType; }
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
-	TObjectPtr<UAnimSequence> InteractionAnimation = nullptr;
+	UFUNCTION(BlueprintPure, Category = "Furniture")
+	FTransform GetInteractionTransform() const { return InteractionTransform; }
+
+	UFUNCTION(BlueprintPure, Category = "Furniture")
+	UAnimSequence* GetInteractionAnimation() const { return InteractionAnimation; }
+
+	UFUNCTION(BlueprintPure, Category = "Furniture")
+	float GetCashAmountGain() const { return CashAmountGain; }
+
+	//====================================================================
+	//======================Variable Declaration==========================
+	//====================================================================
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	TObjectPtr<UStaticMesh> Model = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
-	FVector Offset;
+	FTransform FurnitureTransform;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	EFurnitureType FurnitureType = EFurnitureType::Box;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	FTransform InteractionTransform;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
-	EFurnitureType FurnitureType = EFurnitureType::Box;
+	TObjectPtr<UAnimSequence> InteractionAnimation = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	float CashAmountGain = 0.0f;

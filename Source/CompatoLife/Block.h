@@ -16,6 +16,8 @@ class UWaypointComponent;
 class UBreakerMinigame;
 class UTrashMinigame;
 class UBackButtonWidget;
+class UFurnitureData;
+class AFurniture;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -244,6 +246,15 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Block|Status")
 	TMap<EBlockStatus, TObjectPtr<UStaticMesh>> BlockStatusMeshes;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Block|Furniture")
+	TSubclassOf<AFurniture> FurnitureClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<UFurnitureData>> FurnitureData;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<AFurniture>> Furniture;
 
 public:	
 	// Called every frame

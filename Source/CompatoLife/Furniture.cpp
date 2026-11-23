@@ -34,8 +34,6 @@ AFurniture::AFurniture()
 void AFurniture::BeginPlay()
 {
 	Super::BeginPlay();
-
-	StartPosition = Root->GetRelativeLocation();
 }
 
 // Called every frame
@@ -47,16 +45,22 @@ void AFurniture::Tick(float DeltaTime)
 
 void AFurniture::SetFurniture(UFurnitureData* Furniture)
 {
-	if (!IsValid(Furniture))
+	if (!IsValid(Furniture) || !IsValid(Furniture->GetModel()) || !IsValid(Furniture->GetInteractionAnimation()))
 	{
 		return;
 	}
-	if (!IsValid(Furniture->GetModel()))
-	{
-		return;
-	}
+	//Update the stored FurnitureData
+	FurnitureData = Furniture;
 
+	//Update the Furniture Mesh ,Location and Type
 	FurnitureMesh->SetStaticMesh(Furniture->GetModel());
-	SetActorRelativeLocation(StartPosition + Furniture->GetOffset());
+	SetActorRelativeTransform(Furniture->GetFurnitureTransform());
 	FurnitureType = Furniture->GetFurnitureType();
+
+	//Update the transform interactions happen at and the interaction animation
+	InteractionTransform = Furniture->GetInteractionTransform();
+	InteractionAnimation = Furniture->GetInteractionAnimation();
+
+	//Update the amount of cash gained for running an interaction
+	CashAmountGain = Furniture->GetCashAmountGain();
 }
