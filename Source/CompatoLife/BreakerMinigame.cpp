@@ -2,12 +2,18 @@
 
 
 #include "BreakerMinigame.h"
+
 #include "Pato.h"
 #include "Block.h"
+
 #include "MinigameSubsystem.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
 
 // Sets default values for this component's properties
 UBreakerMinigame::UBreakerMinigame()
@@ -160,7 +166,7 @@ bool UBreakerMinigame::SetupInitialFlips()
 
 	if (BreakerSequence.IsEmpty()) return false;
 
-	GetWorld()->GetTimerManager().SetTimer(FlipTimer, this, &UBreakerMinigame::FlipNextSwitch, 1.0f, true);
+	GetWorld()->GetTimerManager().SetTimer(FlipTimer, this, &UBreakerMinigame::FlipNextSwitch, 0.5f, true);
 
 	return true;
 }
@@ -210,6 +216,8 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 		{
 			CurrentSwitchIndex = 0;
 			ResolveGame();
+
+			return;
 		}
 
 		++CurrentSwitchIndex;
@@ -218,6 +226,8 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 	}
 
 	FVector Location = HitBreakerSwitch->GetRelativeLocation();
+
+	SpawnSparks(HitBreakerSwitch->GetComponentLocation());
 
 	if (Location.Z == OffSwitchPos)
 		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos));
@@ -232,4 +242,12 @@ void UBreakerMinigame::ResolveGame()
 
     if (ParentBlock)
         ParentBlock->ExitMinigame();
+}
+
+void UBreakerMinigame::SpawnSparks(FVector SpawnLocation)
+{
+	if (!IsValid(SparksEffect))
+		return;
+
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SparksEffect, SpawnLocation, FRotator::ZeroRotator, FVector(1.0f), true, true, ENCPoolMethod::None, true);
 }

@@ -9,10 +9,10 @@
 
 //Forward Declaration
 class UStaticMeshComponent;
-class APato;
+class UNiagaraSystem;
 class ABlock;
 
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class COMPATOLIFE_API UBreakerMinigame : public UActorComponent
 {
 	GENERATED_BODY()
@@ -46,6 +46,9 @@ public:
 	UFUNCTION()
 	void ResolveGame();
 
+	UFUNCTION()
+	void SpawnSparks(FVector SpawnLocation);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -53,9 +56,6 @@ protected:
 	//====================================================================
 	//=======================Variables Declaration========================
 	//====================================================================
-
-	UPROPERTY()
-	TObjectPtr<UInputAction> IA_LeftClick;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
 	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
@@ -68,6 +68,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breaker")
 	float OnSwitchPos = 0.8f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Breaker|Effects")
+	TObjectPtr<UNiagaraSystem> SparksEffect = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UInputAction> IA_LeftClick;
 
 	UPROPERTY()
 	ABlock* ParentBlock;
