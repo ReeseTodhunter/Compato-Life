@@ -97,7 +97,8 @@ void APlayerPawn::OnLeftClick()
 
 void APlayerPawn::OnRightClickStarted()
 {
-	IsDragging = true;
+	if(!MG->GetIsMinigameZoomedIn())
+		IsDragging = true;
 }
 
 void APlayerPawn::OnRightClickCompleted()
