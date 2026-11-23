@@ -13,6 +13,8 @@
 
 //Forward Declaration
 class UShopWidget;
+class ABlock;
+class APato;
 
 UCLASS()
 class COMPATOLIFE_API APlayerPawn : public APawn
@@ -50,6 +52,12 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")
 		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset = FVector::ZeroVector);
+
+		UFUNCTION()
+		AActor* LineTraceActor();
+
+		UFUNCTION()
+		void OnHover();
 
 	protected:
 		// Called when the game starts or when spawned
@@ -126,11 +134,23 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UPROPERTY(EditAnywhere, Category = "Pawn|References")
 		TSubclassOf<AActor> ShopActorClass;
 
-		UPROPERTY(EditDefaultsOnly, Category = "Shop|References")
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
 		TSubclassOf<UShopWidget> ShopWidgetClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<ABlock> BlockClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<APato> PatoClass;
 
 		UPROPERTY()
 		UShopWidget* ShopWidget;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|Material")
+		UMaterial* OverlayMaterial;
+
+		UPROPERTY()
+		AActor* PrevActor = nullptr;
 
 	public:	
 		// Called every frame

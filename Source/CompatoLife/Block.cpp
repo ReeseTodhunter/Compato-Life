@@ -648,3 +648,13 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 		//GridManager->SetRandomColor(this);
 	}
 }
+
+void ABlock::StartHover(UMaterial* OverlayMat)
+{
+	BlockMesh->SetOverlayMaterial(OverlayMat);
+}
+
+void ABlock::EndHover()
+{
+	BlockMesh->SetOverlayMaterial(nullptr);
+}

@@ -2,9 +2,15 @@
 
 
 #include "PlayerPawn.h"
+
 #include "MinigameSubsystem.h"
+
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
+
+#include "Block.h"
+#include "Pato.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -62,7 +68,13 @@ void APlayerPawn::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	if (IsDragging)
+	{
 		DragCamera();
+		return;
+	}
+
+	if(!IsBlockSelected)
+		OnHover();
 }
 
 // Called to bind functionality to input
@@ -72,27 +84,37 @@ void APlayerPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 }
 
+void APlayerPawn::OnHover()
+{
+	AActor* HitActor = LineTraceActor();
+
+	if (PrevActor == HitActor)
+		return;
+
+	if (IsValid(PrevActor))
+	{
+		if (ABlock* PrevBlock = Cast<ABlock>(PrevActor))
+			PrevBlock->EndHover();
+	}
+
+	if (IsValid(HitActor))
+	{
+		if (ABlock* HitBlock = Cast<ABlock>(HitActor))
+			HitBlock->StartHover(OverlayMaterial);
+
+		//if (APato* HitPato = Cast<APato>(HitActor))
+
+	}
+
+	PrevActor = HitActor;
+}
+
 void APlayerPawn::OnLeftClick()
 {
-	FVector RayOrigin;
-	FVector RayDirection;
+	AActor* HitActor = LineTraceActor();
 
-	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
-		return;
-	}
-
-	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-	FHitResult Hit;
-
-	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
-	{
-		AActor* HitActor = Hit.GetActor();
-
-		if (IsValid(HitActor) && HitActor->IsA(ShopActorClass))
-			OpenShop(HitActor);
-	}
+	if (IsValid(HitActor) && HitActor->IsA(ShopActorClass))
+		OpenShop(HitActor);
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -215,4 +237,20 @@ void APlayerPawn::OpenShop(AActor* ShopActor)
 	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
 	ShopWidget->SetIsShopOpen(true);
+}
+
+AActor* APlayerPawn::LineTraceActor()
+{
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+		return nullptr;
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+	FHitResult Hit;
+
+	GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility);
+
+	return Hit.GetActor();
 }
