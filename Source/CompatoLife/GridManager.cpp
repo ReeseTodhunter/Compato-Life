@@ -141,7 +141,7 @@ void AGridManager::OnLeftClickStarted()
 			return;
 	}
 
-	if (isBuildMode)
+	if (IsBuildMode)
 	{
 		OriginalLocation = SelectedBlock->GetActorLocation();
 		DragOffset = OriginalLocation - Intersection;
@@ -157,7 +157,7 @@ void AGridManager::OnLeftClickStarted()
 
 void AGridManager::OnLeftClickCompleted()
 {
-	if (!isBuildMode || !IsValid(SelectedBlock))
+	if (!IsBuildMode || !IsValid(SelectedBlock))
 	{
 		SelectedBlock = nullptr;
 		IsDragging = false;
