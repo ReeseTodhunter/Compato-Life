@@ -139,6 +139,12 @@ public:
 	UFUNCTION()
 	bool GetBlockStatusActive() { return BlockStatusActive; };
 
+	UFUNCTION()
+	void StartHover(UMaterial* OverlayMat);
+
+	UFUNCTION()
+	void EndHover();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

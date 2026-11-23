@@ -85,7 +85,7 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 		EShopType ActiveShop = EShopType::Furniture;
 
 		UPROPERTY()
-		bool IsShopOpen = true;
+		bool IsShopOpen = false;
 
 		UPROPERTY()
 		APlayerController* PC;
