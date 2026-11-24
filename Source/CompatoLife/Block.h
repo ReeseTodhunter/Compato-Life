@@ -13,6 +13,7 @@ class UStaticMeshComponent;
 class APato;
 class AGridManager;
 class UWaypointComponent;
+class UMinigameSubsystem;
 class UBreakerMinigame;
 class UTrashMinigame;
 class UBackButtonWidget;
@@ -250,6 +251,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Block|Status")
 	TMap<EBlockStatus, TObjectPtr<UStaticMesh>> BlockStatusMeshes;
+
+	UPROPERTY()
+	UMinigameSubsystem* MG;
 
 public:	
 	// Called every frame

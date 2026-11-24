@@ -47,6 +47,8 @@ class COMPATOLIFE_API UMinigameSubsystem : public UGameInstanceSubsystem
 	UFUNCTION()
 	void StartGroupMinigame(EAptMinigameType MinigameType);
 	
+	protected:
+
 	//====================================================================
 	//=======================Variables Declaration========================
 	//====================================================================

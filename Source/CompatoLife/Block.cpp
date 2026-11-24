@@ -62,6 +62,7 @@ void ABlock::BeginPlay()
 	TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
 	{
@@ -79,19 +80,19 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
-	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
+	if (MG->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
 		if (!BlockStatusActive)
 			ToggleBlockStatus();
 
-		if(GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetActiveAptMinigame() == EAptMinigameType::Generator)
+		if(MG->GetActiveAptMinigame() == EAptMinigameType::Generator)
 			ActiveMinigame = EMinigameType::AptGenerator;
 		else
 			ActiveMinigame = EMinigameType::AptDumpster;
 
 		return;
 	}
-	else if (!GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
+	else if (!MG->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
 	{
 		ExitMinigame();
 		ActiveMinigame = EMinigameType::None;
@@ -121,9 +122,7 @@ void ABlock::OnLeftClick()
 	if (GridManager->GetIsBuildMode())
 		return;
 
-	UMinigameSubsystem* MinigameSubsystem = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
-
-	if (MinigameSubsystem->GetIsMinigameZoomedIn())
+	if (MG->GetIsMinigameZoomedIn())
 		return;
 
 	FVector RayOrigin;
@@ -144,7 +143,7 @@ void ABlock::OnLeftClick()
 
 		if (HitBlock == this && BlockStatusActive)
 		{
-			if ((MinigameSubsystem->GetIsAptMinigameActive()) && (MinigameSubsystem->GetActiveAptMinigame() == EAptMinigameType::Generator))
+			if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
 			{
 				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
 				MinigameZoom(Generator->GetActorLocation());
@@ -222,7 +221,7 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(false);
+	MG->SetIsMinigameZoomedIn(false);
 
 	if (BackButtonWidget)
 	{
@@ -252,7 +251,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
 		return;
 
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(true);
+	MG->SetIsMinigameZoomedIn(true);
 
 	FVector Offset;
 

@@ -115,8 +115,14 @@ void APlayerPawn::OnLeftClick()
 {
 	AActor* HitActor = LineTraceActor();
 
-	if (IsValid(HitActor) && HitActor->IsA(ShopActorClass))
+	if (!IsValid(HitActor))
+		return;
+
+	if(HitActor->IsA(ShopActorClass))
 		OpenShop(HitActor);
+
+	if (HitActor->IsA(BlockClass))
+		LeftClickBlock(Cast<ABlock>(HitActor));
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -239,6 +245,15 @@ void APlayerPawn::OpenShop(AActor* ShopActor)
 	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
 	ShopWidget->SetIsShopOpen(true);
+}
+
+void APlayerPawn::LeftClickBlock(ABlock* Block)
+{
+	if (!IsValid(Block))
+		return;
+
+	if (!Block->GetIsOwned())
+		return;
 }
 
 AActor* APlayerPawn::LineTraceActor()
