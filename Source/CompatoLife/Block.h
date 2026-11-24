@@ -108,8 +108,8 @@ public:
 	UFUNCTION()
 	UInputAction* GetIA_LeftClick() const { return IA_LeftClick; };
 
-	UFUNCTION()
-	void OnLeftClick();
+	//UFUNCTION()
+	//void OnLeftClick();
 
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
@@ -137,6 +137,21 @@ public:
 
 	UFUNCTION()
 	bool GetBlockStatusActive() { return BlockStatusActive; };
+
+	UFUNCTION()
+	EMinigameType GetActiveMinigame() const { return ActiveMinigame; };
+
+	UFUNCTION()
+	void SetActiveMinigame(EMinigameType Minigame);
+
+	UFUNCTION()
+	UBreakerMinigame* GetBreaker() const { return Breaker.Get(); };
+
+	UFUNCTION()
+	UTrashMinigame* GetTrash() const { return Trash.Get(); };
+
+	UFUNCTION()
+	UStaticMeshComponent* GetBreakerBoardMesh() const { return BreakerBoardMesh.Get(); };
 
 	UFUNCTION()
 	void StartHover(UMaterial* OverlayMat);

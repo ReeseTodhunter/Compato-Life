@@ -10,6 +10,9 @@
 
 #include "Block.h"
 #include "Pato.h"
+#include "GeneratorMinigame.h"
+#include "BreakerMinigame.h"
+#include "TrashMinigame.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -254,6 +257,38 @@ void APlayerPawn::LeftClickBlock(ABlock* Block)
 
 	if (!Block->GetIsOwned())
 		return;
+	
+	// Add check here that player isnt in BuildMode
+
+	if (MG->GetIsMinigameZoomedIn())
+		return;
+
+	if (!Block->GetBlockStatusActive())
+		return;
+
+	if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
+	{
+		AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
+		Block->MinigameZoom(Generator->GetActorLocation());
+		return;
+	}
+
+	if (Block->GetBreaker()->GetIsMinigameActive())
+	{
+		Block->SetActiveMinigame(EMinigameType::BlockBreaker);
+		Block->MinigameZoom(Block->GetBreakerBoardMesh()->GetComponentLocation());
+		return;
+	}
+	else if (Block->GetTrash()->GetIsMinigameActive())
+	{
+		Block->SetActiveMinigame(EMinigameType::BlockTrash);
+		Block->MinigameZoom(Block->GetBlockMesh()->GetComponentLocation());
+		return;
+	}
+
+	if (!Block->StartRandomMinigame())
+		Block->ToggleBlockStatus();
+
 }
 
 AActor* APlayerPawn::LineTraceActor()
