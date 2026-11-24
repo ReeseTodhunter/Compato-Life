@@ -26,6 +26,7 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
+	LEAVING,
 	DRAGGING,
 	IDLE,
 	RETURN_HOME,

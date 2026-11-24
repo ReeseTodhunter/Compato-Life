@@ -20,12 +20,29 @@ APatoManager::APatoManager()
 void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
+
+	SpawnPatoAndJoinQueue();
+	PatoSpawnTimer = FMath::RandRange(MinMaxRandomSpawnTimer.X, MinMaxRandomSpawnTimer.Y);
+	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
 }
 
 // Called every frame
 void APatoManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (PatoSpawnTimer < 0)
+		SpawnPatoAndJoinQueue();
+	else
+		PatoSpawnTimer -= DeltaTime;
+
+	if (!QueuingPatos.IsEmpty())
+	{
+		if (PatoLeaveTimer < 0)
+			DespawnPatoAndLeaveQueue();
+		else
+			PatoLeaveTimer -= DeltaTime;
+	}
 }
 
 void APatoManager::SetGridManager(AGridManager* Grid)
@@ -198,6 +215,40 @@ void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
 }
+
+void APatoManager::SpawnPatoAndJoinQueue()
+{
+	int RandomPatoCount = FMath::RandRange(2, 4);
+
+	float RandomDelay = 0.0f;
+
+	for (int i = 0; i < RandomPatoCount; i++)
+	{
+		FTimerHandle TimerHandle;
+		RandomDelay += FMath::FRandRange(0.25f, 0.5f);
+
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &APatoManager::SpawnPato, RandomDelay, false);
+
+		InSpawnOffsetTimers.Add(TimerHandle);
+	}
+
+	PatoSpawnTimer = FMath::RandRange(MinMaxRandomSpawnTimer.X, MinMaxRandomSpawnTimer.Y);
+}
+
+void APatoManager::DespawnPatoAndLeaveQueue()
+{
+	if (QueuingPatos.IsEmpty())
+		return;
+
+	APato* RemovedPato = QueuingPatos[0];
+	RemoveFromPatoQueue(RemovedPato);
+
+	RemovedPato->SetTargetLocation(FVector(0.0f, -2000.0f, 0.0f));
+	RemovedPato->SetPatoState(EPatoState::LEAVING);
+
+	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
+}
+
 #pragma endregion
 
 UInteraction* APatoManager::GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const
