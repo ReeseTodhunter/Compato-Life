@@ -32,15 +32,15 @@ ABlock::ABlock()
 	BlockStatusMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockStatusMesh"));
 	BlockStatusMesh->SetupAttachment(Root);
 
-	// Setup Breaker Minigame Component
-	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
-
 	// Setup Breaker Minigame Meshes
 	BreakerBoardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BreakerBoard"));
 	BreakerBoardMesh->SetupAttachment(Root);
 
 	// Setup Trash Minigame Component
 	Trash = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
+
+	// Setup Breaker Minigame Component
+	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
 
 	for (int32 i = 0; i < 4; i++)
 	{
