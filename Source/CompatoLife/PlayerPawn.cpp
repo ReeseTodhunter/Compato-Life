@@ -172,7 +172,7 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
 
 	NewLocation.X += Input.X * MovementSpeed;
-	NewLocation.X = FMath::Clamp(NewLocation.X, -1000.0f, 1000.0f);
+	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
 
 	SetActorLocation(NewLocation);
 }
@@ -191,7 +191,7 @@ void APlayerPawn::DragCamera()
 	FVector NewLocation = CurrentLocation;
 
 	NewLocation.X += DeltaX;
-	NewLocation.X = FMath::Clamp(NewLocation.X, -1000.0f, 1000.0f);
+	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
 
 	NewLocation.Z += DeltaY;
 	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
