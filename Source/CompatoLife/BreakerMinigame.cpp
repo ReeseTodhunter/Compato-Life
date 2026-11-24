@@ -5,6 +5,7 @@
 
 #include "Pato.h"
 #include "Block.h"
+#include "PlayerPawn.h"
 
 #include "MinigameSubsystem.h"
 
@@ -205,11 +206,14 @@ void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwi
 			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos)); // 1.6 is ON
 	}
 
-	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.1f, false);
+	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.5f, false);
 }
 
 void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch)
 {
+	if (!IsValid(PC))
+		return;
+
 	if (BreakerSequence[CurrentSwitchIndex] == HitBreakerSwitch)
 	{
 		if (CurrentSwitchIndex == BreakerSequence.Num() - 1)
@@ -228,6 +232,8 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 	FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
 	SpawnSparks(HitBreakerSwitch->GetComponentLocation());
+	if (APlayerPawn* Player = Cast<APlayerPawn>(PC->GetPawn()))
+		Player->PlayCameraShake(CameraShakeIntensity);
 
 	if (Location.Z == OffSwitchPos)
 		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos));

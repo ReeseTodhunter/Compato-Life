@@ -14,6 +14,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Camera/CameraShakeBase.h"
 
 // Sets default values
 APlayerPawn::APlayerPawn()
@@ -170,7 +172,7 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
 
 	NewLocation.X += Input.X * MovementSpeed;
-	NewLocation.X = FMath::Clamp(NewLocation.X, -700.0f, 700.0f);
+	NewLocation.X = FMath::Clamp(NewLocation.X, -1000.0f, 1000.0f);
 
 	SetActorLocation(NewLocation);
 }
@@ -189,7 +191,7 @@ void APlayerPawn::DragCamera()
 	FVector NewLocation = CurrentLocation;
 
 	NewLocation.X += DeltaX;
-	NewLocation.X = FMath::Clamp(NewLocation.X, -700.0f, 700.0f);
+	NewLocation.X = FMath::Clamp(NewLocation.X, -1000.0f, 1000.0f);
 
 	NewLocation.Z += DeltaY;
 	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
@@ -253,4 +255,14 @@ AActor* APlayerPawn::LineTraceActor()
 	GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility);
 
 	return Hit.GetActor();
+}
+
+void APlayerPawn::PlayCameraShake(float Scale)
+{
+	if (!IsValid(PC)) 
+		return;
+	if (!IsValid(CameraShakeClass)) 
+		return;
+
+	PC->ClientStartCameraShake(CameraShakeClass, Scale);
 }
