@@ -5,6 +5,7 @@
 
 #include "Pato.h"
 #include "Block.h"
+#include "PlayerPawn.h"
 
 #include "MinigameSubsystem.h"
 
@@ -199,10 +200,10 @@ void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwi
 	{
 		FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
-		if(Location.Z == OffSwitchPos)
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos)); // 0.8 is OFF
+		if(FMath::IsNearlyEqual(Location.Z, OffSwitchPos))
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos)); // 0.46 is ON
 		else
-			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos)); // 1.6 is ON
+			HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos)); // 1.5 is OFF
 	}
 
 	GetWorld()->GetTimerManager().SetTimer(FlipTimer, [this, HitBreakerSwitch]() { CheckFlipValidity(HitBreakerSwitch);	}, 0.1f, false);
@@ -210,6 +211,9 @@ void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwi
 
 void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch)
 {
+	if (!IsValid(PC))
+		return;
+
 	if (BreakerSequence[CurrentSwitchIndex] == HitBreakerSwitch)
 	{
 		if (CurrentSwitchIndex == BreakerSequence.Num() - 1)
@@ -228,11 +232,13 @@ void UBreakerMinigame::CheckFlipValidity(TObjectPtr<UStaticMeshComponent> HitBre
 	FVector Location = HitBreakerSwitch->GetRelativeLocation();
 
 	SpawnSparks(HitBreakerSwitch->GetComponentLocation());
+	if (APlayerPawn* Player = Cast<APlayerPawn>(PC->GetPawn()))
+		Player->PlayCameraShake(CameraShakeIntensity);
 
-	if (Location.Z == OffSwitchPos)
-		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos));
-	else
+	if (BreakerSequence.Find(HitBreakerSwitch) != INDEX_NONE && BreakerSequence.Find(HitBreakerSwitch) > CurrentSwitchIndex)
 		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OffSwitchPos));
+	else
+		HitBreakerSwitch->SetRelativeLocation(FVector(Location.X, Location.Y, OnSwitchPos));
 }
 
 void UBreakerMinigame::ResolveGame()

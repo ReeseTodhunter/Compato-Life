@@ -10,6 +10,7 @@
 #include "LevelManager.h"
 #include "PatoManager.h"
 #include "Interaction.h"
+#include "PatoEye.h"
 
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -40,6 +41,9 @@ APato::APato()
 	HitBox->SetupAttachment(Root);
 	HitBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HitBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+
+	//Setup the PatoEye Component
+	PatoEye = CreateDefaultSubobject<UPatoEye>(TEXT("PatoEye"));
 }
 
 // Called when the game starts or when spawned
@@ -114,6 +118,38 @@ void APato::Tick(float DeltaTime)
 			}
 
 			SetActorLocation(HitResult.ImpactPoint);
+
+			break;
+		}
+
+		case EPatoState::LEAVING:
+		{
+			//Move Pato to location in Queue
+			MovePato(DeltaTime, TargetLocation);
+
+			//Cast ray to get floor position then update pato to stand on floor
+			FVector RayOrigin = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+			FVector RayDirection = FVector(0.0f, 0.0f, -1.0f);;
+			FCollisionQueryParams TraceParams;
+
+			TraceParams.AddIgnoredActor(this);
+			FVector TraceEnd = RayOrigin + (RayDirection * 10000);
+			FHitResult HitResult;
+
+			if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility, TraceParams))
+			{
+				return;
+			}
+
+			if (IsValid(Cast<APato>(HitResult.GetActor())))
+			{
+				return;
+			}
+
+			SetActorLocation(HitResult.ImpactPoint);
+
+			if (CurrentLocation == TargetLocation)
+				Destroy();
 
 			break;
 		}
@@ -278,6 +314,11 @@ void APato::Tick(float DeltaTime)
 			break;
 		}
 	}
+}
+
+void APato::SetupEyeMat()
+{
+	PatoEye->Setup();
 }
 
 void APato::SetPatoManager(APatoManager* Manager)

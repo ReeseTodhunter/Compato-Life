@@ -20,12 +20,29 @@ APatoManager::APatoManager()
 void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
+
+	SpawnPatoAndJoinQueue();
+	PatoSpawnTimer = FMath::RandRange(MinMaxRandomSpawnTimer.X, MinMaxRandomSpawnTimer.Y);
+	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
 }
 
 // Called every frame
 void APatoManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (PatoSpawnTimer < 0)
+		SpawnPatoAndJoinQueue();
+	else
+		PatoSpawnTimer -= DeltaTime;
+
+	if (!QueuingPatos.IsEmpty())
+	{
+		if (PatoLeaveTimer < 0)
+			DespawnPatoAndLeaveQueue();
+		else
+			PatoLeaveTimer -= DeltaTime;
+	}
 }
 
 void APatoManager::SetGridManager(AGridManager* Grid)
@@ -55,8 +72,10 @@ void APatoManager::SpawnPato()
 
 	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
+	
 	//Set the Draggable Pato to moving to queue state so it moves onto screen when spawned
 	NewPato->SetPatoState(EPatoState::SPAWNED);
+	
 	//Give the Draggable Pato a reference to the Pato Manager
 	NewPato->SetPatoManager(this);
 
@@ -79,6 +98,16 @@ void APatoManager::SpawnPato()
 			AvailableMaterials.RemoveAt(RandomColorIndex);
 		}
 	}
+
+	//Assign Random Eye Material
+	if (EyeMaterials.IsEmpty())
+		return;
+
+	int32 RandomEyeIndex = FMath::RandRange(0, EyeMaterials.Num() - 1);
+
+	PatoMesh->SetMaterial(2, EyeMaterials[RandomEyeIndex]);
+
+	NewPato->SetupEyeMat();
 }
 
 bool APatoManager::AddToBlock(APato* Pato, ABlock* Block)
@@ -186,6 +215,40 @@ void APatoManager::ClearPatoQueue()
 {
 	QueuingPatos.Empty();
 }
+
+void APatoManager::SpawnPatoAndJoinQueue()
+{
+	int RandomPatoCount = FMath::RandRange(2, 4);
+
+	float RandomDelay = 0.0f;
+
+	for (int i = 0; i < RandomPatoCount; i++)
+	{
+		FTimerHandle TimerHandle;
+		RandomDelay += FMath::FRandRange(0.25f, 0.5f);
+
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &APatoManager::SpawnPato, RandomDelay, false);
+
+		InSpawnOffsetTimers.Add(TimerHandle);
+	}
+
+	PatoSpawnTimer = FMath::RandRange(MinMaxRandomSpawnTimer.X, MinMaxRandomSpawnTimer.Y);
+}
+
+void APatoManager::DespawnPatoAndLeaveQueue()
+{
+	if (QueuingPatos.IsEmpty())
+		return;
+
+	APato* RemovedPato = QueuingPatos[0];
+	RemoveFromPatoQueue(RemovedPato);
+
+	RemovedPato->SetTargetLocation(FVector(0.0f, -2000.0f, 0.0f));
+	RemovedPato->SetPatoState(EPatoState::LEAVING);
+
+	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
+}
+
 #pragma endregion
 
 UInteraction* APatoManager::GetInteraction(const APato* Pato, const APato* Target, const ABlock* Block) const

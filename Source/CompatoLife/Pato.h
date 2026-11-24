@@ -12,6 +12,7 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class ABlock;
+class UPatoEye;
 class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
@@ -25,6 +26,7 @@ enum class EPatoState : uint8
 {
 	PAUSED,
 	SPAWNED,
+	LEAVING,
 	DRAGGING,
 	IDLE,
 	RETURN_HOME,
@@ -178,6 +180,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StopDragging();
 
+	UFUNCTION()
+	void SetupEyeMat();
 
 protected:
 	//Called when the game starts or when spawned
@@ -194,6 +198,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UCapsuleComponent> HitBox;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UPatoEye> PatoEye;
 
 	//====================================================================
 	//======================Variable Declaration==========================

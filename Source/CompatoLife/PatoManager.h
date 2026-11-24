@@ -63,6 +63,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dragging")
 	UAnimSequence* GetDraggingAnimation()const;
 
+	UFUNCTION()
+	void SpawnPatoAndJoinQueue();
+
+	UFUNCTION()
+	void DespawnPatoAndLeaveQueue();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -108,6 +114,24 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimSequence> GrabbedAnimation = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Eye Materials")
+	TArray<UMaterialInterface*> EyeMaterials;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Queue|Timer")
+	float PatoSpawnTimer;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Queue|Timer")
+	float PatoLeaveTimer;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Queue|Timer")
+	FVector2D MinMaxRandomSpawnTimer = FVector2D(30.0f, 90.0f);
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Queue|Timer")
+	FVector2D MinMaxRandomLeaveTimer = FVector2D(20.0f, 40.0f);
+
+	UPROPERTY()
+	TArray<FTimerHandle> InSpawnOffsetTimers;
 
 public:	
 	// Called every frame

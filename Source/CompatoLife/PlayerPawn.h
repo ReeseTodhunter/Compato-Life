@@ -59,6 +59,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void OnHover();
 
+		UFUNCTION()
+		void PlayCameraShake(float Scale);
+
 	protected:
 		// Called when the game starts or when spawned
 		virtual void BeginPlay() override;
@@ -151,6 +154,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		AActor* PrevActor = nullptr;
+
+		UPROPERTY(EditAnywhere, Category = "Pawn|Camera")
+		TSubclassOf<UCameraShakeBase> CameraShakeClass;
 
 	public:	
 		// Called every frame

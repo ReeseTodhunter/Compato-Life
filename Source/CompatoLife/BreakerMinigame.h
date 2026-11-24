@@ -72,6 +72,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Breaker|Effects")
 	TObjectPtr<UNiagaraSystem> SparksEffect = nullptr;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Breaker|Effects")
+	float CameraShakeIntensity = 0.8f;
+
 	UPROPERTY()
 	TObjectPtr<UInputAction> IA_LeftClick;
 
