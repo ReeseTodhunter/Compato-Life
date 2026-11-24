@@ -145,6 +145,9 @@ public:
 	UFUNCTION()
 	void EndHover();
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
+	void AddFurniture(UFurnitureData* Data);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -257,7 +260,10 @@ protected:
 	TSubclassOf<AFurniture> FurnitureClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
-	TArray<TObjectPtr<UFurnitureData>> FurnitureData;
+	TArray<TObjectPtr<UFurnitureData>> Boxes;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<UFurnitureData>> DefaultFurniture;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
 	TArray<TObjectPtr<AFurniture>> Furniture;

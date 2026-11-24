@@ -64,3 +64,8 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 	//Update the amount of cash gained for running an interaction
 	CashAmountGain = Furniture->GetCashAmountGain();
 }
+
+EFurnitureType AFurniture::GetFurnitureType() const
+{
+	return FurnitureType;
+}

@@ -74,16 +74,36 @@ void ABlock::BeginPlay()
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
 
-	if (!IsValid(FurnitureClass) || FurnitureData.IsEmpty())
+	if (!IsValid(FurnitureClass.Get()) || Boxes.IsEmpty())
 	{
 		return;
 	}
 
-	for (UFurnitureData* Data : FurnitureData)
-	{
-		AFurniture* TempFurniture = GetWorld()->SpawnActor<AFurniture>(FurnitureClass, this->GetActorTransform() + Data->GetFurnitureTransform());
-		TempFurniture->AttachToActor(this, FAttachmentTransformRules::KeepRelativeTransform);
+	Furniture.Empty();
 
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = this;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	for (int32 i = 0; i < Boxes.Num(); ++i)
+	{
+		UFurnitureData* Data = Boxes[i];
+		if (!IsValid(Data))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("%s: Boxes[%d] is empty."), *GetName(), i);
+			continue;
+		}
+
+		AFurniture* TempFurniture = GetWorld()->SpawnActor<AFurniture>(FurnitureClass, GetActorTransform(), SpawnParams);
+
+		if (!IsValid(TempFurniture))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to spawn furniture"));
+			continue;
+		}
+
+		TempFurniture->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+		TempFurniture->SetFurniture(Boxes[i]);
 		Furniture.AddUnique(TempFurniture);
 	}
 }
@@ -666,14 +686,11 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 
 		if (!Furniture.IsEmpty())
 		{
-			for(int i = 0; i < Furniture.Num() - 1; ++i)
+			for (int32 i = 0; i < DefaultFurniture.Num(); ++i)
 			{
-				if (!IsValid(Furniture[i]))
-				{
-					continue;
-				}
-				Furniture[i]->SetFurniture(FurnitureData[i]);
+				AddFurniture(DefaultFurniture[i]);
 			}
+			
 		}
 	}
 }
@@ -686,4 +703,24 @@ void ABlock::StartHover(UMaterial* OverlayMat)
 void ABlock::EndHover()
 {
 	BlockMesh->SetOverlayMaterial(nullptr);
+}
+
+void ABlock::AddFurniture(UFurnitureData* Data)
+{
+	if (!IsValid(Data) || Furniture.IsEmpty())
+	{
+		return;
+	}
+
+	EFurnitureType FurnitureType = Data->GetFurnitureType();
+
+	for (int32 i = 0; i < Furniture.Num(); ++i)
+	{
+		if (Furniture[i]->GetFurnitureType() != FurnitureType)
+		{
+			continue;
+		}
+		Furniture[i]->SetFurniture(Data);
+		return;
+	}
 }
