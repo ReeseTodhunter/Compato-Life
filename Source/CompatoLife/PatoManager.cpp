@@ -55,8 +55,10 @@ void APatoManager::SpawnPato()
 
 	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
+	
 	//Set the Draggable Pato to moving to queue state so it moves onto screen when spawned
 	NewPato->SetPatoState(EPatoState::SPAWNED);
+	
 	//Give the Draggable Pato a reference to the Pato Manager
 	NewPato->SetPatoManager(this);
 
@@ -79,6 +81,16 @@ void APatoManager::SpawnPato()
 			AvailableMaterials.RemoveAt(RandomColorIndex);
 		}
 	}
+
+	//Assign Random Eye Material
+	if (EyeMaterials.IsEmpty())
+		return;
+
+	int32 RandomEyeIndex = FMath::RandRange(0, EyeMaterials.Num() - 1);
+
+	PatoMesh->SetMaterial(2, EyeMaterials[RandomEyeIndex]);
+
+	NewPato->SetupEyeMat();
 }
 
 bool APatoManager::AddToBlock(APato* Pato, ABlock* Block)

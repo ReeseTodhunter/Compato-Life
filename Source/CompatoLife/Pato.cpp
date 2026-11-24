@@ -10,6 +10,7 @@
 #include "LevelManager.h"
 #include "PatoManager.h"
 #include "Interaction.h"
+#include "PatoEye.h"
 
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -40,6 +41,9 @@ APato::APato()
 	HitBox->SetupAttachment(Root);
 	HitBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HitBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+
+	//Setup the PatoEye Component
+	PatoEye = CreateDefaultSubobject<UPatoEye>(TEXT("PatoEye"));
 }
 
 // Called when the game starts or when spawned
@@ -278,6 +282,11 @@ void APato::Tick(float DeltaTime)
 			break;
 		}
 	}
+}
+
+void APato::SetupEyeMat()
+{
+	PatoEye->Setup();
 }
 
 void APato::SetPatoManager(APatoManager* Manager)

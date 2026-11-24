@@ -109,6 +109,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UAnimSequence> GrabbedAnimation = nullptr;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Eye Materials")
+	TArray<UMaterialInterface*> EyeMaterials;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
