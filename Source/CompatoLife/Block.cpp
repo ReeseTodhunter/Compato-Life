@@ -66,11 +66,12 @@ void ABlock::BeginPlay()
 	TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
 
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
-	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &ABlock::OnLeftClick);
-	}
+	//if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
+	//{
+	//	EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &ABlock::OnLeftClick);
+	//}
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
 
@@ -116,19 +117,19 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
-	if (GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
+	if (MG->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
 		if (!BlockStatusActive)
 			ToggleBlockStatus();
 
-		if(GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetActiveAptMinigame() == EAptMinigameType::Generator)
+		if(MG->GetActiveAptMinigame() == EAptMinigameType::Generator)
 			ActiveMinigame = EMinigameType::AptGenerator;
 		else
 			ActiveMinigame = EMinigameType::AptDumpster;
 
 		return;
 	}
-	else if (!GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
+	else if (!MG->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
 	{
 		ExitMinigame();
 		ActiveMinigame = EMinigameType::None;
@@ -147,71 +148,63 @@ void ABlock::Tick(float DeltaTime)
 		TimeTillMinigame -= DeltaTime;
 }
 
-void ABlock::OnLeftClick()
-{
-	if (!IsValid(PC))
-		return;
-
-	if (!IsOwned)
-		return;
-
-	if (GridManager->GetIsBuildMode())
-		return;
-
-	UMinigameSubsystem* MinigameSubsystem = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
-
-	if (MinigameSubsystem->GetIsMinigameZoomedIn())
-		return;
-
-	FVector RayOrigin;
-	FVector RayDirection;
-
-	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
-		return;
-	}
-
-	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-	FHitResult Hit;
-
-	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
-	{
-		ABlock* HitBlock = Cast<ABlock>(Hit.GetActor());
-
-		if (HitBlock == this && BlockStatusActive)
-		{
-			if ((MinigameSubsystem->GetIsAptMinigameActive()) && (MinigameSubsystem->GetActiveAptMinigame() == EAptMinigameType::Generator))
-			{
-				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
-				MinigameZoom(Generator->GetActorLocation());
-				return;
-			}
-
-			if (Breaker->GetIsMinigameActive())
-			{
-				ActiveMinigame = EMinigameType::BlockBreaker;
-				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
-				return;
-			}
-			else if (Trash->GetIsMinigameActive())
-			{
-				ActiveMinigame = EMinigameType::BlockTrash;
-				MinigameZoom(BlockMesh->GetComponentLocation());
-				return;
-			}
-
-			if (!StartRandomMinigame())
-				ToggleBlockStatus();
-		}
-	}
-}
-
-
-void ABlock::SetSelfMinigameViewActive(bool MinigameStatus)
-{
-	SelfMinigameViewActive = MinigameStatus;
-}
+//void ABlock::OnLeftClick()
+//{
+//	if (!IsValid(PC))
+//		return;
+//
+//	if (!IsOwned)
+//		return;
+//
+//	if (GridManager->GetIsBuildMode())
+//		return;
+//
+//	if (MG->GetIsMinigameZoomedIn())
+//		return;
+//
+//	FVector RayOrigin;
+//	FVector RayDirection;
+//
+//	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+//	{
+//		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
+//		return;
+//	}
+//
+//	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+//	FHitResult Hit;
+//
+//	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
+//	{
+//		ABlock* HitBlock = Cast<ABlock>(Hit.GetActor());
+//
+//		if (HitBlock == this && BlockStatusActive)
+//		{
+//			if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
+//			{
+//				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
+//				MinigameZoom(Generator->GetActorLocation());
+//				return;
+//			}
+//
+//			if (Breaker->GetIsMinigameActive())
+//			{
+//				ActiveMinigame = EMinigameType::BlockBreaker;
+//				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+//				return;
+//			}
+//			else if (Trash->GetIsMinigameActive())
+//			{
+//				ActiveMinigame = EMinigameType::BlockTrash;
+//				MinigameZoom(BlockMesh->GetComponentLocation());
+//				return;
+//			}
+//
+//			if (!StartRandomMinigame())
+//				ToggleBlockStatus();
+//		}
+//	}
+//}
 
 void ABlock::InitializeMinigames()
 {
@@ -223,6 +216,16 @@ void ABlock::InitializeMinigames()
 
 	if (IsValid(Breaker))
 		Breaker->InitializeBreakerMinigame(BreakerBoardMesh, BreakerSwitchMesh);
+}
+
+void ABlock::SetSelfMinigameViewActive(bool MinigameStatus)
+{
+	SelfMinigameViewActive = MinigameStatus;
+}
+
+void ABlock::SetActiveMinigame(EMinigameType Minigame)
+{
+	ActiveMinigame = Minigame;
 }
 
 bool ABlock::StartRandomMinigame()
@@ -259,7 +262,7 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(false);
+	MG->SetIsMinigameZoomedIn(false);
 
 	if (BackButtonWidget)
 	{
@@ -289,7 +292,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
 		return;
 
-	GetGameInstance()->GetSubsystem<UMinigameSubsystem>()->SetIsMinigameZoomedIn(true);
+	MG->SetIsMinigameZoomedIn(true);
 
 	FVector Offset;
 

@@ -13,11 +13,10 @@ class UStaticMeshComponent;
 class APato;
 class AGridManager;
 class UWaypointComponent;
+class UMinigameSubsystem;
 class UBreakerMinigame;
 class UTrashMinigame;
 class UBackButtonWidget;
-class UFurnitureData;
-class AFurniture;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -109,8 +108,8 @@ public:
 	UFUNCTION()
 	UInputAction* GetIA_LeftClick() const { return IA_LeftClick; };
 
-	UFUNCTION()
-	void OnLeftClick();
+	//UFUNCTION()
+	//void OnLeftClick();
 
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
@@ -140,13 +139,25 @@ public:
 	bool GetBlockStatusActive() { return BlockStatusActive; };
 
 	UFUNCTION()
+	EMinigameType GetActiveMinigame() const { return ActiveMinigame; };
+
+	UFUNCTION()
+	void SetActiveMinigame(EMinigameType Minigame);
+
+	UFUNCTION()
+	UBreakerMinigame* GetBreaker() const { return Breaker.Get(); };
+
+	UFUNCTION()
+	UTrashMinigame* GetTrash() const { return Trash.Get(); };
+
+	UFUNCTION()
+	UStaticMeshComponent* GetBreakerBoardMesh() const { return BreakerBoardMesh.Get(); };
+
+	UFUNCTION()
 	void StartHover(UMaterial* OverlayMat);
 
 	UFUNCTION()
 	void EndHover();
-
-	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
-	void AddFurniture(UFurnitureData* Data);
 
 protected:
 	// Called when the game starts or when spawned
@@ -256,17 +267,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Block|Status")
 	TMap<EBlockStatus, TObjectPtr<UStaticMesh>> BlockStatusMeshes;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Block|Furniture")
-	TSubclassOf<AFurniture> FurnitureClass;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
-	TArray<TObjectPtr<UFurnitureData>> Boxes;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
-	TArray<TObjectPtr<UFurnitureData>> DefaultFurniture;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
-	TArray<TObjectPtr<AFurniture>> Furniture;
+	UPROPERTY()
+	UMinigameSubsystem* MG;
 
 public:	
 	// Called every frame
