@@ -17,6 +17,8 @@ class UMinigameSubsystem;
 class UBreakerMinigame;
 class UTrashMinigame;
 class UBackButtonWidget;
+class UFurnitureData;
+class AFurniture;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -159,6 +161,9 @@ public:
 	UFUNCTION()
 	void EndHover();
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
+	void AddFurniture(UFurnitureData* Data);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -266,6 +271,18 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Block|Status")
 	TMap<EBlockStatus, TObjectPtr<UStaticMesh>> BlockStatusMeshes;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Block|Furniture")
+	TSubclassOf<AFurniture> FurnitureClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<UFurnitureData>> Boxes;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<UFurnitureData>> DefaultFurniture;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<AFurniture>> Furniture;
 
 	UPROPERTY()
 	UMinigameSubsystem* MG;
