@@ -321,6 +321,16 @@ void APato::SetupEyeMat()
 	PatoEye->Setup();
 }
 
+void APato::SetName(FString Name)
+{
+	PatoName = Name;
+}
+
+FString APato::GetName() const
+{
+	return PatoName;
+}
+
 void APato::SetPatoManager(APatoManager* Manager)
 {
 	if (!IsValid(Manager))
@@ -1221,4 +1231,14 @@ void APato::StopDragging()
 	{
 		SelectPato();
 	}
+}
+
+void APato::StartHover()
+{
+	UE_LOG(LogTemp, Error, TEXT("Pato Name: %s"), *PatoName);
+}
+
+void APato::EndHover()
+{
+
 }

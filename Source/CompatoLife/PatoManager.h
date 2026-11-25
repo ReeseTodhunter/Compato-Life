@@ -11,6 +11,7 @@ class ABlock;
 class UInteraction;
 class UItemDefinition;
 class AGridManager;
+class UPatoNames;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor
@@ -63,6 +64,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dragging")
 	UAnimSequence* GetDraggingAnimation()const;
 
+	UFUNCTION(BlueprintCallable, Category = "Naming")
+	FString GetRandomPatoName() const;
+
 	UFUNCTION()
 	void SpawnPatoAndJoinQueue();
 
@@ -73,8 +77,11 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pato", meta = (ExposeOnSpawn = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid", meta = (ExposeOnSpawn = "true"))
 	TObjectPtr<AGridManager> GridManager;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Names")
+	TObjectPtr<UPatoNames> PatoNameData;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
 	TSubclassOf<APato> PatoClass;

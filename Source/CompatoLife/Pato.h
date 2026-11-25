@@ -55,6 +55,12 @@ public:
 	USkeletalMeshComponent* GetPatoMesh() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
+	void SetName(FString Name);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
+	FString GetName() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	FST_PatoStats GetPatoStats() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
@@ -183,6 +189,12 @@ public:
 	UFUNCTION()
 	void SetupEyeMat();
 
+	UFUNCTION()
+	void StartHover();
+
+	UFUNCTION()
+	void EndHover();
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -190,6 +202,7 @@ protected:
 	//====================================================================
 	//=======================Component Declaration========================
 	//====================================================================
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> Root;
 
@@ -220,6 +233,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Reference")
 	TObjectPtr<UInventory> InventoryReference = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Traits")
+	FString PatoName = TEXT("");
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pato Variables|Traits")
 	EPatoState CurrentState = EPatoState::SPAWNED;

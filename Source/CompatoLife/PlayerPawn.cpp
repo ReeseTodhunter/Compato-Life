@@ -97,6 +97,11 @@ void APlayerPawn::OnHover()
 	{
 		if (ABlock* PrevBlock = Cast<ABlock>(PrevActor))
 			PrevBlock->EndHover();
+	
+		if (APato* HitPato = Cast<APato>(PrevActor))
+		{
+			HitPato->EndHover();
+		}
 	}
 
 	if (IsValid(HitActor))
@@ -104,8 +109,10 @@ void APlayerPawn::OnHover()
 		if (ABlock* HitBlock = Cast<ABlock>(HitActor))
 			HitBlock->StartHover(OverlayMaterial);
 
-		//if (APato* HitPato = Cast<APato>(HitActor))
-
+		if (APato* HitPato = Cast<APato>(HitActor))
+		{
+			HitPato->StartHover();
+		}
 	}
 
 	PrevActor = HitActor;

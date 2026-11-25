@@ -8,6 +8,7 @@
 #include"Interaction.h"
 #include"ItemDefinition.h"
 #include"GridManager.h"
+#include "PatoNames.h"
 
 // Sets default values
 APatoManager::APatoManager()
@@ -64,22 +65,19 @@ void APatoManager::SpawnPato()
 	//Set the spawn location for the draggable Pato off screen on the right
 	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
 
-	//Spawn the linked Pato under the floor
+	//Spawn the Pato offscreen and assign it a random name
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
+	NewPato->SetName(GetRandomPatoName());
 
-	//Add the Draggable Pato to the Queue of Patos
+	//Add the Pato to the Queue of Patos and set their target location based on queue position
 	AddToPatoQueue(NewPato);
-
-	//Setup the Draggable Pato's Target Location to the Queue location + the offset for their position in the queue.
 	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
 	
-	//Set the Draggable Pato to moving to queue state so it moves onto screen when spawned
+	//Set the Pato to Spawned State so it queues and give it a reference to the manager
 	NewPato->SetPatoState(EPatoState::SPAWNED);
-	
-	//Give the Draggable Pato a reference to the Pato Manager
 	NewPato->SetPatoManager(this);
 
-	//Get the Mesh of the Draggable Pato and Pato
+	//Get the Mesh of the Pato
 	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
 
 	//If there are materials in the materials array pick one at random and apply it to the Pato
@@ -315,4 +313,17 @@ UAnimSequence* APatoManager::GetDraggingAnimation()const
 	}
 
 	return GrabbedAnimation;
+}
+
+FString APatoManager::GetRandomPatoName() const
+{
+	if (!IsValid(PatoNameData) || PatoNameData->Names.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No valid Pato Names found"));
+		return TEXT("");
+	}
+
+	//Get a random name from the array of names
+	int32 RandomNameIndex = FMath::RandRange(0, PatoNameData->Names.Num() - 1);
+	return PatoNameData->Names[RandomNameIndex];
 }
