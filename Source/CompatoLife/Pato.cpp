@@ -11,10 +11,14 @@
 #include "PatoManager.h"
 #include "Interaction.h"
 #include "PatoEye.h"
+#include "PatoStatsWidget.h"
 
+#include "Kismet/KismetMathLibrary.h"
+#include "Components/WidgetComponent.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -44,6 +48,16 @@ APato::APato()
 
 	//Setup the PatoEye Component
 	PatoEye = CreateDefaultSubobject<UPatoEye>(TEXT("PatoEye"));
+
+	//Setup the Pato stats widget
+	StatsWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("StatsWidget"));
+	StatsWidget->SetupAttachment(Root);
+	StatsWidget->SetDrawSize(FVector2D(220.0f, 240.0f));
+	StatsWidget->SetPivot(FVector2D(0.5f, 1.0f));
+	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	StatsWidget->SetVisibility(false);
+	StatsWidget->SetWidgetSpace(EWidgetSpace::World);
+	StatsWidget->SetAbsolute(false, true, false);
 }
 
 // Called when the game starts or when spawned
@@ -66,6 +80,22 @@ void APato::BeginPlay()
 void APato::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	APlayerCameraManager* CameraManager = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
+
+	if (!IsValid(CameraManager))
+	{
+		return;
+	}
+
+	FVector CameraLocation = CameraManager->GetCameraLocation();
+
+	FVector WidgetLocation = StatsWidget->GetComponentLocation();
+
+	FRotator TargetRotation = UKismetMathLibrary::FindLookAtRotation(WidgetLocation, CameraLocation);
+
+	StatsWidget->SetWorldRotation(TargetRotation);
+
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
@@ -349,6 +379,15 @@ USkeletalMeshComponent* APato::GetPatoMesh() const
 FST_PatoStats APato::GetPatoStats() const
 {
 	return PatoTraits;
+}
+
+void APato::RandomisePatoStats()
+{
+	PatoTraits.Charisma = FMath::RandRange(0, 10);
+	PatoTraits.Creativity = FMath::RandRange(0, 10);
+	PatoTraits.Dexterity = FMath::RandRange(0, 10);
+	PatoTraits.Resilience = FMath::RandRange(0, 10);
+	PatoTraits.Intelligence = FMath::RandRange(0, 10);
 }
 
 EPatoState APato::GetPatoState() const
@@ -1235,10 +1274,41 @@ void APato::StopDragging()
 
 void APato::StartHover()
 {
-	UE_LOG(LogTemp, Error, TEXT("Pato Name: %s"), *PatoName);
+	if (CurrentState == EPatoState::SPAWNED)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Attempting to show stats widget"));
+
+		if (!IsValid(StatsWidget))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Invalid Stats Widget Component"));
+			return;
+		}
+
+		if (!IsValid(StatsWidget->GetWidgetClass()))
+		{
+			UE_LOG(LogTemp, Error, TEXT("No Widget Class assigned"));
+			return;
+		}
+
+		StatsWidget->InitWidget();
+
+		UPatoStatsWidget* Widget = Cast<UPatoStatsWidget>(StatsWidget->GetUserWidgetObject());
+
+		if (!IsValid(Widget))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Invalid Pato Stats Widget Instance"));
+			return;
+		}
+
+		Widget->UpdateStats(PatoName, PatoTraits.Charisma, PatoTraits.Creativity, PatoTraits.Dexterity, PatoTraits.Intelligence, PatoTraits.Resilience);
+
+		StatsWidget->SetVisibility(true);
+
+		UE_LOG(LogTemp, Warning, TEXT("Stats Widget successfully shown"));
+	}
 }
 
 void APato::EndHover()
 {
-
+	StatsWidget->SetVisibility(false);
 }

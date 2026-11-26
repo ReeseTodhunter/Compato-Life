@@ -16,14 +16,7 @@ class COMPATOLIFE_API UPatoStatsWidget : public UUserWidget
 
 public:
 
-    void UpdateStats(
-        const FString& Name,
-        int32 Charisma,
-        int32 Creativity,
-        int32 Dexterity,
-        int32 Intelligence,
-        int32 Resilience
-    );
+    void UpdateStats(const FString& Name, int32 Charisma, int32 Creativity, int32 Dexterity, int32 Intelligence, int32 Resilience);
 
 protected:
 
