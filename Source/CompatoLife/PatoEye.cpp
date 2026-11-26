@@ -47,8 +47,6 @@ void UPatoEye::Setup()
 
 void UPatoEye::StartBlink()
 {
-	UE_LOG(LogTemp, Warning, TEXT("BlinkCalled"));
-
 	BlinkActive = true;
 
 	float RandomBlink = FMath::RandBool() ? 0.0f : 2.0f;

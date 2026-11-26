@@ -39,6 +39,7 @@ void UConfirmationWidget::OnYesButtonClicked()
     LM->RemoveCash(BlockCost);
     BlockCost += IncrementCost;
     Block->SetIsOwned(true, BlockCost);
+    Block->UpdateBlockStatusMesh(EBlockStatus::None);
 
     GridManagerRef->RemoveConfirmationWidget();
 }
