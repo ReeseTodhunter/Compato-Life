@@ -10,6 +10,7 @@
 //Forward declaration
 class USceneComponent;
 class UStaticMeshComponent;
+class USpotLightComponent;
 class APato;
 class AGridManager;
 class UWaypointComponent;
@@ -164,6 +165,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
 	void AddFurniture(UFurnitureData* Data);
 
+	UFUNCTION(BlueprintCallable, Category = "Block|Light")
+	void SetLightOn(bool LightIsOn);
+
+	UFUNCTION(BlueprintCallable, Category = "Block|Light")
+	bool GetLightOn()const;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -192,6 +199,12 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BlockStatusMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USpotLightComponent> Light;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> LightBlocker;
 
 	//====================================================================
 	//======================Variable Declaration==========================
