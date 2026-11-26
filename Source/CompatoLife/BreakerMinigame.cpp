@@ -193,7 +193,6 @@ void UBreakerMinigame::FlipNextSwitch()
 	++CurrentSwitchIndex;
 }
 
-
 void UBreakerMinigame::SwitchFlip(TObjectPtr<UStaticMeshComponent> HitBreakerSwitch)
 {
 	if (IsValid(HitBreakerSwitch))

@@ -19,6 +19,7 @@ class UTrashMinigame;
 class UBackButtonWidget;
 class UFurnitureData;
 class AFurniture;
+class URent;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -34,8 +35,10 @@ enum class EMinigameType : uint8
 UENUM(BlueprintType)
 enum class EBlockStatus : uint8
 {
-	Notification,
-	Buy
+	Minigame,
+	Buy,
+	Rent,
+	None
 };
 
 UCLASS()
@@ -110,8 +113,8 @@ public:
 	UFUNCTION()
 	UInputAction* GetIA_LeftClick() const { return IA_LeftClick; };
 
-	//UFUNCTION()
-	//void OnLeftClick();
+	UFUNCTION()
+	void OnLeftClick();
 
 	UFUNCTION()
 	void MinigameZoom(FVector ZoomLocation);
@@ -164,6 +167,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
 	void AddFurniture(UFurnitureData* Data);
 
+	UFUNCTION()
+	void CollectRent(float RentAmt);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -192,6 +198,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BlockStatusMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<URent> RentComponent;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -286,6 +295,9 @@ protected:
 
 	UPROPERTY()
 	UMinigameSubsystem* MG;
+
+	UPROPERTY()
+	EBlockStatus CurrentBlockStatus = EBlockStatus::None;
 
 public:	
 	// Called every frame

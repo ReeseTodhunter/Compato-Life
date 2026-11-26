@@ -62,9 +62,6 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void PlayCameraShake(float Scale);
 
-		UFUNCTION()
-		void LeftClickBlock(ABlock* Block);
-
 	protected:
 		// Called when the game starts or when spawned
 		virtual void BeginPlay() override;

@@ -5,13 +5,16 @@
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
-#include "MinigameSubsystem.h"
 #include "BreakerMinigame.h"
 #include "TrashMinigame.h"
 #include "BackButtonWidget.h"
 #include "GeneratorMinigame.h"
 #include "FurnitureData.h"
 #include "Furniture.h"
+#include "Rent.h"
+
+#include "LevelManager.h"
+#include "MinigameSubsystem.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -46,6 +49,9 @@ ABlock::ABlock()
 	// Setup Breaker Minigame Component
 	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
 
+	// Setup Rent Component
+	RentComponent = CreateDefaultSubobject<URent>(TEXT("Rent"));
+
 	for (int32 i = 0; i < 4; i++)
 	{
 		UStaticMeshComponent* Switch = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("BreakerSwitch_%d"), i));
@@ -67,11 +73,6 @@ void ABlock::BeginPlay()
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
-
-	//if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
-	//{
-	//	EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &ABlock::OnLeftClick);
-	//}
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
 
@@ -142,69 +143,59 @@ void ABlock::Tick(float DeltaTime)
 	if (BlockStatusActive || SelfMinigameViewActive)
 		return;
 
-	if (TimeTillMinigame <= 0) 
+	if (TimeTillMinigame <= 0)
+	{
+		CurrentBlockStatus = EBlockStatus::Minigame;
+		UpdateBlockStatusMesh(CurrentBlockStatus);
 		ToggleBlockStatus();
+	}
 	else
 		TimeTillMinigame -= DeltaTime;
 }
 
-//void ABlock::OnLeftClick()
-//{
-//	if (!IsValid(PC))
-//		return;
-//
-//	if (!IsOwned)
-//		return;
-//
-//	if (GridManager->GetIsBuildMode())
-//		return;
-//
-//	if (MG->GetIsMinigameZoomedIn())
-//		return;
-//
-//	FVector RayOrigin;
-//	FVector RayDirection;
-//
-//	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
-//	{
-//		UE_LOG(LogTemp, Warning, TEXT("BLOCK::Deprojection failed"));
-//		return;
-//	}
-//
-//	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-//	FHitResult Hit;
-//
-//	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
-//	{
-//		ABlock* HitBlock = Cast<ABlock>(Hit.GetActor());
-//
-//		if (HitBlock == this && BlockStatusActive)
-//		{
-//			if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
-//			{
-//				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
-//				MinigameZoom(Generator->GetActorLocation());
-//				return;
-//			}
-//
-//			if (Breaker->GetIsMinigameActive())
-//			{
-//				ActiveMinigame = EMinigameType::BlockBreaker;
-//				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
-//				return;
-//			}
-//			else if (Trash->GetIsMinigameActive())
-//			{
-//				ActiveMinigame = EMinigameType::BlockTrash;
-//				MinigameZoom(BlockMesh->GetComponentLocation());
-//				return;
-//			}
-//
-//			if (!StartRandomMinigame())
-//				ToggleBlockStatus();
-//		}
-//	}
-//}
+void ABlock::OnLeftClick()
+{
+	if (!IsValid(PC) || !IsOwned || GridManager->GetIsBuildMode() || MG->GetIsMinigameZoomedIn() || !BlockStatusActive)
+		return;
+
+	switch (CurrentBlockStatus)
+	{
+		case EBlockStatus::Minigame:
+		{
+			if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
+			{
+				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
+				MinigameZoom(Generator->GetActorLocation());
+				return;
+			}
+
+			if (Breaker->GetIsMinigameActive())
+			{
+				ActiveMinigame = EMinigameType::BlockBreaker;
+				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
+				return;
+			}
+			else if (Trash->GetIsMinigameActive())
+			{
+				ActiveMinigame = EMinigameType::BlockTrash;
+				MinigameZoom(BlockMesh->GetComponentLocation());
+				return;
+			}
+
+			if (!StartRandomMinigame())
+				ToggleBlockStatus();
+
+			break;
+		}
+
+		case EBlockStatus::Rent:
+		{
+			float RentAmt = RentComponent->GetCurrentRent();
+			CollectRent(RentAmt);
+			break;
+		}
+	}
+}
 
 void ABlock::InitializeMinigames()
 {
@@ -283,6 +274,7 @@ void ABlock::ExitMinigame()
 
 	if (!Breaker->GetIsMinigameActive() && !Trash->GetIsMinigameActive())
 	{
+		CurrentBlockStatus = EBlockStatus::None;
 		ToggleBlockStatus();
 	}
 }
@@ -666,12 +658,27 @@ void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
 		case EBlockStatus::Buy:
 
 			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Buy]);
+			CurrentBlockStatus = EBlockStatus::Buy;
 			break;
 
-		case EBlockStatus::Notification:
+		case EBlockStatus::Minigame:
 			
-			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Notification]);
+			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Minigame]);
+			CurrentBlockStatus = EBlockStatus::Minigame;
 			break;
+
+		case EBlockStatus::Rent:
+
+			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Rent]);
+			CurrentBlockStatus = EBlockStatus::Rent;
+			break;
+
+		case EBlockStatus::None:
+			CurrentBlockStatus = EBlockStatus::None;
+			break;
+
+		default:
+			CurrentBlockStatus = EBlockStatus::None;
 	}
 }
 
@@ -680,7 +687,7 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 	if (Status)
 	{
 		IsOwned = Status;
-		UpdateBlockStatusMesh(EBlockStatus::Notification);
+		UpdateBlockStatusMesh(EBlockStatus::Minigame);
 		if (BlockStatusActive)
 			ToggleBlockStatus();
 		GridManager->UpdateBuyableBlocks(this);
@@ -726,4 +733,15 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 		Furniture[i]->SetFurniture(Data);
 		return;
 	}
+}
+
+void ABlock::CollectRent(float RentAmt)
+{
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+	LM->AddCash(FMath::RoundToInt32(RentAmt));
+
+	CurrentBlockStatus = EBlockStatus::None;
+
+	ToggleBlockStatus();
 }

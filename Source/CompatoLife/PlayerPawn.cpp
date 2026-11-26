@@ -132,7 +132,7 @@ void APlayerPawn::OnLeftClick()
 		OpenShop(HitActor);
 
 	if (HitActor->IsA(BlockClass))
-		LeftClickBlock(Cast<ABlock>(HitActor));
+		Cast<ABlock>(HitActor)->OnLeftClick();
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -255,47 +255,6 @@ void APlayerPawn::OpenShop(AActor* ShopActor)
 	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
 	ShopWidget->SetIsShopOpen(true);
-}
-
-void APlayerPawn::LeftClickBlock(ABlock* Block)
-{
-	if (!IsValid(Block))
-		return;
-
-	if (!Block->GetIsOwned())
-		return;
-	
-	// Add check here that player isnt in BuildMode
-
-	if (MG->GetIsMinigameZoomedIn())
-		return;
-
-	if (!Block->GetBlockStatusActive())
-		return;
-
-	if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
-	{
-		AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
-		Block->MinigameZoom(Generator->GetActorLocation());
-		return;
-	}
-
-	if (Block->GetBreaker()->GetIsMinigameActive())
-	{
-		Block->SetActiveMinigame(EMinigameType::BlockBreaker);
-		Block->MinigameZoom(Block->GetBreakerBoardMesh()->GetComponentLocation());
-		return;
-	}
-	else if (Block->GetTrash()->GetIsMinigameActive())
-	{
-		Block->SetActiveMinigame(EMinigameType::BlockTrash);
-		Block->MinigameZoom(Block->GetBlockMesh()->GetComponentLocation());
-		return;
-	}
-
-	if (!Block->StartRandomMinigame())
-		Block->ToggleBlockStatus();
-
 }
 
 AActor* APlayerPawn::LineTraceActor()
