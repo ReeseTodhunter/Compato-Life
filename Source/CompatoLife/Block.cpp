@@ -16,6 +16,7 @@
 #include "LevelManager.h"
 #include "MinigameSubsystem.h"
 
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -58,6 +59,12 @@ ABlock::ABlock()
 		Switch->SetupAttachment(BreakerBoardMesh);
 		BreakerSwitchMesh.Add(Switch);
 	}
+
+	Light = CreateDefaultSubobject<USpotLightComponent>(TEXT("Light"));
+	Light->SetupAttachment(Root);
+
+	LightBlocker = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LightBlocker"));
+	LightBlocker->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -108,6 +115,8 @@ void ABlock::BeginPlay()
 		TempFurniture->SetFurniture(Boxes[i]);
 		Furniture.AddUnique(TempFurniture);
 	}
+
+	SetLightOn(false);
 }
 
 // Called every frame
@@ -702,6 +711,8 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 			}
 			
 		}
+
+		SetLightOn(true);
 	}
 }
 
@@ -744,4 +755,21 @@ void ABlock::CollectRent(float RentAmt)
 	CurrentBlockStatus = EBlockStatus::None;
 
 	ToggleBlockStatus();
+}
+
+void ABlock::SetLightOn(bool LightIsOn)
+{
+	if (LightIsOn)
+	{
+		Light->SetIntensity(800.0f);
+		LightBlocker->SetVisibility(false);
+		return;
+	}
+	Light->SetIntensity(800.0f);
+	LightBlocker->SetVisibility(true);
+}
+
+bool ABlock::GetLightOn()const
+{
+	return !LightBlocker->IsVisible();
 }
