@@ -72,14 +72,14 @@ void APlayerPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!IsBlockSelected)
+		OnHover();
+
 	if (IsDragging)
 	{
 		DragCamera();
 		return;
 	}
-
-	if(!IsBlockSelected)
-		OnHover();
 }
 
 // Called to bind functionality to input
