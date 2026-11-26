@@ -11,6 +11,7 @@
 class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
+class UWidgetComponent;
 class ABlock;
 class UPatoEye;
 class UItemDefinition;
@@ -65,6 +66,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	void SetPatoCompatibility(APato* Pato, const int32 Compatibility);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
+	void RandomisePatoStats();
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	void UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain);
@@ -214,6 +218,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UPatoEye> PatoEye;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category = "Components")
+	TObjectPtr<UWidgetComponent> StatsWidget;
 
 	//====================================================================
 	//======================Variable Declaration==========================

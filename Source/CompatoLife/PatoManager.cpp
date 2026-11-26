@@ -76,6 +76,7 @@ void APatoManager::SpawnPato()
 	//Set the Pato to Spawned State so it queues and give it a reference to the manager
 	NewPato->SetPatoState(EPatoState::SPAWNED);
 	NewPato->SetPatoManager(this);
+	NewPato->RandomisePatoStats();
 
 	//Get the Mesh of the Pato
 	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
