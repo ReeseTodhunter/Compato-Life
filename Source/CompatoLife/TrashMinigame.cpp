@@ -45,7 +45,7 @@ void UTrashMinigame::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	// ...
+	
 }
 
 void UTrashMinigame::OnLeftClick()
@@ -112,8 +112,10 @@ bool UTrashMinigame::StartGame(APato* Pato)
 
 			SpawnedMesh->SetRelativeLocation(FVector(RandomLocation.X, RandomLocation.Y, ZOffset));
 
-			//SpawnedMesh->SetSimulatePhysics(true);
-			//SpawnedMesh->SetEnableGravity(true);
+			SpawnedMesh->SetRelativeScale3D(FVector(0.1f, 0.1f, 0.1f));
+
+			/*SpawnedMesh->SetSimulatePhysics(true);
+			SpawnedMesh->SetEnableGravity(true);*/
 			SpawnedMeshes.Add(SpawnedMesh);
 		}
 

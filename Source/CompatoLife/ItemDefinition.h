@@ -8,7 +8,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInterface.h"
+#include "FurnitureData.h"
+
 #include "ItemDefinition.generated.h"
+
 
 /**
  * 
@@ -26,7 +29,7 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		bool IsConsumable() const {	return ItemType == EItemType::Food;	}
 		
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
-		TObjectPtr<UStaticMesh> ItemModel = nullptr;
+		TObjectPtr<UFurnitureData> FurnitureData = nullptr;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		TObjectPtr<UTexture2D> ItemTexture = nullptr;
@@ -36,12 +39,6 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		EItemType ItemType;
-
-		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
-		EFurnitureType FurnitureType;
-
-		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
-		TMap <EBuildingStats, int32> StatScore;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		int32 MaxStackSize = 64;
