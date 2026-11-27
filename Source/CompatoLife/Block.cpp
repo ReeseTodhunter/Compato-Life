@@ -45,7 +45,7 @@ ABlock::ABlock()
 	BreakerBoardMesh->SetupAttachment(Root);
 
 	// Setup Trash Minigame Component
-	TrashComp = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
+	TrashC = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
 
 	// Setup Breaker Minigame Component
 	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
@@ -193,7 +193,7 @@ void ABlock::OnLeftClick()
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
-			else if (TrashComp->GetIsMinigameActive())
+			else if (TrashC->GetIsMinigameActive())
 			{
 				ActiveMinigame = EMinigameType::BlockTrash;
 				MinigameZoom(BlockMesh->GetComponentLocation());
@@ -220,8 +220,8 @@ void ABlock::InitializeMinigames()
 	if (!IsValid(Breaker))
 		Breaker = FindComponentByClass<UBreakerMinigame>();
 
-	if (!IsValid(TrashComp))
-		TrashComp = FindComponentByClass<UTrashMinigame>();
+	if (!IsValid(TrashC))
+		TrashC = FindComponentByClass<UTrashMinigame>();
 
 	if (IsValid(Breaker))
 		Breaker->InitializeBreakerMinigame(BreakerBoardMesh, BreakerSwitchMesh);
@@ -256,7 +256,7 @@ bool ABlock::StartRandomMinigame()
 	}
 	else
 	{
-		if (TrashComp->StartGame(Pato))
+		if (TrashC->StartGame(Pato))
 		{
 			ActiveMinigame = EMinigameType::BlockTrash;
 			SelfMinigameViewActive = true;
@@ -290,7 +290,7 @@ void ABlock::ExitMinigame()
 
 	SetSelfMinigameViewActive(false);
 
-	if (!Breaker->GetIsMinigameActive() && !TrashComp->GetIsMinigameActive())
+	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive())
 	{
 		CurrentBlockStatus = EBlockStatus::None;
 		ToggleBlockStatus();
@@ -326,7 +326,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 
 		case EMinigameType::BlockTrash:
 
-			PC->GetPawn()->SetActorRotation(FRotator(-90.0f, 0.0f, 90.0f));
+			PC->GetPawn()->SetActorRotation(FRotator(-40.0f, 90.0f, 0.0f));
 			Offset = CameraOffset[EMinigameType::BlockTrash];
 			break;
 		

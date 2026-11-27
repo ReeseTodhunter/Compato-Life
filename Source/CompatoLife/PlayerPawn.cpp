@@ -72,8 +72,7 @@ void APlayerPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!IsBlockSelected)
-		OnHover();
+	OnHover();
 
 	if (IsDragging)
 	{
@@ -239,8 +238,6 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 	NewLocation.Z += 100.0f;
 
 	NewLocation += DefaultOffset;
-
-	UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *NewLocation.ToString());
 
 	SetActorLocation(NewLocation);
 

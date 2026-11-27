@@ -23,6 +23,11 @@ public:
 	//==========================Public Function===========================
 	//====================================================================
 
+	UFUNCTION()
+	void SetStaticMeshComponent(UStaticMesh* Mesh);
+
+	UFUNCTION()
+	void SetBaseLocation(FVector Location);
 
 
 protected:
@@ -37,14 +42,26 @@ protected:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> TrashMesh;
+	TObjectPtr<UStaticMeshComponent> Trash;
 
 	//====================================================================
 	//=======================Variables Declaration========================
 	//====================================================================
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TrashItem")
+	float BobSpeed = 2.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TrashItem")
+	float BobAmp = 5.0f;
+
 	UPROPERTY()
-	float BobHeight = 5.0f;
+	float ElapsedTime = 0.0f;
+
+	UPROPERTY()
+	float RandomSeed;
+
+	UPROPERTY()
+	FVector BaseLocation;
 
 public:	
 	// Called every frame

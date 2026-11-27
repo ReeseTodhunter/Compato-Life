@@ -6,7 +6,7 @@
 #include "Pato.h"
 #include "Block.h"
 
-//#include "TrashItem.h"
+#include "TrashItem.h"
 #include "MinigameSubsystem.h"
 
 #include "Engine/StaticMesh.h"
@@ -72,7 +72,7 @@ void UTrashMinigame::OnLeftClick()
 
 	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
 	{
-		UStaticMeshComponent* HitTrash = Cast<UStaticMeshComponent>(Hit.GetComponent());
+		ATrashItem* HitTrash = Cast<ATrashItem>(Hit.GetActor());
 		
 		if (!IsValid(HitTrash))
 			return;
@@ -80,7 +80,7 @@ void UTrashMinigame::OnLeftClick()
 		if (SpawnedMeshes.Contains(HitTrash))
 		{
 			SpawnedMeshes.Remove(HitTrash);
-			HitTrash->DestroyComponent();
+			HitTrash->Destroy();
 		}
 
 		if (SpawnedMeshes.IsEmpty())
@@ -108,21 +108,15 @@ bool UTrashMinigame::StartGame(APato* Pato)
 		{
 			FVector RandomLocation = ParentBlock->GetRandomPositionInBlock();
 
-			/*ATrashItem* SpawnedTrash = GetWorld()->SpawnActor<ATrashItem>(TrashItemClass, RandomLocation);*/
+			ATrashItem* SpawnedTrash = GetWorld()->SpawnActor<ATrashItem>(TrashItemClass, ParentBlock->GetActorLocation(), FRotator::ZeroRotator);
 
-			UStaticMeshComponent* SpawnedMesh =	NewObject<UStaticMeshComponent>(ParentBlock);
+			SpawnedTrash->AttachToActor(ParentBlock, FAttachmentTransformRules::KeepWorldTransform);
 
-			SpawnedMesh->SetStaticMesh(TrashMeshes[FMath::RandRange(0, TrashMeshes.Num() - 1)]);
-			SpawnedMesh->SetupAttachment(ParentBlock->GetRootComponent());
-			SpawnedMesh->RegisterComponent();
+			SpawnedTrash->SetStaticMeshComponent(TrashMeshes[FMath::RandRange(0, TrashMeshes.Num() - 1)]);
 
-			SpawnedMesh->SetRelativeLocation(FVector(RandomLocation.X, RandomLocation.Y, ZOffset));
+			SpawnedTrash->SetBaseLocation(FVector(RandomLocation.X, RandomLocation.Y, ZOffset));
 
-			SpawnedMesh->SetRelativeScale3D(FVector(0.1f, 0.1f, 0.1f));
-
-			/*SpawnedMesh->SetSimulatePhysics(true);
-			SpawnedMesh->SetEnableGravity(true);*/
-			SpawnedMeshes.Add(SpawnedMesh);
+			SpawnedMeshes.Add(SpawnedTrash);
 		}
 
 		if (!SpawnedMeshes.IsEmpty())

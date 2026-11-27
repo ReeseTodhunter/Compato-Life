@@ -188,7 +188,7 @@ protected:
 	TObjectPtr<UBreakerMinigame> Breaker;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UTrashMinigame> TrashComp;
+	TObjectPtr<UTrashMinigame> TrashC;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;

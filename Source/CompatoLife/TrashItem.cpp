@@ -14,8 +14,8 @@ ATrashItem::ATrashItem()
 	SetRootComponent(Root);
 
 	//Setup the TrashItem's Mesh component
-	TrashMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BlockMesh"));
-	TrashMesh->SetupAttachment(Root);
+	Trash = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TrashMesh"));
+	Trash->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -23,6 +23,7 @@ void ATrashItem::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	RandomSeed = FMath::RandRange(0.0f, 10.0f);
 }
 
 // Called every frame
@@ -30,5 +31,31 @@ void ATrashItem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (ElapsedTime > 100.0f)
+		ElapsedTime = 0.0f;
+
+	ElapsedTime += DeltaTime;
+
+	FRotator TargetRotation = Root->GetRelativeRotation();
+	TargetRotation.Yaw += DeltaTime * 50.0f;
+
+	float Offset = RandomSeed * PI;
+	float CurrentHeight = FMath::Sin(ElapsedTime * BobSpeed + Offset) * BobAmp;
+
+	FVector NewPos = BaseLocation;
+
+	NewPos.Z += CurrentHeight;
+
+	SetActorRelativeLocation(NewPos);
+	SetActorRelativeRotation(TargetRotation);
 }
 
+void ATrashItem::SetStaticMeshComponent(UStaticMesh* Mesh)
+{
+	Trash->SetStaticMesh(Mesh);
+}
+
+void ATrashItem::SetBaseLocation(FVector Location)
+{
+	BaseLocation = Location;
+}

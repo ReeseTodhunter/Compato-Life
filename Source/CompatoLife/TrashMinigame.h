@@ -51,10 +51,10 @@ protected:
 	TObjectPtr<UInputAction> IA_LeftClick;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> SpawnedMeshes;
+	TArray<TObjectPtr<ATrashItem>> SpawnedMeshes;
 
-	/*UPROPERTY()
-	TSubclassOf<ATrashItem> TrashItemClass;*/
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Trash|TrashMeshes")
+	TSubclassOf<ATrashItem> TrashItemClass;
 
 	UPROPERTY()
 	ABlock* ParentBlock;
