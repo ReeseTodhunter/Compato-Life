@@ -271,6 +271,7 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
+	//This is here so that when zooming in on trashminigame u dont clip thru the block status and still retain status when exited
 	if (CurrentBlockStatus == EBlockStatus::Minigame && ActiveMinigame == EMinigameType::BlockTrash)
 		ToggleBlockStatus();
 
@@ -659,6 +660,7 @@ void ABlock::ToggleBlockStatus()
 {
 	BlockStatusMesh->ToggleVisibility();
 
+	//This is here so that when zooming in on trashminigame u dont clip thru the block status
 	if (CurrentBlockStatus == EBlockStatus::Minigame && ActiveMinigame == EMinigameType::BlockTrash)
 		return;
 
