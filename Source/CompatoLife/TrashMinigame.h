@@ -9,6 +9,7 @@
 
 //Forward Declaration
 class ABlock;
+class ATrashItem;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class COMPATOLIFE_API UTrashMinigame : public UActorComponent
@@ -51,6 +52,9 @@ protected:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> SpawnedMeshes;
+
+	/*UPROPERTY()
+	TSubclassOf<ATrashItem> TrashItemClass;*/
 
 	UPROPERTY()
 	ABlock* ParentBlock;

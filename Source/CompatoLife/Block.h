@@ -206,7 +206,7 @@ protected:
 	TObjectPtr<UStaticMeshComponent> BlockStatusMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-TObjectPtr<URent> RentComponent;
+	TObjectPtr<URent> RentComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USpotLightComponent> Light;

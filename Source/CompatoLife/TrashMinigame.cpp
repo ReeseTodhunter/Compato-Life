@@ -2,9 +2,13 @@
 
 
 #include "TrashMinigame.h"
+
 #include "Pato.h"
 #include "Block.h"
+
+//#include "TrashItem.h"
 #include "MinigameSubsystem.h"
+
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -103,6 +107,8 @@ bool UTrashMinigame::StartGame(APato* Pato)
 		for (int32 i = 0; i < TrashQuantity; i++)
 		{
 			FVector RandomLocation = ParentBlock->GetRandomPositionInBlock();
+
+			/*ATrashItem* SpawnedTrash = GetWorld()->SpawnActor<ATrashItem>(TrashItemClass, RandomLocation);*/
 
 			UStaticMeshComponent* SpawnedMesh =	NewObject<UStaticMeshComponent>(ParentBlock);
 
