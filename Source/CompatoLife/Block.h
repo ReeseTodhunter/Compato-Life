@@ -151,12 +151,6 @@ public:
 	void SetActiveMinigame(EMinigameType Minigame);
 
 	UFUNCTION()
-	UBreakerMinigame* GetBreaker() const { return Breaker.Get(); };
-
-	UFUNCTION()
-	UTrashMinigame* GetTrash() const { return Trash.Get(); };
-
-	UFUNCTION()
 	UStaticMeshComponent* GetBreakerBoardMesh() const { return BreakerBoardMesh.Get(); };
 
 	UFUNCTION()
@@ -194,7 +188,7 @@ protected:
 	TObjectPtr<UBreakerMinigame> Breaker;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<UTrashMinigame> Trash;
+	TObjectPtr<UTrashMinigame> TrashComp;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BreakerBoardMesh;
