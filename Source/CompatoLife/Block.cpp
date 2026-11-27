@@ -45,7 +45,7 @@ ABlock::ABlock()
 	BreakerBoardMesh->SetupAttachment(Root);
 
 	// Setup Trash Minigame Component
-	Trash = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
+	TrashComp = CreateDefaultSubobject<UTrashMinigame>(TEXT("TrashMinigame"));
 
 	// Setup Breaker Minigame Component
 	Breaker = CreateDefaultSubobject<UBreakerMinigame>(TEXT("BreakerMinigame"));
@@ -193,7 +193,7 @@ void ABlock::OnLeftClick()
 				MinigameZoom(BreakerBoardMesh->GetComponentLocation());
 				return;
 			}
-			else if (Trash->GetIsMinigameActive())
+			else if (TrashComp->GetIsMinigameActive())
 			{
 				ActiveMinigame = EMinigameType::BlockTrash;
 				MinigameZoom(BlockMesh->GetComponentLocation());
@@ -220,8 +220,8 @@ void ABlock::InitializeMinigames()
 	if (!IsValid(Breaker))
 		Breaker = FindComponentByClass<UBreakerMinigame>();
 
-	if (!IsValid(Trash))
-		Trash = FindComponentByClass<UTrashMinigame>();
+	if (!IsValid(TrashComp))
+		TrashComp = FindComponentByClass<UTrashMinigame>();
 
 	if (IsValid(Breaker))
 		Breaker->InitializeBreakerMinigame(BreakerBoardMesh, BreakerSwitchMesh);
@@ -256,7 +256,7 @@ bool ABlock::StartRandomMinigame()
 	}
 	else
 	{
-		if (Trash->StartGame(Pato))
+		if (TrashComp->StartGame(Pato))
 		{
 			ActiveMinigame = EMinigameType::BlockTrash;
 			SelfMinigameViewActive = true;
@@ -290,7 +290,7 @@ void ABlock::ExitMinigame()
 
 	SetSelfMinigameViewActive(false);
 
-	if (!Breaker->GetIsMinigameActive() && !Trash->GetIsMinigameActive())
+	if (!Breaker->GetIsMinigameActive() && !TrashComp->GetIsMinigameActive())
 	{
 		CurrentBlockStatus = EBlockStatus::None;
 		ToggleBlockStatus();
