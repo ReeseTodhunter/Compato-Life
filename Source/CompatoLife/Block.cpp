@@ -132,10 +132,19 @@ void ABlock::Tick(float DeltaTime)
 		if (!BlockStatusActive)
 			ToggleBlockStatus();
 
-		if(MG->GetActiveAptMinigame() == EAptMinigameType::Generator)
+		if (CurrentBlockStatus == EBlockStatus::Minigame)
+			return;
+
+		if (MG->GetActiveAptMinigame() == EAptMinigameType::Generator)
+		{
 			ActiveMinigame = EMinigameType::AptGenerator;
+			CurrentBlockStatus = EBlockStatus::Minigame;
+		}
 		else
+		{
 			ActiveMinigame = EMinigameType::AptDumpster;
+			CurrentBlockStatus = EBlockStatus::Minigame;
+		}
 
 		return;
 	}
@@ -230,8 +239,8 @@ void ABlock::SetActiveMinigame(EMinigameType Minigame)
 
 bool ABlock::StartRandomMinigame()
 {
-	//bool rand = FMath::RandBool();
-	bool rand = false;
+	bool rand = FMath::RandBool();
+	//bool rand = false;
 	if (rand)
 	{
 		if (Breaker->StartGame(Pato))
