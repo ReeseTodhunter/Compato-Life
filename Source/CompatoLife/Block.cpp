@@ -239,8 +239,8 @@ void ABlock::SetActiveMinigame(EMinigameType Minigame)
 
 bool ABlock::StartRandomMinigame()
 {
-	bool rand = FMath::RandBool();
-	//bool rand = false;
+	//bool rand = FMath::RandBool();
+	bool rand = false;
 	if (rand)
 	{
 		if (Breaker->StartGame(Pato))
@@ -271,6 +271,9 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
+	if (CurrentBlockStatus == EBlockStatus::Minigame && ActiveMinigame == EMinigameType::BlockTrash)
+		ToggleBlockStatus();
+
 	MG->SetIsMinigameZoomedIn(false);
 
 	if (BackButtonWidget)
@@ -328,6 +331,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 
 			PC->GetPawn()->SetActorRotation(FRotator(-40.0f, 90.0f, 0.0f));
 			Offset = CameraOffset[EMinigameType::BlockTrash];
+			ToggleBlockStatus();
 			break;
 		
 		case EMinigameType::AptDumpster:
@@ -654,6 +658,9 @@ FVector ABlock::GetWaypointPosition(UWaypointComponent* Waypoint, FVector2D Offs
 void ABlock::ToggleBlockStatus()
 {
 	BlockStatusMesh->ToggleVisibility();
+
+	if (CurrentBlockStatus == EBlockStatus::Minigame && ActiveMinigame == EMinigameType::BlockTrash)
+		return;
 
 	if (BlockStatusActive)
 	{
