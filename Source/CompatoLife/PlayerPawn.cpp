@@ -11,6 +11,7 @@
 #include "Block.h"
 #include "Pato.h"
 #include "GeneratorMinigame.h"
+#include "GeneratorButton.h"
 #include "BreakerMinigame.h"
 #include "TrashMinigame.h"
 
@@ -132,6 +133,14 @@ void APlayerPawn::OnLeftClick()
 
 	if (HitActor->IsA(BlockClass))
 		Cast<ABlock>(HitActor)->OnLeftClick();
+
+	if (HitActor->IsA(GeneratorButtonClass))
+	{
+		AGeneratorButton* Button = Cast<AGeneratorButton>(HitActor);
+		AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(Button->GetAttachParentActor());
+		
+		Generator->OnLeftClickGeneratorButton();
+	}
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -184,7 +193,7 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 	FVector NewLocation = CurrentLocation;
 
 	NewLocation.Z += Input.Y * MovementSpeed;
-	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
+	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 1000.0f);
 
 	NewLocation.X += Input.X * MovementSpeed;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
@@ -205,11 +214,11 @@ void APlayerPawn::DragCamera()
 	FVector CurrentLocation = GetActorLocation();
 	FVector NewLocation = CurrentLocation;
 
+	NewLocation.Z += DeltaY;
+	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 1000.0f);
+
 	NewLocation.X += DeltaX;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
-
-	NewLocation.Z += DeltaY;
-	NewLocation.Z = FMath::Clamp(NewLocation.Z, 100.0f, 800.0f);
 
 	SetActorLocation(NewLocation);
 }

@@ -9,6 +9,7 @@
 
 //Forward Declarations
 class UMinigameSubsystem;
+class AGeneratorButton;
 
 UCLASS()
 class COMPATOLIFE_API AGeneratorMinigame : public AActor
@@ -24,7 +25,7 @@ public:
 	//====================================================================
 
 	UFUNCTION()
-	void OnLeftClick();
+	void OnLeftClickGeneratorButton();
 
 	UFUNCTION()
 	void ResolveGame();
@@ -47,9 +48,6 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 
-	UPROPERTY(EditAnywhere, Category = "Block|Input")
-	TObjectPtr<UInputAction> IA_LeftClick;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Minigame")
 	float GeneratorTickSize = 10.0f;
 
@@ -59,11 +57,17 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Minigame")
 	float CurrentTick;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|References")
+	TSubclassOf<AGeneratorButton> GeneratorButtonClass;
+
 	UPROPERTY()
 	TObjectPtr<UMinigameSubsystem> MinigameSubsystem;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Button Location")
+	FVector ButtonSpawnLocation = FVector(0.0f, 100.0f, 100.0f);
+
 	UPROPERTY()
-	APlayerController* PC;
+	AGeneratorButton* GeneratorButton;
 
 public:	
 	// Called every frame

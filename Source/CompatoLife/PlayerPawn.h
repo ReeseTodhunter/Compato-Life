@@ -15,6 +15,7 @@
 class UShopWidget;
 class ABlock;
 class APato;
+class AGeneratorButton;
 
 UCLASS()
 class COMPATOLIFE_API APlayerPawn : public APawn
@@ -145,6 +146,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
 		TSubclassOf<APato> PatoClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<AGeneratorButton> GeneratorButtonClass;
 
 		UPROPERTY()
 		UShopWidget* ShopWidget;

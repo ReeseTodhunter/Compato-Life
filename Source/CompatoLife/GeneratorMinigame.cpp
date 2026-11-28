@@ -2,7 +2,10 @@
 
 
 #include "GeneratorMinigame.h"
+#include "GeneratorButton.h"
+
 #include "MinigameSubsystem.h"
+
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -31,12 +34,11 @@ void AGeneratorMinigame::BeginPlay()
 	
 	MinigameSubsystem = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
 
-	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	FVector WorldSpawnLocation = GetActorTransform().TransformPosition(ButtonSpawnLocation);
+	FTransform SpawnTransform(FRotator::ZeroRotator, WorldSpawnLocation, FVector(1.0f, 1.0f, 1.0f));
 
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PC->InputComponent))
-	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGeneratorMinigame::OnLeftClick);
-	}
+	GeneratorButton = GetWorld()->SpawnActor<AGeneratorButton>(GeneratorButtonClass, SpawnTransform);
+	GeneratorButton->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
 }
 
 // Called every frame
@@ -58,34 +60,16 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 
 }
 
-void AGeneratorMinigame::OnLeftClick()
+void AGeneratorMinigame::OnLeftClickGeneratorButton()
 {
-	FVector RayOrigin;
-	FVector RayDirection;
-
-	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("GENERATORMINIGAME::Deprojection failed"));
+	if (!GeneratorButton->PressedButton())
 		return;
-	}
 
-	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
-	FHitResult Hit;
+	CurrentTick += TickRate;
+	CurrentTick = FMath::Clamp(CurrentTick, 0.0f, GeneratorTickSize);
 
-	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
-	{
-		AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(Hit.GetActor());
-
-		if (Generator == this)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Hit"));
-			CurrentTick += TickRate;
-			CurrentTick = FMath::Clamp(CurrentTick, 0.0f, GeneratorTickSize);
-
-			if (CurrentTick == GeneratorTickSize && MinigameSubsystem->GetIsAptMinigameActive())
-				ResolveGame();
-		}
-	}
+	if (CurrentTick == GeneratorTickSize && MinigameSubsystem->GetIsAptMinigameActive())
+		ResolveGame();
 }
 
 void AGeneratorMinigame::ResolveGame()
