@@ -44,6 +44,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> GeneratorMesh;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> GaugeMesh;
+
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
@@ -68,6 +71,15 @@ protected:
 
 	UPROPERTY()
 	AGeneratorButton* GeneratorButton;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Default Gauge Rotation")
+	FVector DefaultGaugeRotation = FVector(0.0f, 110.0f, 0.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Max Gauge Rotation")
+	FVector MaxGaugeRotation = FVector(0.0f, -110.0f, 0.0f);
+
+	UPROPERTY()
+	float CurrentRotation;
 
 public:	
 	// Called every frame

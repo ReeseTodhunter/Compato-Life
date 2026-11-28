@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 // Sets default values
 AGeneratorMinigame::AGeneratorMinigame()
@@ -23,6 +24,10 @@ AGeneratorMinigame::AGeneratorMinigame()
 	//Setup the Genrator's Mesh component
 	GeneratorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GeneratorMesh"));
 	GeneratorMesh->SetupAttachment(Root);
+
+	//Setup the Genrator's Mesh component
+	GaugeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GaugeMesh"));
+	GaugeMesh->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -39,12 +44,22 @@ void AGeneratorMinigame::BeginPlay()
 
 	GeneratorButton = GetWorld()->SpawnActor<AGeneratorButton>(GeneratorButtonClass, SpawnTransform);
 	GeneratorButton->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+
+	CurrentRotation = DefaultGaugeRotation.Y;
+
+	GaugeMesh->SetRelativeRotation(FRotator(CurrentRotation, 180.0f, 0.0f));
 }
 
 // Called every frame
 void AGeneratorMinigame::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	float GaugeRotationAlpha = CurrentTick / GeneratorTickSize;
+	float TargetRotation = FMath::Lerp(MaxGaugeRotation.Y, DefaultGaugeRotation.Y, GaugeRotationAlpha);
+
+	CurrentRotation = FMath::FInterpTo(CurrentRotation, TargetRotation, DeltaTime, 4.5f);
+	GaugeMesh->SetRelativeRotation(FRotator(CurrentRotation, 180.0f, 0.0f));
 
 	if (MinigameSubsystem->GetIsAptMinigameActive())
 		return;
