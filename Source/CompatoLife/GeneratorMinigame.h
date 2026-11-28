@@ -47,6 +47,15 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> GaugeMesh;
 
+	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	//TObjectPtr<UStaticMeshComponent> PanelMesh;
+
+	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	//TObjectPtr<UStaticMeshComponent> FuseMesh1;
+
+	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	//TObjectPtr<UStaticMeshComponent> FuseMesh2;
+
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================

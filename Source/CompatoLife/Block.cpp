@@ -183,6 +183,7 @@ void ABlock::OnLeftClick()
 			if ((MG->GetIsAptMinigameActive()) && (MG->GetActiveAptMinigame() == EAptMinigameType::Generator))
 			{
 				AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(UGameplayStatics::GetActorOfClass(GetWorld(), AGeneratorMinigame::StaticClass()));
+				ActiveMinigame = EMinigameType::AptGenerator;
 				MinigameZoom(Generator->GetActorLocation());
 				return;
 			}
@@ -318,8 +319,7 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 		BackButtonWidget->AddToViewport();
 	}
 
-	if (IsValid(PC) && IsValid(PC->GetPawn()))
-		OldPos = PC->GetPawn()->GetActorLocation();
+	OldPos = PC->GetPawn()->GetActorLocation();
 
 	switch (ActiveMinigame)
 	{
