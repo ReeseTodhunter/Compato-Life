@@ -28,6 +28,22 @@ AGeneratorMinigame::AGeneratorMinigame()
 	//Setup the Genrator's Mesh component
 	GaugeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GaugeMesh"));
 	GaugeMesh->SetupAttachment(Root);
+
+	//Setup the Panel's Mesh component
+	PanelMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PanelMesh"));
+	PanelMesh->SetupAttachment(Root);
+
+	//Setup the Fuse1's Mesh component
+	FuseMesh1 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Fuse1Mesh"));
+	FuseMesh1->SetupAttachment(Root);
+
+	//Setup the Fuse2's Mesh component
+	FuseMesh2 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Fuse2Mesh"));
+	FuseMesh2->SetupAttachment(Root);
+
+	//Setup the InfFuse's Mesh component
+	InfFuseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InfFuseMesh"));
+	InfFuseMesh->SetupAttachment(Root);
 }
 
 // Called when the game starts or when spawned
@@ -48,6 +64,23 @@ void AGeneratorMinigame::BeginPlay()
 	CurrentRotation = DefaultGaugeRotation.Y;
 
 	GaugeMesh->SetRelativeRotation(FRotator(CurrentRotation, 180.0f, 0.0f));
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &AGeneratorMinigame::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGeneratorMinigame::OnLeftClickCompleted);
+	}
+
+	Fuse1Blown = false;
+	Fuse2Blown = false;
+
+	FuseMesh1->SetVisibility(false);
+	FuseMesh2->SetVisibility(false);
+
+	FuseMesh1->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	FuseMesh2->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 }
 
 // Called every frame
@@ -61,12 +94,16 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 	CurrentRotation = FMath::FInterpTo(CurrentRotation, TargetRotation, DeltaTime, 4.5f);
 	GaugeMesh->SetRelativeRotation(FRotator(CurrentRotation, 180.0f, 0.0f));
 
+	if (IsDragging)
+		DragFuse();
+
 	if (MinigameSubsystem->GetIsAptMinigameActive())
 		return;
 
 	if (CurrentTick < 0)
 	{
 		MinigameSubsystem->StartGroupMinigame(EAptMinigameType::Generator);
+		StartGame();
 	}
 	else
 	{
@@ -75,8 +112,93 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 
 }
 
+void AGeneratorMinigame::OnLeftClickStarted()
+{
+	if (!MinigameSubsystem->GetIsAptMinigameActive() || IsDragging)
+		return;
+
+	UPrimitiveComponent* HitComponent = GetHitComponent();
+
+	if (HitComponent != InfFuseMesh)
+		return;
+
+	if (!Fuse1Blown && !Fuse2Blown)
+		return;
+
+	DraggedFuse = NewObject<UStaticMeshComponent>(this);
+	DraggedFuse->SetStaticMesh(InfFuseMesh->GetStaticMesh());
+	DraggedFuse->SetMobility(EComponentMobility::Movable);
+
+	for (int32 i = 0; i < InfFuseMesh->GetNumMaterials(); i++)
+	{
+		DraggedFuse->SetMaterial(i, InfFuseMesh->GetMaterial(i));
+	}
+
+	DraggedFuse->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	DraggedFuse->SetupAttachment(Root);
+	DraggedFuse->RegisterComponent();
+
+	DraggedFuse->SetWorldTransform(InfFuseMesh->GetComponentTransform());
+
+	IsDragging = true;
+}
+
+void AGeneratorMinigame::DragFuse()
+{
+	if (!IsValid(DraggedFuse) || !IsValid(PC))
+		return;
+
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+		return;
+
+	if (FMath::IsNearlyZero(RayDirection.Y))
+		return;
+
+	FVector PlaneOrigin = DraggedFuse->GetComponentLocation();
+	FVector PlaneNormal = FVector(0.0f, 1.0f, 0.0f);
+
+	FVector MousePosition = FMath::LinePlaneIntersection(RayOrigin, RayOrigin + RayDirection * 10000.0f, PlaneOrigin, PlaneNormal);
+
+	DraggedFuse->SetWorldLocation(MousePosition);
+}
+
+void AGeneratorMinigame::OnLeftClickCompleted()
+{
+	if (!IsDragging)
+		return;
+
+	UPrimitiveComponent* HitComponent = GetHitComponent();
+
+	if (HitComponent == FuseMesh1 && Fuse1Blown)
+	{
+		Fuse1Blown = false;
+
+		FuseMesh1->SetVisibility(false);
+	}
+	else if (HitComponent == FuseMesh2 && Fuse2Blown)
+	{
+		Fuse2Blown = false;
+
+		FuseMesh2->SetVisibility(false);
+	}
+
+	if (IsValid(DraggedFuse))
+	{
+		DraggedFuse->DestroyComponent();
+		DraggedFuse = nullptr;
+	}
+
+	IsDragging = false;
+}
+
 void AGeneratorMinigame::OnLeftClickGeneratorButton()
 {
+	if (Fuse1Blown || Fuse2Blown)
+		return;
+
 	if (!GeneratorButton->PressedButton())
 		return;
 
@@ -87,8 +209,53 @@ void AGeneratorMinigame::OnLeftClickGeneratorButton()
 		ResolveGame();
 }
 
+void AGeneratorMinigame::StartGame()
+{
+	if (FMath::RandBool())
+	{
+		//Change this later to reflect new blown fuse mesh
+		FuseMesh1->SetVisibility(true);
+		FuseMesh2->SetVisibility(true);
+
+		Fuse1Blown = true;
+		Fuse2Blown = true;
+
+	}
+	else
+	{
+		if (FMath::RandBool())
+		{
+			//Change this later to reflect new blown fuse mesh
+			FuseMesh1->SetVisibility(true);
+			Fuse1Blown = true;
+		}
+		else
+		{
+			//Change this later to reflect new blown fuse mesh
+			FuseMesh2->SetVisibility(true);
+			Fuse2Blown = true;
+		}
+	}
+}
+
 void AGeneratorMinigame::ResolveGame()
 {
 	MinigameSubsystem->SetIsAptMinigameActive(false);
 	MinigameSubsystem->ResetActiveAptMinigame();
+}
+
+UPrimitiveComponent* AGeneratorMinigame::GetHitComponent()
+{
+	FVector RayOrigin;
+	FVector RayDirection;
+
+	if (!PC->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+		return nullptr;
+
+	FVector TraceEnd = RayOrigin + (RayDirection * 10000.0f);
+	FHitResult Hit;
+
+	PC->GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility);
+
+	return Hit.GetComponent();
 }

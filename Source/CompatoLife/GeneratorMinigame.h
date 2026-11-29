@@ -28,7 +28,22 @@ public:
 	void OnLeftClickGeneratorButton();
 
 	UFUNCTION()
+	void StartGame();
+
+	UFUNCTION()
 	void ResolveGame();
+
+	UFUNCTION()
+	UPrimitiveComponent* GetHitComponent();
+
+	UFUNCTION()
+	void OnLeftClickStarted();
+
+	UFUNCTION()
+	void OnLeftClickCompleted();
+
+	UFUNCTION()
+	void DragFuse();
 
 protected:
 	// Called when the game starts or when spawned
@@ -47,14 +62,17 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> GaugeMesh;
 
-	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	//TObjectPtr<UStaticMeshComponent> PanelMesh;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> PanelMesh;
 
-	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	//TObjectPtr<UStaticMeshComponent> FuseMesh1;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> FuseMesh1;
 
-	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	//TObjectPtr<UStaticMeshComponent> FuseMesh2;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> FuseMesh2;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> InfFuseMesh;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -89,6 +107,24 @@ protected:
 
 	UPROPERTY()
 	float CurrentRotation;
+
+	UPROPERTY()
+	bool Fuse1Blown = false;
+
+	UPROPERTY()
+	bool Fuse2Blown = false;
+
+	UPROPERTY()
+	bool IsDragging = false;
+
+	UPROPERTY()
+	APlayerController* PC;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Input")
+	TObjectPtr<UInputAction> IA_LeftClick;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> DraggedFuse = nullptr;
 
 public:	
 	// Called every frame
