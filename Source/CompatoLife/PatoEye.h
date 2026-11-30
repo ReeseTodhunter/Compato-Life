@@ -45,10 +45,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Timer")
 	FVector2D MinMaxRandomTimer = FVector2D(1.0f, 5.0f);
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category = "Pato")
 	APato* PatoRef;
 
-	UPROPERTY()
+	UPROPERTY(EditAnywhere, Category = "Pato")
 	UMaterialInstanceDynamic* EyeMat;
 
 	UPROPERTY()

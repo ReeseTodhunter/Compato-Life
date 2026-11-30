@@ -74,6 +74,8 @@ void APato::BeginPlay()
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APato::StartDragging);
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APato::StopDragging);
 	}
+
+	PatoEye->Setup();
 }
 
 // Called every frame
