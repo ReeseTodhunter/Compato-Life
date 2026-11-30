@@ -40,16 +40,16 @@ public:
 	void UpdateNeeds(float DeltaTime);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	void DecayNeed(float DeltaTime, EPatoNeed Need, float DecayRate);
+	void DecayNeed(float DeltaTime, EPatoNeed Need);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	void SetNeed(EPatoNeed Need, float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	float GetNeed(EPatoNeed Need) const;
+	float GetNeedAmount(EPatoNeed Need) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	TMap<EPatoNeed, float> GetNeeds() const;
+	TMap<EPatoNeed, float> GetNeedAmounts() const;
 
 protected:
 	// Called when the game starts

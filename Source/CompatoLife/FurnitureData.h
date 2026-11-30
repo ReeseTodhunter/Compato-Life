@@ -36,7 +36,7 @@ public:
 	UAnimSequence* GetInteractionAnimation() const { return InteractionAnimation; }
 
 	UFUNCTION(BlueprintPure, Category = "Furniture")
-	float GetCashAmountGain() const { return CashAmountGain; }
+	float GetFurnitureScore() const { return FurnitureScore; }
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -58,5 +58,5 @@ public:
 	TObjectPtr<UAnimSequence> InteractionAnimation = nullptr;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
-	float CashAmountGain = 0.0f;
+	int32 FurnitureScore = 0.0f;
 };

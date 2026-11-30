@@ -62,7 +62,7 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 	InteractionAnimation = Furniture->GetInteractionAnimation();
 
 	//Update the amount of cash gained for running an interaction
-	CashAmountGain = Furniture->GetCashAmountGain();
+	FurnitureScore = Furniture->GetFurnitureScore();
 }
 
 EFurnitureType AFurniture::GetFurnitureType() const

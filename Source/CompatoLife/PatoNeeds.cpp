@@ -27,6 +27,11 @@ void UPatoNeeds::BeginPlay()
 	NeedAmounts.Add(EPatoNeed::Boredom, MAX_NEED);
 	NeedAmounts.Add(EPatoNeed::Social, MAX_NEED);
 	NeedAmounts.Add(EPatoNeed::Energy, MAX_NEED);
+
+	DecayRates.Add(EPatoNeed::Hunger, 1);
+	DecayRates.Add(EPatoNeed::Boredom, 1);
+	DecayRates.Add(EPatoNeed::Social, 1);
+	DecayRates.Add(EPatoNeed::Energy, 1);
 }
 
 
@@ -34,8 +39,6 @@ void UPatoNeeds::BeginPlay()
 void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
 }
 
 void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block)
@@ -45,25 +48,42 @@ void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block)
 
 void UPatoNeeds::UpdateNeeds(float DeltaTime) 
 {
-
+	DecayNeed(DeltaTime, EPatoNeed::Hunger);
+	DecayNeed(DeltaTime, EPatoNeed::Boredom);
+	DecayNeed(DeltaTime, EPatoNeed::Social);
+	DecayNeed(DeltaTime, EPatoNeed::Energy);
 }
 
-void UPatoNeeds::DecayNeed(float DeltaTime, EPatoNeed Need, float DecayRate = 1)
+void UPatoNeeds::DecayNeed(float DeltaTime, EPatoNeed Need)
 {
-
+	if (NeedAmounts.Contains(Need) && DecayRates.Contains(Need))
+	{
+		if (NeedAmounts[Need] > 0)
+		{
+			NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime);
+		}
+	}
 }
 
 void UPatoNeeds::SetNeed(EPatoNeed Need, float Amount)
 {
-
+	if (NeedAmounts.Contains(Need))
+	{
+		NeedAmounts[Need] = Amount;
+	}
 }
 
-float UPatoNeeds::GetNeed(EPatoNeed Need) const
+float UPatoNeeds::GetNeedAmount(EPatoNeed Need) const
 {
-	return 0;
+	if (!NeedAmounts.Contains(Need))
+	{
+		return 0;
+	}
+
+	return NeedAmounts[Need];
 }
 
-TMap<EPatoNeed, float> UPatoNeeds::GetNeeds() const
+TMap<EPatoNeed, float> UPatoNeeds::GetNeedAmounts() const
 {
 	return NeedAmounts;
 }

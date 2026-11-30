@@ -66,7 +66,7 @@ protected:
 	TObjectPtr <UAnimSequence> InteractionAnimation;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
-	float CashAmountGain;
+	int32 FurnitureScore;
 
 public:	
 	// Called every frame
