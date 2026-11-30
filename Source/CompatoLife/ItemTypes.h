@@ -28,7 +28,7 @@ enum class EFurnitureType : uint8
 	Bed,
 	Chair,
 	Mirror,
-	Drawer,
+	TVSet,
 	Box
 };
 
