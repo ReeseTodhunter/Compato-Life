@@ -3,6 +3,9 @@
 
 #include "PatoNeeds.h"
 
+#include "Block.h"
+#include "ST_PatoStats.h"
+
 // Sets default values for this component's properties
 UPatoNeeds::UPatoNeeds()
 {
@@ -35,3 +38,32 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 	// ...
 }
 
+void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block)
+{
+
+}
+
+void UPatoNeeds::UpdateNeeds(float DeltaTime) 
+{
+
+}
+
+void UPatoNeeds::DecayNeed(float DeltaTime, EPatoNeed Need, float DecayRate = 1)
+{
+
+}
+
+void UPatoNeeds::SetNeed(EPatoNeed Need, float Amount)
+{
+
+}
+
+float UPatoNeeds::GetNeed(EPatoNeed Need) const
+{
+	return 0;
+}
+
+TMap<EPatoNeed, float> UPatoNeeds::GetNeeds() const
+{
+	return NeedAmounts;
+}

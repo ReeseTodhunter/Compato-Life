@@ -4,9 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "ItemTypes.h"
+
 #include "PatoNeeds.generated.h"
 
-class EFurnitureType;
+struct FST_PatoStats;
+class ABlock;
 
 UENUM(BlueprintType)
 enum class EPatoNeed : uint8
@@ -31,10 +34,13 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	void CalculateNeeds(float DeltaTime);
+	void CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	void UpdateNeeds(float DeltaTime);
+
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
+	void DecayNeed(float DeltaTime, EPatoNeed Need, float DecayRate);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	void SetNeed(EPatoNeed Need, float Amount);
@@ -53,13 +59,13 @@ protected:
 	//======================Variable Declaration==========================
 	//====================================================================
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
-	const float MAX_NEED = 100;
+	float MAX_NEED = 100;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
 	TMap<EPatoNeed, float> NeedAmounts;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
-	TMap<EPatoNeed, float> DecayAmounts;
+	TMap<EPatoNeed, float> DecayRates;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
 	TMap<EPatoNeed, EFurnitureType> FurnitureTypeForNeed;
