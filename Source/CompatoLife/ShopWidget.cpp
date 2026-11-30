@@ -19,7 +19,8 @@ void UShopWidget::NativeConstruct()
     ShopButton->OnClicked.AddDynamic(this, &UShopWidget::OnShopButtonClicked);
     FurnitureTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFurnitureTabButtonClicked);
     FoodTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFoodTabButtonClicked);
-
+    
+    OnFurnitureTabButtonClicked();
     ClosShop();
 }
 
