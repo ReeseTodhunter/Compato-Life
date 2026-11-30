@@ -72,13 +72,20 @@ void APlayerPawn::BeginPlay()
 void APlayerPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	OnHover();
+	
+	if (!IsBlockSelected)
+		OnHover();
 
 	if (IsDragging)
 	{
 		DragCamera();
 		return;
+	}
+
+	if (IsBlockSelected)
+	{
+		if (ABlock* PrevBlock = Cast<ABlock>(PrevActor))
+			PrevBlock->EndHover();
 	}
 }
 
@@ -198,6 +205,7 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 	NewLocation.X += Input.X * MovementSpeed;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
 
+	IsBlockSelected = false;
 	SetActorLocation(NewLocation);
 }
 
@@ -220,6 +228,7 @@ void APlayerPawn::DragCamera()
 	NewLocation.X += DeltaX;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1500.0f, 1500.0f);
 
+	IsBlockSelected = false;
 	SetActorLocation(NewLocation);
 }
 

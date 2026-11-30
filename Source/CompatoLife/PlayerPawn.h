@@ -49,6 +49,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		void DragCamera();
 
 		UFUNCTION()
+		void SetIsBlockSelected(bool Selected) { IsBlockSelected = Selected; };
+
+		UFUNCTION()
 		void OpenShop(AActor* ShopActor);
 
 		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")

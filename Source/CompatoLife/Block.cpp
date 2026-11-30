@@ -2,6 +2,7 @@
 
 #include "Block.h"
 
+#include "PlayerPawn.h"
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
@@ -240,8 +241,8 @@ void ABlock::SetActiveMinigame(EMinigameType Minigame)
 
 bool ABlock::StartRandomMinigame()
 {
-	//bool rand = FMath::RandBool();
-	bool rand = false;
+	bool rand = FMath::RandBool();
+	//bool rand = false;
 	if (rand)
 	{
 		if (Breaker->StartGame(Pato))
@@ -272,11 +273,20 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
+	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
+		return;
+
 	//This is here so that when zooming in on trashminigame u dont clip thru the block status and still retain status when exited
 	if (CurrentBlockStatus == EBlockStatus::Minigame && ActiveMinigame == EMinigameType::BlockTrash)
 		ToggleBlockStatus();
 
 	MG->SetIsMinigameZoomedIn(false);
+
+	APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
+
+	if (IsValid(Pawn))
+		Pawn->SetIsBlockSelected(true);
+
 
 	if (BackButtonWidget)
 	{
@@ -308,6 +318,11 @@ void ABlock::MinigameZoom(FVector ZoomLocation)
 		return;
 
 	MG->SetIsMinigameZoomedIn(true);
+	
+	APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
+
+	if (IsValid(Pawn))
+		Pawn->SetIsBlockSelected(true);
 
 	FVector Offset;
 
