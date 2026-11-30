@@ -308,6 +308,7 @@ void ABlock::ExitMinigame()
 	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive())
 	{
 		CurrentBlockStatus = EBlockStatus::None;
+		ActiveMinigame = EMinigameType::None;
 		ToggleBlockStatus();
 	}
 }
