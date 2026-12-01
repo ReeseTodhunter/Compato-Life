@@ -103,7 +103,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		float PanSpeed = 15.0f;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Movement")
-		FIntPoint MinMaxPanSpeed = FIntPoint(5, 35);
+		FIntPoint MinMaxPanSpeed = FIntPoint(15, 35);
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Position")
 		FVector OldWorldPos;
