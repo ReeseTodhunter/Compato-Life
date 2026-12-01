@@ -4,6 +4,7 @@
 #include "MainMenuWidget.h"
 
 #include "LevelManager.h"
+#include "SaveMenu.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Components/Button.h"
@@ -20,28 +21,40 @@ void UMainMenuWidget::NativeConstruct()
 
 void UMainMenuWidget::OnNewGameButtonClicked()
 {
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
+	if (!IsValid(LM))
+		return;
+
+	LM->StartNewGame();
+
+	FName LevelName = FName(*UGameplayStatics::GetCurrentLevelName(GetWorld(), true));
+
+	UGameplayStatics::SetGamePaused(GetWorld(), false);
+
+	RemoveFromParent();
+
+	//Reload current level
+	UGameplayStatics::OpenLevel(GetWorld(), LevelName);
 }
 
 void UMainMenuWidget::OnLoadGameButtonClicked()
 {
-    ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
-
-    if (!IsValid(LM))
+    if (!SaveMenuClass)
         return;
 
-    if (!LM->LoadGame())
-    {
-        UE_LOG(LogTemp, Warning, TEXT("No save game found!"));
-        return;
-    }
+    USaveMenu* SaveMenu = CreateWidget<USaveMenu>(GetOwningPlayer(), SaveMenuClass);
 
-    if (GameplayLevelName.IsNone())
+    if (!IsValid(SaveMenu))
         return;
 
-    UGameplayStatics::OpenLevel(this, GameplayLevelName);
+	FName LevelName(*UGameplayStatics::GetCurrentLevelName(this, true));
+	SaveMenu->InitializeMenu(ESaveMenuMode::Load, LevelName, this);
+
+    SetVisibility(ESlateVisibility::Collapsed);
+
+    SaveMenu->AddToViewport(101);
 }
-
 
 void UMainMenuWidget::OnOptionsButtonClicked()
 {

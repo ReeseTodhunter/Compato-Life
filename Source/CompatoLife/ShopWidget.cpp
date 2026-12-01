@@ -3,13 +3,17 @@
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
+
+#include "LevelManager.h"
 #include "ItemDefinition.h"
 #include "PlayerPawn.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/Button.h"
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
+#include "Engine/GameInstance.h"
 
 void UShopWidget::NativeConstruct()
 {
@@ -35,8 +39,12 @@ void UShopWidget::OnFurnitureTabButtonClicked()
 
     ShopWrapBox->ClearChildren();
 
+    ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
     for (UItemDefinition* Item : FurnitureItems)
     {
+        if (!IsValid(Item) || (IsValid(LM) && LM->PurchasedFurniture.Contains(TSoftObjectPtr<UItemDefinition>(Item))))
+            continue;
         UShopItemWidget* ItemWidget = CreateWidget<UShopItemWidget>(this, ButtonWidgetClass);
 
         ItemWidget->InitializeShopItemWidget(Item, this);
@@ -63,6 +71,13 @@ void UShopWidget::OnFoodTabButtonClicked()
 
 void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)
 {
+    if (!IsValid(ItemToRemove))
+        return;
+
+    ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+    if (IsValid(LM))
+        LM->PurchasedFurniture.AddUnique(TSoftObjectPtr<UItemDefinition>(ItemToRemove));
+
     FurnitureItems.Remove(ItemToRemove);
 }
 

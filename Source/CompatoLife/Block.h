@@ -22,6 +22,8 @@ class UFurnitureData;
 class AFurniture;
 class URent;
 
+struct FSavedBlock;
+
 //Setup enum
 UENUM(BlueprintType)
 enum class EMinigameType : uint8
@@ -186,8 +188,11 @@ public:
 	UFUNCTION()
 	void SetRentTimer(float Timer);
 
-	UFUNCTION()
-	void RestoreSavedData(int32 SavedID, bool SavedIsOwned, EBlockStatus SavedStatus, bool SavedStatusActive, EMinigameType SavedMinigame, float SavedTimeTillMinigame, float SavedRentTimer);
+	//UFUNCTION()
+	void SaveFurnitureData(FSavedBlock& SavedBlock) const;
+
+	//UFUNCTION()
+	void RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, bool HasGeneratorOutage);
 
 protected:
 	// Called when the game starts or when spawned
@@ -289,7 +294,7 @@ protected:
 	TMap<EMinigameType, FVector> CameraOffset;
 
 	UPROPERTY()
-	EMinigameType ActiveMinigame;
+	EMinigameType ActiveMinigame = EMinigameType::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block|Minigame")
 	bool SelfMinigameViewActive = false;

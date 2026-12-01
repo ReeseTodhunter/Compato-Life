@@ -10,6 +10,7 @@
 //Forward Declarations
 class UMinigameSubsystem;
 class AGeneratorButton;
+class UCompatoSaveGame;
 
 UCLASS()
 class COMPATOLIFE_API AGeneratorMinigame : public AActor
@@ -44,6 +45,12 @@ public:
 
 	UFUNCTION()
 	void DragFuse();
+
+	UFUNCTION()
+	void GeneratorSaveData(UCompatoSaveGame* Save) const;
+	
+	UFUNCTION()
+	void InitializeGenerator(UCompatoSaveGame* Save);
 
 protected:
 	// Called when the game starts or when spawned

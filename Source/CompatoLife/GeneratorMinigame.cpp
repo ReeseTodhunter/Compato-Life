@@ -5,6 +5,8 @@
 #include "GeneratorButton.h"
 
 #include "MinigameSubsystem.h"
+#include "CompatoSaveGame.h"
+#include "LevelManager.h"
 
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -81,6 +83,57 @@ void AGeneratorMinigame::BeginPlay()
 
 	FuseMesh1->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	FuseMesh2->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+
+	SetActorTickEnabled(false);
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+	if (IsValid(LM) && LM->IsGameplayStarted)
+		LM->RegisterGameplayActor(this);
+}
+
+void AGeneratorMinigame::GeneratorSaveData(UCompatoSaveGame* Save) const
+{
+	if (!IsValid(Save) || !IsValid(MinigameSubsystem))
+		return;
+
+	FSavedGenerator& Data = Save->SavedGenerator;
+	Data.CurrentTick = CurrentTick;
+	Data.Fuse1Blown = Fuse1Blown;
+	Data.Fuse2Blown = Fuse2Blown;
+	Data.IsActive = MinigameSubsystem->GetIsAptMinigameActive()
+		&& MinigameSubsystem->GetActiveAptMinigame() == EAptMinigameType::Generator;
+}
+
+void AGeneratorMinigame::InitializeGenerator(UCompatoSaveGame* Save)
+{
+	// Every reload starts in the building view
+	MinigameSubsystem->SetIsMinigameZoomedIn(false);
+	MinigameSubsystem->SetIsAptMinigameActive(false);
+	MinigameSubsystem->ResetActiveAptMinigame();
+
+	CurrentTick = GeneratorTickSize;
+	Fuse1Blown = false;
+	Fuse2Blown = false;
+	IsDragging = false;
+
+	if (IsValid(Save) && Save->SaveVersion >= 2)
+	{
+		const FSavedGenerator& Data = Save->SavedGenerator;
+		CurrentTick = FMath::Clamp(Data.CurrentTick, 0.0f, GeneratorTickSize);
+		Fuse1Blown = Data.Fuse1Blown;
+		Fuse2Blown = Data.Fuse2Blown;
+
+		if (Data.IsActive)
+			MinigameSubsystem->StartGroupMinigame(EAptMinigameType::Generator);
+	}
+
+	FuseMesh1->SetVisibility(Fuse1Blown);
+	FuseMesh2->SetVisibility(Fuse2Blown);
+
+	float Alpha = GeneratorTickSize > 0.0f ? CurrentTick / GeneratorTickSize : 0.0f;
+	CurrentRotation = FMath::Lerp(MaxGaugeRotation.Y, DefaultGaugeRotation.Y, Alpha);
+	GaugeMesh->SetRelativeRotation(FRotator(CurrentRotation, 180.0f, 0.0f));
+
+	SetActorTickEnabled(GeneratorTickSize > 0.0f);
 }
 
 // Called every frame
@@ -199,7 +252,7 @@ void AGeneratorMinigame::OnLeftClickGeneratorButton()
 	if (Fuse1Blown || Fuse2Blown)
 		return;
 
-	if (!GeneratorButton->PressedButton())
+	if (!IsValid(GeneratorButton) || !GeneratorButton->PressedButton())
 		return;
 
 	CurrentTick += TickRate;

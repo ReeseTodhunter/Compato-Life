@@ -419,6 +419,12 @@ void APato::UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain)
 	}
 }
 
+void APato::SetSavedChemistry(APato* Pato, int32 Chemistry)
+{
+	if (IsValid(Pato))
+		PatoTraits.Chemistry.Add(Pato, Chemistry);
+}
+
 int32 APato::CalculateCompatibilityWithPato(const APato* OtherPato) const
 {
 	if (!IsValid(OtherPato) || OtherPato == this)

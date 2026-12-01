@@ -1,0 +1,74 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "PauseMenu.h"
+
+#include "SaveMenu.h"
+#include "PlayerPawn.h"
+
+#include "Components/Button.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+
+void UPauseMenu::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	PC = GetOwningPlayer();
+
+	//Bind pause menu buttons
+	ResumeButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnResumeClicked);
+	SaveButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnSaveClicked);
+	LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
+}
+
+void UPauseMenu::OnResumeClicked()
+{
+	if (!IsValid(PC))
+		return;
+
+	UGameplayStatics::SetGamePaused(GetWorld(), false);
+
+	//Restore gameplay UI
+	if (APlayerPawn* Player = Cast<APlayerPawn>(PC->GetPawn()))
+		Player->RestoreGameplayUI();
+
+	//Restore player input
+	FInputModeGameAndUI InputMode;
+	InputMode.SetHideCursorDuringCapture(false);
+
+	PC->SetInputMode(InputMode);
+	PC->bShowMouseCursor = true;
+
+	RemoveFromParent();
+}
+
+void UPauseMenu::OnSaveClicked()
+{
+	OpenSaveMenu(ESaveMenuMode::Save);
+}
+
+void UPauseMenu::OnLoadClicked()
+{
+	OpenSaveMenu(ESaveMenuMode::Load);
+}
+
+void UPauseMenu::OpenSaveMenu(ESaveMenuMode Mode)
+{
+	if (!IsValid(PC) || !SaveMenuClass)
+		return;
+
+	USaveMenu* SaveMenu = CreateWidget<USaveMenu>(PC, SaveMenuClass);
+
+	if (!IsValid(SaveMenu))
+		return;
+
+	FName LevelName = FName(*UGameplayStatics::GetCurrentLevelName(GetWorld(), true));
+
+	//Setup save menu
+	SaveMenu->InitializeMenu(Mode, LevelName, this);
+
+	SetVisibility(ESlateVisibility::Collapsed);
+
+	SaveMenu->AddToViewport(101);
+}

@@ -73,6 +73,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Stats")
 	void UpdatePatoChemistry(APato* Pato, const int32 ChemistryGain);
 
+	UFUNCTION()
+	void SetSavedChemistry(APato* Pato, int32 Chemistry);
+
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawning")
 	void SetHomeBlock(ABlock* Block);
 

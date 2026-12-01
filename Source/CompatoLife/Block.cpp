@@ -14,6 +14,7 @@
 #include "Furniture.h"
 #include "Rent.h"
 
+#include "CompatoSaveGame.h"
 #include "LevelManager.h"
 #include "MinigameSubsystem.h"
 
@@ -273,7 +274,7 @@ bool ABlock::StartRandomMinigame()
 
 void ABlock::ExitMinigame()
 {
-	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
+	if (!IsValid(PC) || !IsValid(PC->GetPawn()))
 		return;
 
 	//This is here so that when zooming in on trashminigame u dont clip thru the block status and still retain status when exited
@@ -303,7 +304,7 @@ void ABlock::ExitMinigame()
 			PC->GetPawn()->SetActorLocation(OldPos);
 	}
 
-	SetSelfMinigameViewActive(false);
+	SelfMinigameViewActive = false;
 
 	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive())
 	{
@@ -315,11 +316,12 @@ void ABlock::ExitMinigame()
 
 void ABlock::MinigameZoom(FVector ZoomLocation)
 {
-	if (!IsValid(PC) && !IsValid(PC->GetPawn()))
+	if (!IsValid(PC) || !IsValid(PC->GetPawn()))
 		return;
 
 	MG->SetIsMinigameZoomedIn(true);
-	
+	SelfMinigameViewActive = true;
+
 	APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
 
 	if (IsValid(Pawn))
@@ -818,16 +820,67 @@ void ABlock::SetRentTimer(float Timer)
 	RentComponent->SetRentTimer(Timer);
 }
 
-void ABlock::RestoreSavedData(int32 SavedID, bool SavedIsOwned, EBlockStatus SavedStatus, bool SavedStatusActive, EMinigameType SavedMinigame, float SavedTimeTillMinigame, float SavedRentTimer)
+void ABlock::SaveFurnitureData(FSavedBlock& SavedBlock) const
 {
-	BlockID = SavedID;
-	IsOwned = SavedIsOwned;
-	ActiveMinigame = SavedMinigame;
-	TimeTillMinigame = SavedTimeTillMinigame;
-	SetRentTimer(SavedRentTimer);
+	SavedBlock.LightIsOn = GetLightOn();
+	SavedBlock.FurnitureSlots.SetNum(Furniture.Num());
 
-	UpdateBlockStatusMesh(SavedStatus);
+	for (int32 i = 0; i < Furniture.Num(); ++i)
+	{
+		if (IsValid(Furniture[i]))
+			SavedBlock.FurnitureSlots[i] = Furniture[i]->GetFurnitureData();
+	}
+}
 
-	BlockStatusActive = SavedStatusActive;
-	BlockStatusMesh->SetVisibility(SavedStatusActive);
+void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, bool HasGeneratorOutage)
+{
+	BlockID = SavedBlock.BlockID;
+	IsOwned = SavedBlock.IsOwned;
+	TimeTillMinigame = SavedBlock.TimeTillMinigame;
+	SetRentTimer(SavedBlock.RentTimer);
+
+	if (SaveVersion >= 2)
+	{
+		for (int32 i = 0; i < SavedBlock.FurnitureSlots.Num(); ++i)
+		{
+			if (!Furniture.IsValidIndex(i) || !IsValid(Furniture[i]) || SavedBlock.FurnitureSlots[i].IsNull())
+				continue;
+
+			UFurnitureData* Data = SavedBlock.FurnitureSlots[i].LoadSynchronous();
+			if (IsValid(Data))
+				Furniture[i]->SetFurniture(Data);
+			else
+				UE_LOG(LogTemp, Warning, TEXT("Block %d: furniture asset missing in slot %d"), BlockID, i);
+		}
+	}
+	else if (IsOwned)
+	{
+		for (UFurnitureData* Data : DefaultFurniture)
+			AddFurniture(Data);
+	}
+
+	SetLightOn(SaveVersion >= 2 ? SavedBlock.LightIsOn : IsOwned);
+
+	EBlockStatus Status = SavedBlock.CurrentBlockStatus;
+	bool ShowStatus = SavedBlock.BlockStatusActive;
+	ActiveMinigame = EMinigameType::None;
+	SelfMinigameViewActive = false;
+
+	// Local games reopen as a prompt. Their switch sequences and trash actors are not saved.
+	if (SavedBlock.ActiveMinigame == EMinigameType::AptGenerator || SavedBlock.ActiveMinigame == EMinigameType::AptDumpster)
+	{
+		if (SavedBlock.ActiveMinigame == EMinigameType::AptGenerator && HasGeneratorOutage)
+		{
+			ActiveMinigame = EMinigameType::AptGenerator;
+		}
+		else if (Status == EBlockStatus::Minigame)
+		{
+			Status = EBlockStatus::None;
+			ShowStatus = false;
+		}
+	}
+
+	UpdateBlockStatusMesh(Status);
+	BlockStatusActive = ShowStatus;
+	BlockStatusMesh->SetVisibility(ShowStatus);
 }

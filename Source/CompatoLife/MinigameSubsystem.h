@@ -60,5 +60,5 @@ class COMPATOLIFE_API UMinigameSubsystem : public UGameInstanceSubsystem
 	bool IsAptMinigameActive = false;
 
 	UPROPERTY()
-	EAptMinigameType ActiveAptMinigame;
+	EAptMinigameType ActiveAptMinigame = EAptMinigameType::None;
 };

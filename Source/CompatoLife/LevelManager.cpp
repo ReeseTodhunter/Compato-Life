@@ -10,28 +10,156 @@
 #include "CompatoSaveGame.h"
 #include "GridManager.h"
 #include "PatoManager.h"
+#include "GeneratorMinigame.h"
+#include "TimerManager.h"
 
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
 void ULevelManager::StartGameplay(UInventory* PlayerInventory, TSubclassOf<UCashWidget> CashWidgetClassRef)
 {
-    if(IsValid(CashWidgetClassRef))
-        CashWidgetClass = CashWidgetClassRef;
+    if (!IsGameplayStarted || IsGameplayReady || !IsValid(PlayerInventory))
+        return;
 
     InventoryRef = PlayerInventory;
-    CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);
-    CashWidget->AddToViewport();
+    if (CashWidgetClassRef)
+        CashWidgetClass = CashWidgetClassRef;
 
-    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
+    TryStartGameplay();
 }
+
+//====================================================================
+void ULevelManager::RegisterGameplayActor(AActor* Actor)
+{
+    if (!IsGameplayStarted || IsGameplayReady || !IsValid(Actor))
+        return;
+
+    if (AGridManager* Grid = Cast<AGridManager>(Actor))
+        ReadyGrid = Grid;
+    else if (APatoManager* Patos = Cast<APatoManager>(Actor))
+    {
+        const bool FirstRegistration = ReadyPatos.Get() != Patos;
+        ReadyPatos = Patos;
+
+        if (FirstRegistration && CurrentSave == nullptr)
+            Patos->StartPatoQueue();
+    }
+    else if (AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(Actor))
+        ReadyGenerator = Generator;
+
+    TryStartGameplay();
+}
+
+bool ULevelManager::AreGameplayActorsReady() const
+{
+    UWorld* World = GetWorld();
+    return World && IsValid(InventoryRef) && InventoryRef->GetWorld() == World
+        && ReadyGrid.IsValid() && ReadyGrid->GetWorld() == World
+        && ReadyPatos.IsValid() && ReadyPatos->GetWorld() == World
+        && ReadyGenerator.IsValid() && ReadyGenerator->GetWorld() == World;
+}
+
+void ULevelManager::TryStartGameplay()
+{
+    if (!IsGameplayStarted || IsGameplayReady || IsStartQueued)
+        return;
+
+    if (!AreGameplayActorsReady())
+    {
+        UE_LOG(LogTemp, Display, TEXT("Waiting for gameplay: Inventory=%s Grid=%s Patos=%s Generator=%s"),
+            *GetNameSafe(InventoryRef.Get()), *GetNameSafe(ReadyGrid.Get()),
+            *GetNameSafe(ReadyPatos.Get()), *GetNameSafe(ReadyGenerator.Get()));
+        return;
+    }
+
+    IsStartQueued = true;
+    GetWorld()->GetTimerManager().SetTimerForNextTick(this, &ULevelManager::FinishGameplayStart);
+}
+
+void ULevelManager::FinishGameplayStart()
+{
+    if (!IsStartQueued || IsGameplayReady)
+        return;
+
+    if (!AreGameplayActorsReady())
+    {
+        IsStartQueued = false;
+        return;
+    }
+
+    UCompatoSaveGame* Save = CurrentSave.Get();
+    ReadyGenerator->InitializeGenerator(Save);
+    ReadyPatos->SetGridManager(ReadyGrid.Get());
+
+    if (IsValid(Save))
+        ReadyPatos->RestoreSavedPatos(Save);
+
+    if (IsValid(Save) && Save->SaveVersion >= 2)
+    {
+        InventoryRef->Items.Empty();
+        for (const FSavedItemStack& Stack : Save->SavedItems)
+        {
+            UItemDefinition* Definition = Stack.ItemDefinition.LoadSynchronous();
+            if (!IsValid(Definition) || Stack.Quantity <= 0)
+                continue;
+
+            FInventoryItem Item;
+            Item.ItemDefinition = Definition;
+            Item.IsConsumable = Definition->IsConsumable();
+            Item.Quantity = Stack.Quantity;
+            InventoryRef->Items.Add(Item);
+        }
+    }
+
+    CanSaveWorld = !IsValid(Save) || (ReadyGrid->GetListOfBlocks().Num() == Save->SavedBlocks.Num()
+        && ReadyPatos->GetPatoList().Num() == Save->SavedPatos.Num());
+    if (!CanSaveWorld)
+        UE_LOG(LogTemp, Error, TEXT("Room or resident count does not match the slot. Saving disabled for this load."));
+
+    if (IsValid(Save))
+        ReadyPatos->StartPatoQueue();
+
+    if (CashWidgetClass)
+        CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);
+
+    if (IsValid(CashWidget))
+    {
+        CashWidget->AddToViewport();
+        CashWidget->UpdateText(FText::AsNumber(CurrentCash));
+    }
+    else
+        UE_LOG(LogTemp, Error, TEXT("StartGameplay: no cash widget. Check CashWidgetClassRef."));
+
+    CurrentSave = nullptr;
+    IsStartQueued = false;
+    IsGameplayReady = true;
+    OnGameplayReady.Broadcast();
+}
+
+void ULevelManager::ResetGameplayStart()
+{
+    if (IsValid(CashWidget))
+        CashWidget->RemoveFromParent();
+
+    CashWidget = nullptr;
+    InventoryRef = nullptr;
+    ReadyGrid.Reset();
+    ReadyPatos.Reset();
+    ReadyGenerator.Reset();
+    IsGameplayReady = false;
+    IsStartQueued = false;
+    CanSaveWorld = false;
+}
+//====================================================================
 
 void ULevelManager::AddCash(int32 CashAmt)
 {
     CurrentCash += CashAmt;
     TotalEarnedCash += CashAmt;
 
-    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
+    if (IsValid(CashWidget))
+        CashWidget->UpdateText(FText::AsNumber(CurrentCash));
 
     if (CurrentLevelThreshold <= TotalEarnedCash)
     {
@@ -118,55 +246,118 @@ void ULevelManager::DropLootBox()
         SpawnedEgg->InitializeEgg(SelectedItem);
 }
 
-void ULevelManager::SaveGame()
+bool ULevelManager::SaveGame(int32 SlotIndex)
 {
-    CurrentSave = Cast<UCompatoSaveGame>(UGameplayStatics::CreateSaveGameObject(UCompatoSaveGame::StaticClass()));
+    if (!IsValidSlot(SlotIndex) || !IsGameplayReady || !CanSaveWorld || !AreGameplayActorsReady())
+        return false;
 
-    if (!IsValid(CurrentSave))
-        return;
+    const UWorld* World = GetWorld();
+    const auto InThisWorld = [World](const UObject* Object)
+        {
+            return World && IsValid(Object) && Object->GetWorld() == World;
+        };
 
-    CurrentSave->CurrentLevel = CurrentLevel;
-    CurrentSave->CurrentLevelThreshold = CurrentLevelThreshold;
-    CurrentSave->CurrentCash = CurrentCash;
-    CurrentSave->TotalEarnedCash = TotalEarnedCash;
+    UE_LOG(LogTemp, Warning,
+        TEXT("SaveCheck slot=%d Ready=%d CanSave=%d Inventory=%d Grid=%d Patos=%d Generator=%d"),
+        SlotIndex, IsGameplayReady, CanSaveWorld,
+        InThisWorld(InventoryRef.Get()), InThisWorld(ReadyGrid.Get()),
+        InThisWorld(ReadyPatos.Get()), InThisWorld(ReadyGenerator.Get()));
 
-    AGridManager* GridManager = Cast<AGridManager>(UGameplayStatics::GetActorOfClass(GetWorld(), AGridManager::StaticClass()));
+    UCompatoSaveGame* Save = Cast<UCompatoSaveGame>(UGameplayStatics::CreateSaveGameObject(UCompatoSaveGame::StaticClass()));
 
-    if (IsValid(GridManager))
-        GridManager->GridSaveData(CurrentSave);
+    if (!IsValid(Save))
+        return false;
 
-    APatoManager* PatoManager = Cast<APatoManager>(UGameplayStatics::GetActorOfClass(GetWorld(), APatoManager::StaticClass()));
+    Save->CurrentLevel = CurrentLevel;
+    Save->CurrentLevelThreshold = CurrentLevelThreshold;
+    Save->CurrentCash = CurrentCash;
+    Save->TotalEarnedCash = TotalEarnedCash;
 
-    if (IsValid(PatoManager))
-        PatoManager->PatoSaveData(CurrentSave);
+    ReadyGrid->GridSaveData(Save);
+    ReadyPatos->PatoSaveData(Save);
 
-    UGameplayStatics::SaveGameToSlot(CurrentSave, TEXT("CompatoSlot"), 0);
+    Save->SaveVersion = 2;
+    ReadyGenerator->GeneratorSaveData(Save);
+    Save->PurchasedFurniture = PurchasedFurniture;
+
+    for (const FInventoryItem& Item : InventoryRef->Items)
+    {
+        if (!IsValid(Item.ItemDefinition) || Item.Quantity <= 0)
+            continue;
+
+        FSavedItemStack Stack;
+        Stack.ItemDefinition = Item.ItemDefinition.Get();
+        Stack.Quantity = Item.Quantity;
+        Save->SavedItems.Add(Stack);
+    }
+
+    Save->LastSavedAt = FDateTime::UtcNow();
+
+    return UGameplayStatics::SaveGameToSlot(Save, GetSlotName(SlotIndex), 0);
 }
 
-bool ULevelManager::LoadGame()
+bool ULevelManager::LoadGame(int32 SlotIndex)
 {
-    if (!UGameplayStatics::DoesSaveGameExist(TEXT("CompatoSlot"), 0))
+    if (!DoesSlotExist(SlotIndex))
         return false;
 
-    CurrentSave = Cast<UCompatoSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("CompatoSlot"), 0));
+    UCompatoSaveGame* LoadedSave = Cast<UCompatoSaveGame>(UGameplayStatics::LoadGameFromSlot(GetSlotName(SlotIndex), 0));
 
-    if (!IsValid(CurrentSave))
+    if (!IsValid(LoadedSave) || LoadedSave->SaveVersion < 1 || LoadedSave->SaveVersion > 2 || LoadedSave->SavedBlocks.IsEmpty())
         return false;
+
+    ResetGameplayStart();
+    CurrentSave = LoadedSave;
+    PurchasedFurniture = LoadedSave->PurchasedFurniture;
 
     CurrentLevel = CurrentSave->CurrentLevel;
     CurrentLevelThreshold = CurrentSave->CurrentLevelThreshold;
     CurrentCash = CurrentSave->CurrentCash;
     TotalEarnedCash = CurrentSave->TotalEarnedCash;
 
+    IsGameplayStarted = true;
+
     return true;
 }
 
 void ULevelManager::StartNewGame()
 {
+    ResetGameplayStart();
+    CurrentSave = nullptr;
+    PurchasedFurniture.Empty();
+
     CurrentSave = nullptr;
 
     CurrentLevel = 1;
     CurrentLevelThreshold = 1000;
     CurrentCash = 0;
     TotalEarnedCash = 0;
+
+    IsGameplayStarted = true;
+}
+
+bool ULevelManager::DoesSlotExist(int32 SlotIndex) const
+{
+    if (!IsValidSlot(SlotIndex))
+        return false;
+
+    return UGameplayStatics::DoesSaveGameExist(GetSlotName(SlotIndex), 0);
+}
+
+bool ULevelManager::DeleteSave(int32 SlotIndex)
+{
+    if (!DoesSlotExist(SlotIndex))
+        return false;
+
+    return UGameplayStatics::DeleteGameInSlot(GetSlotName(SlotIndex), 0);
+}
+
+bool ULevelManager::IsValidSlot(int32 SlotIndex) const
+{
+    return SlotIndex >= 1 && SlotIndex <= 5;
+}
+
+FString ULevelManager::GetSlotName(int32 SlotIndex) const
+{
+    return FString::Printf(TEXT("CompatoSlot_%d"), SlotIndex);
 }

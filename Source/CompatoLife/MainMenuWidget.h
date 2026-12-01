@@ -7,6 +7,7 @@
 #include "MainMenuWidget.generated.h"
 
 // Forward Declarations
+class USaveMenu;
 class UButton;
 class UBorder;
 
@@ -33,6 +34,9 @@ class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
 		UFUNCTION()
 		void OnQuitButtonClicked();
 
+		UFUNCTION(BlueprintImplementableEvent, Category = "Menu")
+		void OpenLoadMenu();
+
 	protected:
 
 		virtual void NativeConstruct() override;
@@ -56,6 +60,9 @@ class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
 		UPROPERTY(meta = (BindWidget))
 		UBorder* MainMenuBorder;
 
-		UPROPERTY(EditDefaultsOnly, Category = "Menu")
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Menu")
 		FName GameplayLevelName;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Menu")
+		TSubclassOf<USaveMenu> SaveMenuClass;
 };

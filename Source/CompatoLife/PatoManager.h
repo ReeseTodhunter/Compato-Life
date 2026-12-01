@@ -88,6 +88,9 @@ public:
 	UFUNCTION()
 	void RestoreSavedPatos(UCompatoSaveGame* Save);
 
+	UFUNCTION()
+	void StartPatoQueue();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

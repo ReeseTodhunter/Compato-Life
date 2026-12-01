@@ -34,54 +34,64 @@ void AGridManager::BeginPlay()
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
-	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
-
-	UCompatoSaveGame* Save = IsValid(LM) ? LM->GetCurrentSave() : nullptr;
-
-	if (IsValid(Save) && !Save->SavedBlocks.IsEmpty())
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
 	{
-		RestoreSavedBlocks(Save);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &AGridManager::OnLeftClickStarted);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGridManager::OnLeftClickCompleted);
 	}
+
+	ULevelManager * LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+	const bool Playing = IsValid(LM) && LM->IsGameplayStarted;
+	UCompatoSaveGame* Save = Playing ? LM->GetCurrentSave() : nullptr;
+
+	const bool GridReady = InitializeBuilding(Save);
+
+	if (Playing && GridReady)
+	{
+		LM->RegisterGameplayActor(this);
+	}
+}
+
+bool AGridManager::InitializeBuilding(UCompatoSaveGame* Save)
+{
+	if (!BlockClass)
+		return false;
+
+	if (!IsValid(Save) && MinMaxGridWidth.X <= 0)
+		return false;
+
+	if (IsValid(Save))
+		RestoreSavedBlocks(Save);
 	else
 	{
-		for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
+		for (int32 X = 0; X < MinMaxGridWidth.X; ++X)
 		{
-			for (int32 j = 0; j < 4; ++j)
+			for (int32 Y = 0; Y < 4; ++Y)
 			{
-				AddBlockAtCell(FIntPoint(i, j));
+				AddBlockAtCell(FIntPoint(X, Y));
 			}
 		}
 
-		for (const auto& Pos : StartBlocks)
+		for (const FIntPoint& Pos : StartBlocks)
 		{
-			Blocks[Pos]->SetIsOwned(true, 500);
+			if (ABlock* Block = GetBlockAtPos(Pos))
+			{
+				Block->SetIsOwned(true, 500);
+			}
 		}
 	}
 
-	for (const auto& Block : Blocks)
+	for (const auto& Entry : Blocks)
 	{
-		if (IsValid(Block.Value))
+		if (IsValid(Entry.Value))
 		{
-			Block.Value->FindNeighbours();
+			Entry.Value->FindNeighbours();
 		}
 	}
 
-	if (IsValid(Save) && !Save->SavedPatos.IsEmpty())
-	{
-		APatoManager* PatoManager = Cast<APatoManager>(UGameplayStatics::GetActorOfClass(GetWorld(), APatoManager::StaticClass()));
+	const int32 Expected = IsValid(Save) ? Save->SavedBlocks.Num() : MinMaxGridWidth.X * 4;
 
-		if (IsValid(PatoManager))
-		{
-			PatoManager->SetGridManager(this);
-			PatoManager->RestoreSavedPatos(Save);
-		}
-	}
-
-	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent))
-	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started,this, &AGridManager::OnLeftClickStarted);
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &AGridManager::OnLeftClickCompleted);
-	}	
+	return Expected > 0 && Blocks.Num() == Expected;
 }
 
 // Called every frame
@@ -531,7 +541,7 @@ ABlock* AGridManager::GetBlockAtID(int32 ID)
 {
 	for (const TPair<FIntPoint, ABlock*>& Pair : Blocks)
 	{
-		if (Pair.Value->GetBlockID() == ID)
+		if (IsValid(Pair.Value) && Pair.Value->GetBlockID() == ID)
 			return Pair.Value;
 	}
 
@@ -544,6 +554,7 @@ void AGridManager::GridSaveData(UCompatoSaveGame* Save)
 		return;
 
 	Save->SavedBlocks.Empty();
+	Save->BlockCost = BlockCost;
 
 	for (const TPair<FIntPoint, ABlock*>& Pair : Blocks)
 	{
@@ -563,6 +574,7 @@ void AGridManager::GridSaveData(UCompatoSaveGame* Save)
 		SavedBlock.TimeTillMinigame = Block->GetTimeTillMinigame();
 		SavedBlock.RentTimer = Block->GetRentTimer();
 
+		Block->SaveFurnitureData(SavedBlock);
 		Save->SavedBlocks.Add(SavedBlock);
 	}
 }
@@ -572,17 +584,24 @@ void AGridManager::RestoreSavedBlocks(UCompatoSaveGame* Save)
 	if (!IsValid(Save))
 		return;
 
+	const bool HasGeneratorOutage = Save->SaveVersion >= 2 && Save->SavedGenerator.IsActive;
+	int32 HighestBlockID = INDEX_NONE;
+
 	for (const FSavedBlock& SavedBlock : Save->SavedBlocks)
 	{
 		AddBlockAtCell(SavedBlock.GridPos);
-
 		ABlock* Block = GetBlockAtPos(SavedBlock.GridPos);
-
 		if (!IsValid(Block))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not spawn saved block %d"), SavedBlock.BlockID);
 			continue;
+		}
 
-		Block->RestoreSavedData(SavedBlock.BlockID, SavedBlock.IsOwned, SavedBlock.CurrentBlockStatus, SavedBlock.BlockStatusActive, SavedBlock.ActiveMinigame, SavedBlock.TimeTillMinigame, SavedBlock.RentTimer);
-
-		NextBlockID = FMath::Max(NextBlockID, SavedBlock.BlockID + 1);
+		Block->RestoreSavedData(SavedBlock, Save->SaveVersion, HasGeneratorOutage);
+		HighestBlockID = FMath::Max(HighestBlockID, SavedBlock.BlockID);
 	}
+
+	NextBlockID = HighestBlockID + 1;
+	if (Save->SaveVersion >= 2)
+		BlockCost = Save->BlockCost;
 }

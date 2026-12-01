@@ -4,6 +4,8 @@
 
 #include "Block.h"
 #include "Pato.h"
+#include "FurnitureData.h"
+#include "ItemDefinition.h"
 
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
@@ -35,6 +37,12 @@ struct FSavedBlock
 
 	UPROPERTY(SaveGame)
 	float TimeTillMinigame = 0.0f;
+
+	UPROPERTY(SaveGame)
+	bool LightIsOn = false;
+
+	UPROPERTY(SaveGame)
+	TArray<TSoftObjectPtr<UFurnitureData>> FurnitureSlots;
 
 	UPROPERTY(SaveGame)
 	float RentTimer = 0.0f;
@@ -97,6 +105,36 @@ struct FSavedPato
 	int32 HomeBlockID = -1;
 };
 
+USTRUCT()
+struct FSavedGenerator
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	float CurrentTick = 0.0f;
+
+	UPROPERTY(SaveGame)
+	bool Fuse1Blown = false;
+
+	UPROPERTY(SaveGame)
+	bool Fuse2Blown = false;
+
+	UPROPERTY(SaveGame)
+	bool IsActive = false;
+};
+
+USTRUCT()
+struct FSavedItemStack
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	TSoftObjectPtr<UItemDefinition> ItemDefinition;
+
+	UPROPERTY(SaveGame)
+	int32 Quantity = 0;
+};
+
 UCLASS()
 class COMPATOLIFE_API UCompatoSaveGame : public USaveGame
 {
@@ -121,9 +159,27 @@ class COMPATOLIFE_API UCompatoSaveGame : public USaveGame
 		int32 TotalEarnedCash = 0;
 
 		UPROPERTY(SaveGame)
+		FSavedGenerator SavedGenerator;
+
+		UPROPERTY(SaveGame)
+		int32 BlockCost = 500;
+
+		UPROPERTY(SaveGame)
+		TArray<FSavedItemStack> SavedItems;
+
+		UPROPERTY(SaveGame)
+		TArray<TSoftObjectPtr<UItemDefinition>> PurchasedFurniture;
+
+		UPROPERTY(SaveGame)
 		TArray<FSavedBlock> SavedBlocks;
 
 		UPROPERTY(SaveGame)
 		TArray<FSavedPato> SavedPatos;
+
+		UPROPERTY(SaveGame)
+		FDateTime LastSavedAt;
+
+		UPROPERTY(SaveGame)
+		int32 SaveVersion = 1;
 
 };

@@ -7,8 +7,11 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "InputAction.h"
+#include "Components/SlateWrapperTypes.h"
+
 #include "MinigameSubsystem.h"
 #include "Inventory.h"
+
 #include "PlayerPawn.generated.h"
 
 //Forward Declaration
@@ -16,6 +19,8 @@ class UShopWidget;
 class ABlock;
 class APato;
 class AGeneratorButton;
+class UPauseMenu;
+class UUserWidget;
 
 UCLASS()
 class COMPATOLIFE_API APlayerPawn : public APawn
@@ -65,6 +70,15 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UFUNCTION()
 		void PlayCameraShake(float Scale);
+
+		UFUNCTION(BlueprintCallable, Category = "Pawn|Menu")
+		void OpenPauseMenu();
+
+		UFUNCTION()
+		void HideGameplayUI();
+
+		UFUNCTION()
+		void RestoreGameplayUI();
 
 	protected:
 		// Called when the game starts or when spawned
@@ -123,6 +137,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
 		TObjectPtr<UInputAction> IA_RightClick;
 
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
+		TObjectPtr<UInputAction> IA_Pause;
+
 		UPROPERTY()
 		bool IsBuildMode = false;
 
@@ -145,6 +162,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		TSubclassOf<UShopWidget> ShopWidgetClass;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<UPauseMenu> PauseMenuClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
 		TSubclassOf<ABlock> BlockClass;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
@@ -155,6 +175,12 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		UShopWidget* ShopWidget;
+
+		UPROPERTY()
+		UPauseMenu* PauseMenu;
+
+		UPROPERTY()
+		TMap<TObjectPtr<UUserWidget>, ESlateVisibility> GameplayUIStates;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|Material")
 		UMaterial* OverlayMaterial;

@@ -10,7 +10,7 @@ void UMinigameSubsystem::SetIsMinigameZoomedIn(bool Status)
 
 void UMinigameSubsystem::SetIsAptMinigameActive(bool Status)
 {
-	IsAptMinigameActive = false;
+	IsAptMinigameActive = Status;
 }
 
 void UMinigameSubsystem::StartGroupMinigame(EAptMinigameType MinigameType)

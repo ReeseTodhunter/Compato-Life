@@ -12,6 +12,11 @@
 class UInventory;
 class UCashWidget;
 class UCompatoSaveGame;
+class AGridManager;
+class APatoManager;
+class AGeneratorMinigame;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCompatoGameplayReady);
 
 UCLASS()
 class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
@@ -57,6 +62,18 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		UPROPERTY()
 		TObjectPtr<UCompatoSaveGame> CurrentSave = nullptr;
 
+		UPROPERTY(BlueprintReadOnly, Category = "Level")
+		bool IsGameplayStarted = false;
+
+		UPROPERTY(BlueprintReadOnly, Category = "Level")
+		bool IsGameplayReady = false;
+
+		UPROPERTY(BlueprintAssignable, Category = "Level")
+		FOnCompatoGameplayReady OnGameplayReady;
+
+		UPROPERTY()
+		TArray<TSoftObjectPtr<UItemDefinition>> PurchasedFurniture;
+
 		//====================================================================
 		//==========================Public functions==========================
 		//====================================================================
@@ -83,16 +100,59 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		void DropLootBox();
 
 		UFUNCTION(BlueprintCallable, Category = "Save")
-		void SaveGame();
+		bool SaveGame(int32 SlotIndex);
 
 		UFUNCTION(BlueprintCallable, Category = "Save")
-		bool LoadGame();
+		bool LoadGame(int32 SlotIndex);
+
+		UFUNCTION(BlueprintCallable, Category = "Save")
+		bool DoesSlotExist(int32 SlotIndex) const;
+
+		UFUNCTION(BlueprintCallable, Category = "Save")
+		bool DeleteSave(int32 SlotIndex);
 
 		UFUNCTION()
 		UCompatoSaveGame* GetCurrentSave() const { return CurrentSave; }
 
-		UFUNCTION()
+		UFUNCTION(BlueprintCallable, Category = "Save")
 		void StartNewGame();
 
+		UFUNCTION()
+		void RegisterGameplayActor(AActor* Actor);
+
+	private:
+
+		UFUNCTION()
+		bool IsValidSlot(int32 SlotIndex) const;
+
+		UFUNCTION()
+		FString GetSlotName(int32 SlotIndex) const;
+
+		UPROPERTY()
+		TWeakObjectPtr<AGridManager> ReadyGrid;
+		
+		UPROPERTY()
+		TWeakObjectPtr<APatoManager> ReadyPatos;
+		
+		UPROPERTY()
+		TWeakObjectPtr<AGeneratorMinigame> ReadyGenerator;
+		
+		UPROPERTY()
+		bool IsStartQueued = false;
+		
+		UPROPERTY()
+		bool CanSaveWorld = false;
+
+		UFUNCTION()
+		void ResetGameplayStart();
+
+		UFUNCTION()
+		void TryStartGameplay();
+
+		UFUNCTION()
+		void FinishGameplayStart();
+
+		UFUNCTION()
+		bool AreGameplayActorsReady() const;
 
 };

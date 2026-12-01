@@ -33,6 +33,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	EFurnitureType GetFurnitureType() const;
 
+	UFurnitureData* GetFurnitureData() const { return FurnitureData.Get(); };
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

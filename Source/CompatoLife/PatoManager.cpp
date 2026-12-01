@@ -14,6 +14,13 @@
 #include "Block.h"
 #include"GridManager.h"
 
+#include "LevelManager.h"
+#include "WaypointComponent.h"
+
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+
 
 // Sets default values
 APatoManager::APatoManager()
@@ -27,9 +34,11 @@ void APatoManager::BeginPlay()
 {
 	Super::BeginPlay();
 
-	SpawnPatoAndJoinQueue();
-	PatoSpawnTimer = FMath::RandRange(MinMaxRandomSpawnTimer.X, MinMaxRandomSpawnTimer.Y);
-	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
+	SetActorTickEnabled(false);
+
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+	if (IsValid(LM) && LM->IsGameplayStarted)
+		LM->RegisterGameplayActor(this);
 }
 
 // Called every frame
@@ -49,6 +58,13 @@ void APatoManager::Tick(float DeltaTime)
 		else
 			PatoLeaveTimer -= DeltaTime;
 	}
+}
+
+void APatoManager::StartPatoQueue()
+{
+	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
+	SpawnPatoAndJoinQueue();
+	SetActorTickEnabled(true);
 }
 
 void APatoManager::SetGridManager(AGridManager* Grid)
@@ -123,6 +139,9 @@ bool APatoManager::AddToBlock(APato* Pato, ABlock* Block)
 		UE_LOG(LogTemp, Error, TEXT("Block or Pato passed into Add to block invalid"));
 		return false;
 	}
+
+	if (!Block->GetIsOwned() || IsValid(Block->GetPato()))
+		return false;
 
 	// Check whether the Block already has a Pato
 	if (IsValid(Block->GetPato()))
@@ -340,26 +359,25 @@ FString APatoManager::GetRandomPatoName() const
 
 void APatoManager::SetPatoColorAndEye(APato* Pato, int32 ColorID, int32 EyeID)
 {
-	//Get the Mesh of the Pato
-	USkeletalMeshComponent* PatoMesh = Pato->GetPatoMesh();
-
-	//If there are materials in the materials array pick one at random and apply it to the Pato
-	if (!Materials.IsEmpty())
-	{
-		if (IsValid(PatoMesh))
-		{
-			PatoMesh->SetMaterial(0, Materials[ColorID]);
-			Pato->SetPatoColorID(ColorID);
-		}
-	}
-
-	//Assign Random Eye Material
-	if (EyeMaterials.IsEmpty())
+	if (!IsValid(Pato))
 		return;
 
-	PatoMesh->SetMaterial(2, EyeMaterials[EyeID]);
-	Pato->SetPatoEyeID(EyeID);
-	Pato->SetupEyeMat();
+	USkeletalMeshComponent* PatoMesh = Pato->GetPatoMesh();
+	if (!IsValid(PatoMesh))
+		return;
+
+	if (Materials.IsValidIndex(ColorID) && IsValid(Materials[ColorID]))
+	{
+		PatoMesh->SetMaterial(0, Materials[ColorID]);
+		Pato->SetPatoColorID(ColorID);
+	}
+
+	if (EyeMaterials.IsValidIndex(EyeID) && IsValid(EyeMaterials[EyeID]))
+	{
+		PatoMesh->SetMaterial(2, EyeMaterials[EyeID]);
+		Pato->SetPatoEyeID(EyeID);
+		Pato->SetupEyeMat();
+	}
 }
 
 void APatoManager::PatoSaveData(UCompatoSaveGame* Save)
@@ -426,15 +444,7 @@ void APatoManager::RestoreSavedPatoData(APato* Pato, const FSavedPato& SavedPato
 	Pato->SetName(SavedPato.PatoName);
 	SetPatoColorAndEye(Pato, SavedPato.PatoColorID, SavedPato.PatoEyeID);
 
-	ABlock* HomeBlock = GridManager->GetBlockAtID(SavedPato.HomeBlockID);
-
-	if (!IsValid(HomeBlock) || !AddToBlock(Pato, HomeBlock))
-		return;
-
 	Pato->SetPatoID(SavedPato.PatoID);
-	NextPatoID = FMath::Max(NextPatoID, SavedPato.PatoID + 1);
-
-	Pato->SetPatoState(SavedPato.PatoState);
 	Pato->SetPatoManager(this);
 
 	FST_PatoStats Stats;
@@ -460,49 +470,70 @@ void APatoManager::RestoreSavedPatoData(APato* Pato, const FSavedPato& SavedPato
 
 void APatoManager::RestoreSavedPatos(UCompatoSaveGame* Save)
 {
-	if (!IsValid(Save) || !IsValid(GridManager))
+	if (!IsValid(Save) || !IsValid(GridManager) || !PatoClass)
 		return;
 
+	TMap<int32, APato*> ResidentsByID;
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	// Restore the residents in their own rooms
 	for (const FSavedPato& SavedPato : Save->SavedPatos)
 	{
-		int32 PreviousQueueCount = QueuingPatos.Num();
-
-		SpawnPato();
-
-		if (QueuingPatos.Num() <= PreviousQueueCount)
-			continue;
-
-		APato* NewPato = QueuingPatos.Last();
-
-		RestoreSavedPatoData(NewPato, SavedPato);
-	}
-
-	for (const FSavedPato& SavedPato : Save->SavedPatos)
-	{
-		APato* Pato = nullptr;
-
-		for (APato* ExistingPato : PatoList)
+		ABlock* HomeBlock = GridManager->GetBlockAtID(SavedPato.HomeBlockID);
+		if (SavedPato.PatoID < 0 || ResidentsByID.Contains(SavedPato.PatoID) || !IsValid(HomeBlock) || !HomeBlock->GetIsOwned() || IsValid(HomeBlock->GetPato()))
 		{
-			if (IsValid(ExistingPato) && ExistingPato->GetPatoID() == SavedPato.PatoID)
-			{
-				Pato = ExistingPato;
-				break;
-			}
+			UE_LOG(LogTemp, Error, TEXT("Cannot place Pato %d in saved block %d"), SavedPato.PatoID, SavedPato.HomeBlockID);
+			continue;
 		}
 
+		if (!IsValid(HomeBlock->GetDoorWaypoint()))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Block %d has no door for Pato %d"), SavedPato.HomeBlockID, SavedPato.PatoID);
+			continue;
+		}
+
+		APato* Pato = GetWorld()->SpawnActor<APato>(PatoClass, HomeBlock->GetActorLocation(), FRotator::ZeroRotator, SpawnParams);
+		if (!IsValid(Pato))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not spawn saved Pato %d"), SavedPato.PatoID);
+			continue;
+		}
+
+		RestoreSavedPatoData(Pato, SavedPato);
+		HomeBlock->AddPatoToBlock(Pato);
+
+		if (Pato->GetHomeBlock() != HomeBlock || HomeBlock->GetPato() != Pato || Pato->GetAttachParentActor() != HomeBlock)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Pato %d failed to attach to block %d"), SavedPato.PatoID, SavedPato.HomeBlockID);
+			Pato->Destroy();
+			continue;
+		}
+
+		EBlockStatus Status = HomeBlock->GetCurrentBlockStatus();
+		bool HasRoomTask = HomeBlock->GetBlockStatusActive() && (Status == EBlockStatus::Minigame || Status == EBlockStatus::Rent);
+		Pato->SetPatoState(HasRoomTask ? EPatoState::MINIGAME : EPatoState::IDLE);
+
+		PatoList.AddUnique(Pato);
+		ResidentsByID.Add(SavedPato.PatoID, Pato);
+		NextPatoID = FMath::Max(NextPatoID, SavedPato.PatoID + 1);
+	}
+
+	// All saved IDs can now be resolved
+	for (const FSavedPato& SavedPato : Save->SavedPatos)
+	{
+		APato* Pato = ResidentsByID.FindRef(SavedPato.PatoID);
 		if (!IsValid(Pato))
 			continue;
 
-		for (const TPair<int32, int32>& ChemistryPair : SavedPato.Chemistry)
+		for (const TPair<int32, int32>& Pair : SavedPato.Chemistry)
 		{
-			for (APato* OtherPato : PatoList)
-			{
-				if (IsValid(OtherPato) && OtherPato->GetPatoID() == ChemistryPair.Key)
-				{
-					Pato->UpdatePatoChemistry(OtherPato, ChemistryPair.Value);
-					break;
-				}
-			}
+			APato* OtherPato = ResidentsByID.FindRef(Pair.Key);
+			if (!IsValid(OtherPato) || OtherPato == Pato)
+				continue;
+
+			Pato->CheckCompatibility(OtherPato);
+			Pato->SetSavedChemistry(OtherPato, Pair.Value);
 		}
 	}
 }

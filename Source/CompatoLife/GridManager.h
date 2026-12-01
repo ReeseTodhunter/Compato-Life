@@ -112,6 +112,9 @@ public:
 	UFUNCTION()
 	void RestoreSavedBlocks(UCompatoSaveGame* Save);
 
+	UFUNCTION()
+	bool InitializeBuilding(UCompatoSaveGame* Save);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

@@ -7,6 +7,7 @@
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
+#include "PauseMenu.h"
 
 #include "Block.h"
 #include "Pato.h"
@@ -15,6 +16,8 @@
 #include "BreakerMinigame.h"
 #include "TrashMinigame.h"
 
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
@@ -61,6 +64,7 @@ void APlayerPawn::BeginPlay()
 		EIC->BindAction(IA_RightClick, ETriggerEvent::Completed, this, &APlayerPawn::OnRightClickCompleted);
 		EIC->BindAction(IA_ScrollWheel, ETriggerEvent::Triggered, this, &APlayerPawn::OnScrollWheelTriggered);
 		EIC->BindAction(IA_Movement, ETriggerEvent::Triggered, this, &APlayerPawn::OnMovementTriggered);
+		EIC->BindAction(IA_Pause, ETriggerEvent::Started, this, &APlayerPawn::OpenPauseMenu);
 	}
 
 	ShopWidget = CreateWidget<UShopWidget>(PC, ShopWidgetClass);
@@ -296,4 +300,67 @@ void APlayerPawn::PlayCameraShake(float Scale)
 		return;
 
 	PC->ClientStartCameraShake(CameraShakeClass, Scale);
+}
+
+void APlayerPawn::OpenPauseMenu()
+{
+	if (!IsValid(PC) || !PauseMenuClass)
+		return;
+
+	if (IsValid(PauseMenu) && PauseMenu->IsInViewport())
+		return;
+
+	PauseMenu = CreateWidget<UPauseMenu>(PC, PauseMenuClass);
+
+	if (!IsValid(PauseMenu))
+		return;
+
+	if (!UGameplayStatics::SetGamePaused(GetWorld(), true))
+		return;
+
+	IsDragging = false;
+
+	//Hide gameplay UI
+	HideGameplayUI();
+
+	PauseMenu->AddToViewport(100);
+
+	//Disable gameplay input
+	FInputModeUIOnly InputMode;
+
+	PC->SetInputMode(InputMode);
+	PC->bShowMouseCursor = true;
+}
+
+void APlayerPawn::HideGameplayUI()
+{
+	GameplayUIStates.Empty();
+
+	TArray<UUserWidget*> Widgets;
+
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), Widgets, UUserWidget::StaticClass(), true);
+
+	for (UUserWidget* Widget : Widgets)
+	{
+		if (!IsValid(Widget))
+			continue;
+
+		//Store widget visibility
+		GameplayUIStates.Add(Widget, Widget->GetVisibility());
+
+		Widget->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
+
+void APlayerPawn::RestoreGameplayUI()
+{
+	for (const auto& WidgetState : GameplayUIStates)
+	{
+		if (!IsValid(WidgetState.Key) || !WidgetState.Key->IsInViewport())
+			continue;
+
+		WidgetState.Key->SetVisibility(WidgetState.Value);
+	}
+
+	GameplayUIStates.Empty();
 }
