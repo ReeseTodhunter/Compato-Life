@@ -199,6 +199,33 @@ public:
 	UFUNCTION()
 	void EndHover();
 
+	UFUNCTION()
+	ABlock* GetHomeBlock() const { return Home; }
+
+	UFUNCTION()
+	void SetPatoID(int32 ID);
+
+	UFUNCTION()
+	int32 GetPatoID() { return PatoID; };
+
+	UFUNCTION()
+	void SetPatoColorID(int32 ID);
+
+	UFUNCTION()
+	int32 GetPatoColorID() { return PatoColorID; };
+
+	UFUNCTION()
+	void SetPatoEyeID(int32 ID);
+
+	UFUNCTION()
+	int32 GetPatoEyeID() { return PatoEyeID; };
+
+	UFUNCTION()
+	FST_PatoStats GetPatoTraits() { return PatoTraits; };
+
+	UFUNCTION()
+	void SetPatoTraits(FST_PatoStats Stats);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -225,6 +252,15 @@ protected:
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
+
+	UPROPERTY()
+	int32 PatoID = -1;
+
+	UPROPERTY()
+	int32 PatoColorID = -1;
+
+	UPROPERTY()
+	int32 PatoEyeID = -1;
 
 	UPROPERTY()
 	APlayerController* PlayerController;

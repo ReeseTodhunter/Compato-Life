@@ -11,6 +11,7 @@
 //Forward Declarations
 class UInventory;
 class UCashWidget;
+class UCompatoSaveGame;
 
 UCLASS()
 class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
@@ -53,6 +54,9 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level|Cash")
 		TSubclassOf<UCashWidget> CashWidgetClass;
 
+		UPROPERTY()
+		TObjectPtr<UCompatoSaveGame> CurrentSave = nullptr;
+
 		//====================================================================
 		//==========================Public functions==========================
 		//====================================================================
@@ -77,4 +81,18 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 
 		UFUNCTION(BlueprintCallable, Category = "Loot")
 		void DropLootBox();
+
+		UFUNCTION(BlueprintCallable, Category = "Save")
+		void SaveGame();
+
+		UFUNCTION(BlueprintCallable, Category = "Save")
+		bool LoadGame();
+
+		UFUNCTION()
+		UCompatoSaveGame* GetCurrentSave() const { return CurrentSave; }
+
+		UFUNCTION()
+		void StartNewGame();
+
+
 };

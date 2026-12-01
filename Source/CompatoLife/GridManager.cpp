@@ -2,10 +2,16 @@
 
 
 #include "GridManager.h"
+
 #include "Block.h"
+#include "PatoManager.h"
+
+#include "CompatoSaveGame.h"
 #include "MinigameSubsystem.h"
 #include "LevelManager.h"
+
 #include "ConfirmationWidget.h"
+
 #include "EnhancedInputComponent.h"
 #include "Math/Plane.h"
 #include "Math/UnrealMathUtility.h"
@@ -28,17 +34,28 @@ void AGridManager::BeginPlay()
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
-	for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
-	{
-		for (int32 j = 0; j < 4; ++j)
-		{
-			AddBlockAtCell(FIntPoint(i, j));
-		}
-	}
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
-	for (const auto& Pos : StartBlocks)
+	UCompatoSaveGame* Save = IsValid(LM) ? LM->GetCurrentSave() : nullptr;
+
+	if (IsValid(Save) && !Save->SavedBlocks.IsEmpty())
 	{
-		Blocks[Pos]->SetIsOwned(true, 500);
+		RestoreSavedBlocks(Save);
+	}
+	else
+	{
+		for (int32 i = 0; i < MinMaxGridWidth.X; ++i)
+		{
+			for (int32 j = 0; j < 4; ++j)
+			{
+				AddBlockAtCell(FIntPoint(i, j));
+			}
+		}
+
+		for (const auto& Pos : StartBlocks)
+		{
+			Blocks[Pos]->SetIsOwned(true, 500);
+		}
 	}
 
 	for (const auto& Block : Blocks)
@@ -46,6 +63,17 @@ void AGridManager::BeginPlay()
 		if (IsValid(Block.Value))
 		{
 			Block.Value->FindNeighbours();
+		}
+	}
+
+	if (IsValid(Save) && !Save->SavedPatos.IsEmpty())
+	{
+		APatoManager* PatoManager = Cast<APatoManager>(UGameplayStatics::GetActorOfClass(GetWorld(), APatoManager::StaticClass()));
+
+		if (IsValid(PatoManager))
+		{
+			PatoManager->SetGridManager(this);
+			PatoManager->RestoreSavedPatos(Save);
 		}
 	}
 
@@ -496,5 +524,65 @@ void AGridManager::UpdateBuyableBlocks(ABlock* Block)
 	{
 		if(!Neighbour->GetIsOwned() && !Neighbour->GetBlockStatusActive())
 			Neighbour->ToggleBlockStatus();
+	}
+}
+
+ABlock* AGridManager::GetBlockAtID(int32 ID)
+{
+	for (const TPair<FIntPoint, ABlock*>& Pair : Blocks)
+	{
+		if (Pair.Value->GetBlockID() == ID)
+			return Pair.Value;
+	}
+
+	return nullptr;
+}
+
+void AGridManager::GridSaveData(UCompatoSaveGame* Save)
+{
+	if (!IsValid(Save))
+		return;
+
+	Save->SavedBlocks.Empty();
+
+	for (const TPair<FIntPoint, ABlock*>& Pair : Blocks)
+	{
+		ABlock* Block = Pair.Value;
+
+		if (!IsValid(Block))
+			continue;
+
+		FSavedBlock SavedBlock;
+
+		SavedBlock.BlockID = Block->GetBlockID();
+		SavedBlock.GridPos = Block->GetGridPos();
+		SavedBlock.IsOwned = Block->GetIsOwned();
+		SavedBlock.CurrentBlockStatus = Block->GetCurrentBlockStatus();
+		SavedBlock.BlockStatusActive = Block->GetBlockStatusActive();
+		SavedBlock.ActiveMinigame = Block->GetActiveMinigame();
+		SavedBlock.TimeTillMinigame = Block->GetTimeTillMinigame();
+		SavedBlock.RentTimer = Block->GetRentTimer();
+
+		Save->SavedBlocks.Add(SavedBlock);
+	}
+}
+
+void AGridManager::RestoreSavedBlocks(UCompatoSaveGame* Save)
+{
+	if (!IsValid(Save))
+		return;
+
+	for (const FSavedBlock& SavedBlock : Save->SavedBlocks)
+	{
+		AddBlockAtCell(SavedBlock.GridPos);
+
+		ABlock* Block = GetBlockAtPos(SavedBlock.GridPos);
+
+		if (!IsValid(Block))
+			continue;
+
+		Block->RestoreSavedData(SavedBlock.BlockID, SavedBlock.IsOwned, SavedBlock.CurrentBlockStatus, SavedBlock.BlockStatusActive, SavedBlock.ActiveMinigame, SavedBlock.TimeTillMinigame, SavedBlock.RentTimer);
+
+		NextBlockID = FMath::Max(NextBlockID, SavedBlock.BlockID + 1);
 	}
 }

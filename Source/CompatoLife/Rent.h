@@ -28,6 +28,12 @@ public:
 	UFUNCTION()
 	float GetCurrentRent();
 
+	UFUNCTION()
+	float GetRentTimer() { return RentTimer; };
+
+	UFUNCTION()
+	void SetRentTimer(float Timer);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

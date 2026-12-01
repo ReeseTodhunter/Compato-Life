@@ -6,12 +6,15 @@
 #include "GameFramework/Actor.h"
 #include "PatoManager.generated.h"
 
+//Forward Declaration
 class APato;
 class ABlock;
 class UInteraction;
 class UItemDefinition;
 class AGridManager;
 class UPatoNames;
+class UCompatoSaveGame;
+struct FSavedPato;
 
 UCLASS()
 class COMPATOLIFE_API APatoManager : public AActor
@@ -72,6 +75,18 @@ public:
 
 	UFUNCTION()
 	void DespawnPatoAndLeaveQueue();
+
+	UFUNCTION()
+	void SetPatoColorAndEye(APato* Pato, int32 ColorID, int32 EyeID);
+
+	UFUNCTION()
+	void PatoSaveData(UCompatoSaveGame* Save);
+
+	UFUNCTION()
+	void RestoreSavedPatoData(APato* Pato, const FSavedPato& SavedPato);
+
+	UFUNCTION()
+	void RestoreSavedPatos(UCompatoSaveGame* Save);
 
 protected:
 	// Called when the game starts or when spawned
@@ -139,6 +154,9 @@ protected:
 
 	UPROPERTY()
 	TArray<FTimerHandle> InSpawnOffsetTimers;
+
+	UPROPERTY()
+	int32 NextPatoID = 1;
 
 public:	
 	// Called every frame

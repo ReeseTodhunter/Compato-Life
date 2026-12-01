@@ -12,6 +12,7 @@
 
 //Forward Declarations
 class UConfirmationWidget;
+class UCompatoSaveGame;
 
 UCLASS()
 class COMPATOLIFE_API AGridManager : public AActor
@@ -101,6 +102,15 @@ public:
 
 	UFUNCTION()
 	TArray<FIntPoint> GetStartBlocks() const { return StartBlocks; };
+
+	UFUNCTION()
+	ABlock* GetBlockAtID(int32 ID);
+
+	UFUNCTION()
+	void GridSaveData(UCompatoSaveGame* Save);
+
+	UFUNCTION()
+	void RestoreSavedBlocks(UCompatoSaveGame* Save);
 
 protected:
 	// Called when the game starts or when spawned

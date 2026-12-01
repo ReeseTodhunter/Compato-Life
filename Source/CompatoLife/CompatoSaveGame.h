@@ -1,0 +1,129 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "Block.h"
+#include "Pato.h"
+
+#include "CoreMinimal.h"
+#include "GameFramework/SaveGame.h"
+#include "CompatoSaveGame.generated.h"
+
+
+USTRUCT()
+struct FSavedBlock
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	int32 BlockID = 0;
+
+	UPROPERTY(SaveGame)
+	FIntPoint GridPos = FIntPoint::ZeroValue;
+
+	UPROPERTY(SaveGame)
+	bool IsOwned = false;
+
+	UPROPERTY(SaveGame)
+	EBlockStatus CurrentBlockStatus = EBlockStatus::None;
+
+	UPROPERTY(SaveGame)
+	bool BlockStatusActive = false;
+
+	UPROPERTY(SaveGame)
+	EMinigameType ActiveMinigame = EMinigameType::None;
+
+	UPROPERTY(SaveGame)
+	float TimeTillMinigame = 0.0f;
+
+	UPROPERTY(SaveGame)
+	float RentTimer = 0.0f;
+};
+
+USTRUCT()
+struct FSavedPato
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	FString PatoName;
+
+	UPROPERTY(SaveGame)
+	int32 PatoID;
+
+	UPROPERTY(SaveGame)
+	int32 PatoColorID;
+
+	UPROPERTY(SaveGame)
+	int32 PatoEyeID;
+
+	UPROPERTY(SaveGame)
+	EPatoState PatoState;
+
+	// Pato Stats
+	UPROPERTY(SaveGame)
+	int32 Charisma = 0;
+
+	UPROPERTY(SaveGame)
+	int32 Creativity = 0;
+
+	UPROPERTY(SaveGame)
+	int32 Intelligence = 0;
+
+	UPROPERTY(SaveGame)
+	int32 Dexterity = 0;
+
+	UPROPERTY(SaveGame)
+	int32 Resilience = 0;
+
+	UPROPERTY(SaveGame)
+	TMap<int32, int32> Chemistry;
+
+	// Pato Needs
+	UPROPERTY(SaveGame)
+	float Hunger = 100.0f;
+
+	UPROPERTY(SaveGame)
+	float Boredom = 100.0f;
+
+	UPROPERTY(SaveGame)
+	float Social = 100.0f;
+
+	UPROPERTY(SaveGame)
+	float Energy = 100.0f;
+
+	//Pato Home
+	UPROPERTY(SaveGame)
+	int32 HomeBlockID = -1;
+};
+
+UCLASS()
+class COMPATOLIFE_API UCompatoSaveGame : public USaveGame
+{
+	GENERATED_BODY()
+	
+	public:
+	
+		//====================================================================
+		//=======================Variable Declaration=========================
+		//====================================================================
+
+		UPROPERTY(SaveGame)
+		int32 CurrentLevel = 1;
+
+		UPROPERTY(SaveGame)
+		int32 CurrentLevelThreshold = 1000;
+
+		UPROPERTY(SaveGame)
+		int32 CurrentCash = 0;
+
+		UPROPERTY(SaveGame)
+		int32 TotalEarnedCash = 0;
+
+		UPROPERTY(SaveGame)
+		TArray<FSavedBlock> SavedBlocks;
+
+		UPROPERTY(SaveGame)
+		TArray<FSavedPato> SavedPatos;
+
+};

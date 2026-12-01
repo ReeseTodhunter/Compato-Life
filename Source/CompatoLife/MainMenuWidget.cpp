@@ -2,6 +2,10 @@
 
 
 #include "MainMenuWidget.h"
+
+#include "LevelManager.h"
+
+#include "Kismet/GameplayStatics.h"
 #include "Components/Button.h"
 
 void UMainMenuWidget::NativeConstruct()
@@ -21,7 +25,21 @@ void UMainMenuWidget::OnNewGameButtonClicked()
 
 void UMainMenuWidget::OnLoadGameButtonClicked()
 {
+    ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
+    if (!IsValid(LM))
+        return;
+
+    if (!LM->LoadGame())
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No save game found!"));
+        return;
+    }
+
+    if (GameplayLevelName.IsNone())
+        return;
+
+    UGameplayStatics::OpenLevel(this, GameplayLevelName);
 }
 
 

@@ -3,12 +3,17 @@
 
 #include "PatoManager.h"
 
+#include "CompatoSaveGame.h"
+
+#include "PatoNeeds.h"
 #include "Pato.h"
-#include "Block.h"
-#include"Interaction.h"
-#include"ItemDefinition.h"
-#include"GridManager.h"
 #include "PatoNames.h"
+#include"Interaction.h"
+
+#include"ItemDefinition.h"
+#include "Block.h"
+#include"GridManager.h"
+
 
 // Sets default values
 APatoManager::APatoManager()
@@ -94,6 +99,8 @@ void APatoManager::SpawnPato()
 		if (IsValid(PatoMesh))
 		{
 			PatoMesh->SetMaterial(0, AvailableMaterials[RandomColorIndex]);
+			int32 Index = Materials.Find(AvailableMaterials[RandomColorIndex]);
+			NewPato->SetPatoColorID(Index);
 			AvailableMaterials.RemoveAt(RandomColorIndex);
 		}
 	}
@@ -105,7 +112,7 @@ void APatoManager::SpawnPato()
 	int32 RandomEyeIndex = FMath::RandRange(0, EyeMaterials.Num() - 1);
 
 	PatoMesh->SetMaterial(2, EyeMaterials[RandomEyeIndex]);
-
+	NewPato->SetPatoEyeID(RandomEyeIndex);
 	NewPato->SetupEyeMat();
 }
 
@@ -161,6 +168,8 @@ void APatoManager::AddToPatoList(APato* Pato)
 	if(IsValid(Pato))
 	{
 		PatoList.AddUnique(Pato);
+		Pato->SetPatoID(NextPatoID);
+		++NextPatoID;
 	}
 }
 
@@ -327,4 +336,173 @@ FString APatoManager::GetRandomPatoName() const
 	//Get a random name from the array of names
 	int32 RandomNameIndex = FMath::RandRange(0, PatoNameData->Names.Num() - 1);
 	return PatoNameData->Names[RandomNameIndex];
+}
+
+void APatoManager::SetPatoColorAndEye(APato* Pato, int32 ColorID, int32 EyeID)
+{
+	//Get the Mesh of the Pato
+	USkeletalMeshComponent* PatoMesh = Pato->GetPatoMesh();
+
+	//If there are materials in the materials array pick one at random and apply it to the Pato
+	if (!Materials.IsEmpty())
+	{
+		if (IsValid(PatoMesh))
+		{
+			PatoMesh->SetMaterial(0, Materials[ColorID]);
+			Pato->SetPatoColorID(ColorID);
+		}
+	}
+
+	//Assign Random Eye Material
+	if (EyeMaterials.IsEmpty())
+		return;
+
+	PatoMesh->SetMaterial(2, EyeMaterials[EyeID]);
+	Pato->SetPatoEyeID(EyeID);
+	Pato->SetupEyeMat();
+}
+
+void APatoManager::PatoSaveData(UCompatoSaveGame* Save)
+{
+	if (!IsValid(Save))
+		return;
+
+	Save->SavedPatos.Empty();
+
+	for (APato* Pato : PatoList)
+	{
+		if (!IsValid(Pato) || Pato->GetPatoID() == -1)
+			continue;
+
+		FSavedPato SavedPato;
+
+		SavedPato.PatoName = Pato->GetName();
+		SavedPato.PatoID = Pato->GetPatoID();
+		SavedPato.PatoState = Pato->GetPatoState();
+		SavedPato.PatoColorID = Pato->GetPatoColorID();
+		SavedPato.PatoEyeID = Pato->GetPatoEyeID();
+
+		ABlock* HomeBlock = Pato->GetHomeBlock();
+
+		SavedPato.HomeBlockID = IsValid(HomeBlock) ? HomeBlock->GetBlockID() : -1;
+
+		FST_PatoStats Stats = Pato->GetPatoStats();
+
+		SavedPato.Charisma = Stats.Charisma;
+		SavedPato.Creativity = Stats.Creativity;
+		SavedPato.Intelligence = Stats.Intelligence;
+		SavedPato.Dexterity = Stats.Dexterity;
+		SavedPato.Resilience = Stats.Resilience;
+
+		for (const TPair<TObjectPtr<APato>, int32>& Pair : Stats.Chemistry)
+		{
+			APato* OtherPato = Pair.Key.Get();
+
+			if (!IsValid(OtherPato))
+				continue;
+
+			SavedPato.Chemistry.Add(OtherPato->GetPatoID(), Pair.Value);
+		}
+
+		UPatoNeeds* Needs = Pato->FindComponentByClass<UPatoNeeds>();
+
+		if (IsValid(Needs))
+		{
+			SavedPato.Hunger = Needs->GetNeedAmount(EPatoNeed::Hunger);
+			SavedPato.Boredom = Needs->GetNeedAmount(EPatoNeed::Boredom);
+			SavedPato.Social = Needs->GetNeedAmount(EPatoNeed::Social);
+			SavedPato.Energy = Needs->GetNeedAmount(EPatoNeed::Energy);
+		}
+
+		Save->SavedPatos.Add(SavedPato);
+	}
+}
+
+void APatoManager::RestoreSavedPatoData(APato* Pato, const FSavedPato& SavedPato)
+{
+	if (!IsValid(Pato) || !IsValid(GridManager))
+		return;
+
+	Pato->SetName(SavedPato.PatoName);
+	SetPatoColorAndEye(Pato, SavedPato.PatoColorID, SavedPato.PatoEyeID);
+
+	ABlock* HomeBlock = GridManager->GetBlockAtID(SavedPato.HomeBlockID);
+
+	if (!IsValid(HomeBlock) || !AddToBlock(Pato, HomeBlock))
+		return;
+
+	Pato->SetPatoID(SavedPato.PatoID);
+	NextPatoID = FMath::Max(NextPatoID, SavedPato.PatoID + 1);
+
+	Pato->SetPatoState(SavedPato.PatoState);
+	Pato->SetPatoManager(this);
+
+	FST_PatoStats Stats;
+
+	Stats.Charisma = SavedPato.Charisma;
+	Stats.Creativity = SavedPato.Creativity;
+	Stats.Intelligence = SavedPato.Intelligence;
+	Stats.Dexterity = SavedPato.Dexterity;
+	Stats.Resilience = SavedPato.Resilience;
+
+	Pato->SetPatoTraits(Stats);
+
+	UPatoNeeds* Needs = Pato->FindComponentByClass<UPatoNeeds>();
+
+	if (!IsValid(Needs))
+		return;
+
+	Needs->SetNeed(EPatoNeed::Hunger, SavedPato.Hunger);
+	Needs->SetNeed(EPatoNeed::Boredom, SavedPato.Boredom);
+	Needs->SetNeed(EPatoNeed::Social, SavedPato.Social);
+	Needs->SetNeed(EPatoNeed::Energy, SavedPato.Energy);
+}
+
+void APatoManager::RestoreSavedPatos(UCompatoSaveGame* Save)
+{
+	if (!IsValid(Save) || !IsValid(GridManager))
+		return;
+
+	for (const FSavedPato& SavedPato : Save->SavedPatos)
+	{
+		int32 PreviousQueueCount = QueuingPatos.Num();
+
+		SpawnPato();
+
+		if (QueuingPatos.Num() <= PreviousQueueCount)
+			continue;
+
+		APato* NewPato = QueuingPatos.Last();
+
+		RestoreSavedPatoData(NewPato, SavedPato);
+	}
+
+	for (const FSavedPato& SavedPato : Save->SavedPatos)
+	{
+		APato* Pato = nullptr;
+
+		for (APato* ExistingPato : PatoList)
+		{
+			if (IsValid(ExistingPato) && ExistingPato->GetPatoID() == SavedPato.PatoID)
+			{
+				Pato = ExistingPato;
+				break;
+			}
+		}
+
+		if (!IsValid(Pato))
+			continue;
+
+		for (const TPair<int32, int32>& ChemistryPair : SavedPato.Chemistry)
+		{
+			for (APato* OtherPato : PatoList)
+			{
+				if (IsValid(OtherPato) && OtherPato->GetPatoID() == ChemistryPair.Key)
+				{
+					Pato->UpdatePatoChemistry(OtherPato, ChemistryPair.Value);
+					break;
+				}
+			}
+		}
+	}
 }

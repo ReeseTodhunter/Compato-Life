@@ -1314,3 +1314,27 @@ void APato::EndHover()
 {
 	StatsWidget->SetVisibility(false);
 }
+
+void APato::SetPatoID(int32 ID)
+{
+	PatoID = ID;
+}
+
+void APato::SetPatoTraits(FST_PatoStats Stats)
+{
+	PatoTraits.Charisma = Stats.Charisma;
+	PatoTraits.Creativity = Stats.Creativity;
+	PatoTraits.Intelligence = Stats.Intelligence;
+	PatoTraits.Dexterity = Stats.Dexterity;
+	PatoTraits.Resilience = Stats.Resilience;
+}
+
+void APato::SetPatoColorID(int32 ID)
+{
+	PatoColorID = ID;
+}
+
+void APato::SetPatoEyeID(int32 ID)
+{
+	PatoEyeID = ID;
+}

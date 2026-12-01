@@ -53,3 +53,8 @@ float URent::GetCurrentRent()
 	RentTimer = DefaultRentTimer;
 	return BaseRent * Happiness;
 }
+
+void URent::SetRentTimer(float Timer)
+{
+	RentTimer = Timer;
+}

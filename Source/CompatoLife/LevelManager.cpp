@@ -2,9 +2,15 @@
 
 
 #include "LevelManager.h"
+
 #include "Inventory.h"
 #include "EggLootBox.h"
 #include "CashWidget.h"
+
+#include "CompatoSaveGame.h"
+#include "GridManager.h"
+#include "PatoManager.h"
+
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
@@ -16,6 +22,8 @@ void ULevelManager::StartGameplay(UInventory* PlayerInventory, TSubclassOf<UCash
     InventoryRef = PlayerInventory;
     CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);
     CashWidget->AddToViewport();
+
+    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
 }
 
 void ULevelManager::AddCash(int32 CashAmt)
@@ -28,8 +36,8 @@ void ULevelManager::AddCash(int32 CashAmt)
     if (CurrentLevelThreshold <= TotalEarnedCash)
     {
         CurrentLevelThreshold = CalculateLevelThreshold(CurrentLevel);
-        UpdateLootPool(5);
-        DropLootBox();
+        //UpdateLootPool(5);
+        //DropLootBox();
     }
 }
 
@@ -108,4 +116,57 @@ void ULevelManager::DropLootBox()
 
     if (IsValid(SpawnedEgg))
         SpawnedEgg->InitializeEgg(SelectedItem);
+}
+
+void ULevelManager::SaveGame()
+{
+    CurrentSave = Cast<UCompatoSaveGame>(UGameplayStatics::CreateSaveGameObject(UCompatoSaveGame::StaticClass()));
+
+    if (!IsValid(CurrentSave))
+        return;
+
+    CurrentSave->CurrentLevel = CurrentLevel;
+    CurrentSave->CurrentLevelThreshold = CurrentLevelThreshold;
+    CurrentSave->CurrentCash = CurrentCash;
+    CurrentSave->TotalEarnedCash = TotalEarnedCash;
+
+    AGridManager* GridManager = Cast<AGridManager>(UGameplayStatics::GetActorOfClass(GetWorld(), AGridManager::StaticClass()));
+
+    if (IsValid(GridManager))
+        GridManager->GridSaveData(CurrentSave);
+
+    APatoManager* PatoManager = Cast<APatoManager>(UGameplayStatics::GetActorOfClass(GetWorld(), APatoManager::StaticClass()));
+
+    if (IsValid(PatoManager))
+        PatoManager->PatoSaveData(CurrentSave);
+
+    UGameplayStatics::SaveGameToSlot(CurrentSave, TEXT("CompatoSlot"), 0);
+}
+
+bool ULevelManager::LoadGame()
+{
+    if (!UGameplayStatics::DoesSaveGameExist(TEXT("CompatoSlot"), 0))
+        return false;
+
+    CurrentSave = Cast<UCompatoSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("CompatoSlot"), 0));
+
+    if (!IsValid(CurrentSave))
+        return false;
+
+    CurrentLevel = CurrentSave->CurrentLevel;
+    CurrentLevelThreshold = CurrentSave->CurrentLevelThreshold;
+    CurrentCash = CurrentSave->CurrentCash;
+    TotalEarnedCash = CurrentSave->TotalEarnedCash;
+
+    return true;
+}
+
+void ULevelManager::StartNewGame()
+{
+    CurrentSave = nullptr;
+
+    CurrentLevel = 1;
+    CurrentLevelThreshold = 1000;
+    CurrentCash = 0;
+    TotalEarnedCash = 0;
 }

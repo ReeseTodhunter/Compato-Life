@@ -807,3 +807,27 @@ bool ABlock::GetLightOn()const
 {
 	return !LightBlocker->IsVisible();
 }
+
+float ABlock::GetRentTimer()
+{
+	return RentComponent->GetRentTimer();
+}
+
+void ABlock::SetRentTimer(float Timer)
+{
+	RentComponent->SetRentTimer(Timer);
+}
+
+void ABlock::RestoreSavedData(int32 SavedID, bool SavedIsOwned, EBlockStatus SavedStatus, bool SavedStatusActive, EMinigameType SavedMinigame, float SavedTimeTillMinigame, float SavedRentTimer)
+{
+	BlockID = SavedID;
+	IsOwned = SavedIsOwned;
+	ActiveMinigame = SavedMinigame;
+	TimeTillMinigame = SavedTimeTillMinigame;
+	SetRentTimer(SavedRentTimer);
+
+	UpdateBlockStatusMesh(SavedStatus);
+
+	BlockStatusActive = SavedStatusActive;
+	BlockStatusMesh->SetVisibility(SavedStatusActive);
+}

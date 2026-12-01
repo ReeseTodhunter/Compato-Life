@@ -55,4 +55,7 @@ class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
 
 		UPROPERTY(meta = (BindWidget))
 		UBorder* MainMenuBorder;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Menu")
+		FName GameplayLevelName;
 };

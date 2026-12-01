@@ -162,13 +162,32 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
 	void AddFurniture(UFurnitureData* Data);
 
-void CollectRent(float RentAmt);
+	UFUNCTION()
+	void CollectRent(float RentAmt);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Light")
 	void SetLightOn(bool LightIsOn);
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Light")
-	bool GetLightOn()const;
+	bool GetLightOn() const;
+
+	UFUNCTION()
+	int32 GetBlockID() const { return BlockID; }
+
+	UFUNCTION()
+	EBlockStatus GetCurrentBlockStatus() const { return CurrentBlockStatus; }
+
+	UFUNCTION()
+	float GetTimeTillMinigame() const { return TimeTillMinigame; }
+
+	UFUNCTION()
+	float GetRentTimer();
+
+	UFUNCTION()
+	void SetRentTimer(float Timer);
+
+	UFUNCTION()
+	void RestoreSavedData(int32 SavedID, bool SavedIsOwned, EBlockStatus SavedStatus, bool SavedStatusActive, EMinigameType SavedMinigame, float SavedTimeTillMinigame, float SavedRentTimer);
 
 protected:
 	// Called when the game starts or when spawned
