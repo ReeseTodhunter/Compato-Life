@@ -4,6 +4,7 @@
 #include "PlayerPawn.h"
 
 #include "MinigameSubsystem.h"
+#include "LevelManager.h"
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
@@ -70,6 +71,18 @@ void APlayerPawn::BeginPlay()
 	ShopWidget = CreateWidget<UShopWidget>(PC, ShopWidgetClass);
 	ShopWidget->AddToViewport();
 	ShopWidget->SetVisibility(ESlateVisibility::Hidden);
+
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+	if (LM->IsGameplayStarted)
+		return;
+
+
+	//Disable Input
+	FInputModeUIOnly InputMode;
+
+	PC->SetInputMode(InputMode);
+	PC->bShowMouseCursor = true;
 }
 
 // Called every frame

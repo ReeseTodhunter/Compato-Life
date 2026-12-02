@@ -112,8 +112,7 @@ void ULevelManager::FinishGameplayStart()
         }
     }
 
-    CanSaveWorld = !IsValid(Save) || (ReadyGrid->GetListOfBlocks().Num() == Save->SavedBlocks.Num()
-        && ReadyPatos->GetPatoList().Num() == Save->SavedPatos.Num());
+    CanSaveWorld = !IsValid(Save) || (ReadyGrid->GetListOfBlocks().Num() == Save->SavedBlocks.Num() && ReadyPatos->GetPatoList().Num() == Save->SavedPatos.Num());
     if (!CanSaveWorld)
         UE_LOG(LogTemp, Error, TEXT("Room or resident count does not match the slot. Saving disabled for this load."));
 
@@ -306,6 +305,15 @@ bool ULevelManager::LoadGame(int32 SlotIndex)
     if (!IsValid(LoadedSave) || LoadedSave->SaveVersion < 1 || LoadedSave->SaveVersion > 2 || LoadedSave->SavedBlocks.IsEmpty())
         return false;
 
+    APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+    //Restore player input
+    FInputModeGameAndUI InputMode;
+    InputMode.SetHideCursorDuringCapture(false);
+
+    PC->SetInputMode(InputMode);
+    PC->bShowMouseCursor = true;
+
     ResetGameplayStart();
     CurrentSave = LoadedSave;
     PurchasedFurniture = LoadedSave->PurchasedFurniture;
@@ -322,6 +330,15 @@ bool ULevelManager::LoadGame(int32 SlotIndex)
 
 void ULevelManager::StartNewGame()
 {
+    APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+    //Restore player input
+    FInputModeGameAndUI InputMode;
+    InputMode.SetHideCursorDuringCapture(false);
+
+    PC->SetInputMode(InputMode);
+    PC->bShowMouseCursor = true;
+
     ResetGameplayStart();
     CurrentSave = nullptr;
     PurchasedFurniture.Empty();
