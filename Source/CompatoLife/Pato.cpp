@@ -126,31 +126,6 @@ void APato::Tick(float DeltaTime)
 		{
 			//Move Pato to location in Queue
 			MovePato(DeltaTime, TargetLocation);
-			//=====================================
-			//=========ADD IN QUEUING CODE=========
-			//=====================================
-			
-			//Cast ray to get floor position then update pato to stand on floor
-			FVector RayOrigin = GetActorLocation() + FVector(0.0f,0.0f,55.0f);
-			FVector RayDirection = FVector(0.0f, 0.0f, -1.0f);;
-			FCollisionQueryParams TraceParams;
-
-			TraceParams.AddIgnoredActor(this);
-			FVector TraceEnd = RayOrigin + (RayDirection * 10000);
-			FHitResult HitResult;
-
-			if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility, TraceParams))
-			{
-				return;
-			}
-
-			if (IsValid(Cast<APato>(HitResult.GetActor())))
-			{
-				return;
-			}
-
-			SetActorLocation(HitResult.ImpactPoint);
-
 			break;
 		}
 
@@ -159,28 +134,7 @@ void APato::Tick(float DeltaTime)
 			//Move Pato to location in Queue
 			MovePato(DeltaTime, TargetLocation);
 
-			//Cast ray to get floor position then update pato to stand on floor
-			FVector RayOrigin = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
-			FVector RayDirection = FVector(0.0f, 0.0f, -1.0f);;
-			FCollisionQueryParams TraceParams;
-
-			TraceParams.AddIgnoredActor(this);
-			FVector TraceEnd = RayOrigin + (RayDirection * 10000);
-			FHitResult HitResult;
-
-			if (!GetWorld()->LineTraceSingleByChannel(HitResult, RayOrigin, TraceEnd, ECC_Visibility, TraceParams))
-			{
-				return;
-			}
-
-			if (IsValid(Cast<APato>(HitResult.GetActor())))
-			{
-				return;
-			}
-
-			SetActorLocation(HitResult.ImpactPoint);
-
-			if (FVector::Distance(CurrentLocation, TargetLocation) <= ThresholdDistance)
+			if (CurrentLocation == TargetLocation)
 				Destroy();
 
 			break;
@@ -625,7 +579,7 @@ void APato::MoveToWaypoint(float DeltaTime)
 		return;
 	}
 	//If not within the threshold range of the target position move towards the target
-	if (FVector::Distance(CurrentLocation, TargetLocation) > ThresholdDistance)
+	if (CurrentLocation != TargetLocation)
 	{
 		MovePato(DeltaTime, TargetLocation);
 	}

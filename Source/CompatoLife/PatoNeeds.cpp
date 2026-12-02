@@ -46,6 +46,11 @@ void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block)
 
 }
 
+void UPatoNeeds::CalculateNeed(int32 Stat, int32 FurnitureScore)
+{
+
+}
+
 void UPatoNeeds::UpdateNeeds(float DeltaTime) 
 {
 	DecayNeed(DeltaTime, EPatoNeed::Hunger);
