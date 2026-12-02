@@ -62,3 +62,11 @@ void UWaypointComponent::SetWaypointType(EWaypointType Type)
 {
     WaypointType = Type;
 }
+
+FVector UWaypointComponent::GetRandomWaypointPosition() const
+{
+    // Generate a random position within the waypoint radius
+    const FVector2D RandomOffset = FMath::RandPointInCircle(Radius);
+
+    return FVector(RandomOffset.X, RandomOffset.Y, GetComponentLocation().Z);
+}

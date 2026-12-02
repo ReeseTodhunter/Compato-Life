@@ -180,7 +180,7 @@ void APato::Tick(float DeltaTime)
 
 			SetActorLocation(HitResult.ImpactPoint);
 
-			if (CurrentLocation == TargetLocation)
+			if (FVector::Distance(CurrentLocation, TargetLocation) <= ThresholdDistance)
 				Destroy();
 
 			break;

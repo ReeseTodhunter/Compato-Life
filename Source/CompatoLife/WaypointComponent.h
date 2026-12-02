@@ -74,4 +74,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	void SetWaypointType(EWaypointType Type);
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	FVector GetRandomWaypointPosition() const;
 };

@@ -270,7 +270,7 @@ void APatoManager::DespawnPatoAndLeaveQueue()
 	APato* RemovedPato = QueuingPatos[0];
 	RemoveFromPatoQueue(RemovedPato);
 
-	RemovedPato->SetTargetLocation(FVector(0.0f, -2000.0f, 0.0f));
+	RemovedPato->SetTargetLocation(QueueLeaveLocation);
 	RemovedPato->SetPatoState(EPatoState::LEAVING);
 
 	PatoLeaveTimer = FMath::RandRange(MinMaxRandomLeaveTimer.X, MinMaxRandomLeaveTimer.Y);
