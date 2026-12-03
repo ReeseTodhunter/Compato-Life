@@ -13,6 +13,7 @@
 #include "FurnitureData.h"
 #include "Furniture.h"
 #include "Rent.h"
+#include "ItemTypes.h"
 
 #include "CompatoSaveGame.h"
 #include "LevelManager.h"
@@ -883,4 +884,16 @@ void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, 
 	UpdateBlockStatusMesh(Status);
 	BlockStatusActive = ShowStatus;
 	BlockStatusMesh->SetVisibility(ShowStatus);
+}
+
+int32 ABlock::GetFurnitureScore(EFurnitureType Type)
+{
+	for(AFurniture* Item : Furniture)
+	{
+		if (Item->GetFurnitureType() == Type)
+		{
+			return Item->GetFurnitureScore();
+		}
+	}
+	return 0;
 }
