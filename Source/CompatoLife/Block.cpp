@@ -13,6 +13,7 @@
 #include "FurnitureData.h"
 #include "Furniture.h"
 #include "Rent.h"
+#include "ItemTypes.h"
 
 #include "CompatoSaveGame.h"
 #include "LevelManager.h"
@@ -484,15 +485,12 @@ UWaypointComponent* ABlock::GetRandomWaypoint(UWaypointComponent* CurrentWaypoin
 
 	if (ResultArray.Num() < 1)
 	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to find any vaild waypoints in block and current waypoint invalid"));
+
 		if (IsValid(CurrentWaypoint))
-		{
 			return CurrentWaypoint;
-		}
 		else
-		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to find any vaild waypoints in block and current waypoint invalid"));
 			return nullptr;
-		}
 	}
 
 	const int32 RandomIndex = FMath::RandRange(0, ResultArray.Num() - 1);
@@ -883,4 +881,16 @@ void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, 
 	UpdateBlockStatusMesh(Status);
 	BlockStatusActive = ShowStatus;
 	BlockStatusMesh->SetVisibility(ShowStatus);
+}
+
+int32 ABlock::GetFurnitureScore(EFurnitureType Type)
+{
+	for(AFurniture* Item : Furniture)
+	{
+		if (Item->GetFurnitureType() == Type)
+		{
+			return Item->GetFurnitureScore();
+		}
+	}
+	return 0;
 }

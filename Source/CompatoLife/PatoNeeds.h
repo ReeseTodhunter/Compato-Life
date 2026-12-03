@@ -51,6 +51,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	TMap<EPatoNeed, float> GetNeedAmounts() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
+	bool HasEmptyNeed() const;
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

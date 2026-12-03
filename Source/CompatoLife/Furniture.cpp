@@ -69,3 +69,8 @@ EFurnitureType AFurniture::GetFurnitureType() const
 {
 	return FurnitureType;
 }
+
+int32 AFurniture::GetFurnitureScore() const
+{
+	return FurnitureScore;
+}

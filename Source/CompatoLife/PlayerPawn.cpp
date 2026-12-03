@@ -189,7 +189,7 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	FVector NewLocation = CurrentLocation;
 
 	NewLocation.Y += Input * 100.0f;
-	NewLocation.Y = FMath::Clamp(NewLocation.Y, -1500.0f, -115.0f);
+	NewLocation.Y = FMath::Clamp(NewLocation.Y, -2000.0f, -115.0f);
 
 	SetActorLocation(NewLocation);
 
