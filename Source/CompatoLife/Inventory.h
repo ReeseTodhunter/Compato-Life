@@ -17,7 +17,7 @@ public:
 	// Sets default values for this component's properties
 	UInventory();
 
-	UPROPERTY(BlueprintReadOnly, Category = "Inventory")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inventory")
 	TArray<FInventoryItem> Items;
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")

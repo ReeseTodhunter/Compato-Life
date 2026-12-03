@@ -239,6 +239,9 @@ public:
 	UFUNCTION()
 	void HitFurniture(FHitResult HitResult);
 
+	UFUNCTION()
+	void UpdatePatoNeeds(EFurnitureType FurnitureType);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;

@@ -1392,3 +1392,8 @@ void APato::HitFurniture(FHitResult HitResult)
 		break;
 	}
 }
+
+void APato::UpdatePatoNeeds(EFurnitureType FurnitureType)
+{
+	PatoNeeds->CalculateNeeds(PatoTraits, Home, FurnitureType);
+}

@@ -87,13 +87,13 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block, EFurnitureType FurnitureType)
 {
 	if (FurnitureType == EFurnitureType::Chair)
-		DecayRates[EPatoNeed::Hunger] = (1 - (PatoStats.Resilience / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Chair))) * 0.7f;
+		DecayRates[EPatoNeed::Hunger] = (1 - (PatoStats.Resilience / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Chair) / 10.0f)) * 0.7f;
 	else if(FurnitureType == EFurnitureType::TVSet)
-		DecayRates[EPatoNeed::Boredom] = (1 - (PatoStats.Creativity / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::TVSet))) * 0.7f;
+		DecayRates[EPatoNeed::Boredom] = (1 - (PatoStats.Creativity / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::TVSet) / 10.0f)) * 0.7f;
 	else if(FurnitureType == EFurnitureType::Mirror)
-		DecayRates[EPatoNeed::Social] = (1 - (PatoStats.Charisma / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Mirror))) * 0.7f;
+		DecayRates[EPatoNeed::Social] = (1 - (PatoStats.Charisma / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Mirror) / 10.0f)) * 0.7f;
 	else if(FurnitureType == EFurnitureType::Bed)
-		DecayRates[EPatoNeed::Energy] = (1 - (PatoStats.Dexterity / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Bed))) * 0.7f;
+		DecayRates[EPatoNeed::Energy] = (1 - (PatoStats.Dexterity / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Bed) / 10.0f)) * 0.7f;
 }
 
 void UPatoNeeds::UpdateNeeds(float DeltaTime) 
