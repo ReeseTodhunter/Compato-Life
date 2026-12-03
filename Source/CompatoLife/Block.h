@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "InputAction.h"
+#include "ItemTypes.h"
 #include "Block.generated.h"
 
 //Forward declaration
@@ -193,6 +194,9 @@ public:
 
 	//UFUNCTION()
 	void RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, bool HasGeneratorOutage);
+
+	UFUNCTION()
+	int32 GetFurnitureScore(EFurnitureType Type);
 
 protected:
 	// Called when the game starts or when spawned

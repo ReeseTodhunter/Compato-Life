@@ -27,13 +27,17 @@ public:
 	//==========================Public functions==========================
 	//====================================================================
 
-	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
+	UFUNCTION(BlueprintCallable, Category = "Furniture")
 	void SetFurniture(UFurnitureData* Furniture);
 
-	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
+	UFUNCTION(BlueprintCallable, Category = "Furniture")
 	EFurnitureType GetFurnitureType() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Furniture")
 	UFurnitureData* GetFurnitureData() const { return FurnitureData.Get(); };
+
+	UFUNCTION(BlueprintCallable, Category = "Furniture")
+	int32 GetFurnitureScore() const;
 
 protected:
 	// Called when the game starts or when spawned
