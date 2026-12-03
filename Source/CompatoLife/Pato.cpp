@@ -1066,6 +1066,8 @@ void APato::StartDragging()
 		PressCheck = true;
 	}
 
+	StartDragTransform = GetActorTransform();
+
 	//Dragging = false;
 	PressedThisPato = true;
 	DragTimer = 0.0f;
@@ -1128,6 +1130,8 @@ void APato::StopDragging()
 	{
 		return;
 	}
+
+	SetActorTransform(StartDragTransform);
 
 	if (CurrentState == EPatoState::DRAGGING)
 	{
@@ -1358,6 +1362,7 @@ void APato::SetPatoEyeID(int32 ID)
 
 void APato::ResetPatoNeedyState()
 {
+	EndAnimation();
 	CurrentState = EPatoState::IDLE;
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
@@ -1400,5 +1405,24 @@ void APato::UpdatePatoNeeds(EFurnitureType FurnitureType)
 
 void APato::SetPatoNeedyPos(EPatoNeed Need)
 {
+	FTransform NeedLocation = ActiveNeedFurniture->GetFurnitureTransform();
+	UAnimSequence* NeedAnimation = ActiveNeedFurniture->GetFurnitureAnimation();
+	SetActorRelativeTransform(NeedLocation);
 
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && InteractionTimer <= 0)
+	{
+		//Set animation mode to single node and play the animation once
+		PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		PatoMesh->PlayAnimation(NeedAnimation, true);
+	}
 }
+
+void APato::EndAnimation()
+{
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+	{
+		//Set the Animation back to the blueprint
+		PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	}
+}
+
