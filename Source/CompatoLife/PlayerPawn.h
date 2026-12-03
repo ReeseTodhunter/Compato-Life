@@ -80,6 +80,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void RestoreGameplayUI();
 
+		UFUNCTION()
+		bool GetIsBlockSelected() const { return IsBlockSelected; };
+
 	protected:
 		// Called when the game starts or when spawned
 		virtual void BeginPlay() override;

@@ -14,6 +14,7 @@
 #include "PatoNeeds.h"
 #include "PatoStatsWidget.h"
 #include "Furniture.h"
+#include "PlayerPawn.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -1038,11 +1039,6 @@ void APato::StartDragging()
 		return;
 	}
 
-	if (!PressCheck)
-	{
-		PressCheck = true;
-	}
-
 	//Get the mouse position and direction in the world
 	FVector RayOrigin;
 	FVector RayDirection;
@@ -1063,6 +1059,11 @@ void APato::StartDragging()
 	if (HitResult.GetActor() != this)
 	{
 		return;
+	}
+
+	if (!PressCheck)
+	{
+		PressCheck = true;
 	}
 
 	//Dragging = false;
@@ -1285,6 +1286,7 @@ void APato::StopDragging()
 	}
 	else
 	{
+		PressedThisPato = false;
 		SelectPato();
 	}
 }
