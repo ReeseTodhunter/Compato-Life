@@ -315,7 +315,7 @@ void APato::Tick(float DeltaTime)
 			{
 				case EPatoNeed::Energy:
 				{
-					//Set Pato transform to activeneedfurniture
+					SetPatoNeedyPos(EPatoNeed::Energy);
 					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 4);
 
 					break;
@@ -323,7 +323,7 @@ void APato::Tick(float DeltaTime)
 
 				case EPatoNeed::Boredom:
 				{
-					//Set Pato transform to activeneedfurniture
+					SetPatoNeedyPos(EPatoNeed::Boredom);
 					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 4);
 
 					break;
@@ -1396,4 +1396,9 @@ void APato::HitFurniture(FHitResult HitResult)
 void APato::UpdatePatoNeeds(EFurnitureType FurnitureType)
 {
 	PatoNeeds->CalculateNeeds(PatoTraits, Home, FurnitureType);
+}
+
+void APato::SetPatoNeedyPos(EPatoNeed Need)
+{
+
 }

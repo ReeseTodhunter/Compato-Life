@@ -242,6 +242,9 @@ public:
 	UFUNCTION()
 	void UpdatePatoNeeds(EFurnitureType FurnitureType);
 
+	UFUNCTION()
+	void SetPatoNeedyPos(EPatoNeed Need);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
