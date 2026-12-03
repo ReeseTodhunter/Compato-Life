@@ -4,6 +4,7 @@
 #include "Furniture.h"
 
 #include "FurnitureData.h"
+#include "Block.h"
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -34,6 +35,10 @@ AFurniture::AFurniture()
 void AFurniture::BeginPlay()
 {
 	Super::BeginPlay();
+
+	//Setup Owner Block
+	AActor* FurnitureOwner = GetOwner();
+	Home = Cast<ABlock>(Owner);
 }
 
 // Called every frame

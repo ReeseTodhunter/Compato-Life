@@ -776,6 +776,10 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 			continue;
 		}
 		Furniture[i]->SetFurniture(Data);
+	
+		if(IsValid(Pato))
+			Pato->UpdatePatoNeeds(FurnitureType);
+		
 		return;
 	}
 }

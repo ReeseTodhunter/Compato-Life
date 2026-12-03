@@ -40,9 +40,12 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		EItemType ItemType;
 
-		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Food", EditConditionHides))
 		int32 MaxStackSize = 64;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		int32 ItemCost = 25;
+
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Food", EditConditionHides))
+		FIntPoint Saturation = 0;
 };
