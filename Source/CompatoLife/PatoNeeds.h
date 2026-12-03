@@ -52,7 +52,7 @@ public:
 	TMap<EPatoNeed, float> GetNeedAmounts() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	bool HasEmptyNeed() const
+	bool HasEmptyNeed() const;
 
 protected:
 	// Called when the game starts
