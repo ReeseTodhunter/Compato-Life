@@ -17,7 +17,8 @@ enum class EPatoNeed : uint8
 	Hunger,
 	Boredom,
 	Social,
-	Energy
+	Energy,
+	None
 };
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -34,7 +35,7 @@ public:
 	//====================================================================
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
-	void CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block);
+	void CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block, EFurnitureType FurnitureType);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	void UpdateNeeds(float DeltaTime);
@@ -54,6 +55,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Initialise")
 	bool HasEmptyNeed() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Modify")
+	void AddNeed(EPatoNeed Need, float Amount);
+
+	UFUNCTION()
+	TArray<EPatoNeed> GetEmptyNeeds() const;
+
+	UFUNCTION()
+	void ResetLeaveTimer();
+
+	UFUNCTION()
+	float GetDecayRate(EPatoNeed Need);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -72,6 +85,15 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
 	TMap<EPatoNeed, EFurnitureType> FurnitureTypeForNeed;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|HomeBlock")
+	ABlock* Home;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|LeaveTimer")
+	float DefaultLeaveTimer = 180.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|LeaveTimer")
+	float CurrentLeaveTimer = 180.0f;
 
 public:	
 	// Called every frame

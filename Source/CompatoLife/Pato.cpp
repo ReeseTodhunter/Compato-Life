@@ -11,7 +11,9 @@
 #include "PatoManager.h"
 #include "Interaction.h"
 #include "PatoEye.h"
+#include "PatoNeeds.h"
 #include "PatoStatsWidget.h"
+#include "Furniture.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -58,6 +60,10 @@ APato::APato()
 	StatsWidget->SetVisibility(false);
 	StatsWidget->SetWidgetSpace(EWidgetSpace::World);
 	StatsWidget->SetAbsolute(false, true, false);
+
+
+	//Setup the PatoNeeds Component
+	PatoNeeds = CreateDefaultSubobject<UPatoNeeds>(TEXT("PatoNeeds"));
 }
 
 // Called when the game starts or when spawned
@@ -226,6 +232,9 @@ void APato::Tick(float DeltaTime)
 			if (InteractionTimer > 0.0f)
 			{
 				InteractionTimer -= DeltaTime;
+
+				if(CurrentAnimationTimer != 0.0f && InteractionTimer > 0.0f)
+					PatoNeeds->AddNeed(EPatoNeed::Social, (InteractionTimer / CurrentAnimationTimer * 100));
 			}
 
 			//If the TargetWaypoint Type is not the interaction Waypoint type and the interaction Waypoint type is not ANY
@@ -295,6 +304,30 @@ void APato::Tick(float DeltaTime)
 
 			//Run wander with no pauses
 			Wander(DeltaTime, false);
+
+			break;
+		}
+
+		case EPatoState::NEEDY:
+		{
+			switch (ActiveNeed)
+			{
+				case EPatoNeed::Energy:
+				{
+					//Set Pato transform to activeneedfurniture
+					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 4);
+
+					break;
+				}
+
+				case EPatoNeed::Boredom:
+				{
+					//Set Pato transform to activeneedfurniture
+					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 4);
+
+					break;
+				}
+			}
 
 			break;
 		}
@@ -779,6 +812,12 @@ void APato::SetHomeBlock(ABlock* Block)
 	//TargetLocation = GetWanderTarget();
 
 	UE_LOG(LogTemp, Warning, TEXT("Pato initialized with %d waypoints"), WaypointPath.Num());
+
+	//==================== BANDAID FIX LATER ==================== 
+	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::Bed);
+	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::TVSet);
+	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::Mirror);
+	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::Chair);
 }
 
 void APato::MoveToBlock(ABlock* Block)
@@ -824,7 +863,12 @@ void APato::MoveToBlock(ABlock* Block)
 
 void APato::ReceiveItem(UItemDefinition* Item)
 {
+	if (CurrentState != EPatoState::IDLE)
+		return;
 
+	int32 Saturation = FMath::RandRange(Item->Saturation.X, Item->Saturation.Y);
+
+	PatoNeeds->AddNeed(EPatoNeed::Hunger, Saturation);
 }
 
 TArray<UItemDefinition*> APato::GetEquippedItems() const
@@ -939,6 +983,7 @@ void APato::RunInteraction(UAnimSequenceBase* Animation)
 
 		//Set the interaction timer to the animation length
 		InteractionTimer = Animation->GetPlayLength();
+		CurrentAnimationTimer = InteractionTimer;
 		return;
 	}
 }
@@ -968,6 +1013,8 @@ void APato::EndInteraction()
 			TargetBlock = Home;
 			SetPatoState(EPatoState::RETURN_HOME);
 		}
+
+		CurrentAnimationTimer = 0.0f;
 		TargetInteraction = nullptr;
 	}
 }
@@ -1104,6 +1151,8 @@ void APato::StopDragging()
 		FCollisionQueryParams TraceParams;
 
 		TraceParams.AddIgnoredActor(this);
+		if(IsValid(Home))
+			TraceParams.AddIgnoredActor(Home);
 
 		FVector TraceEnd = RayOrigin + (RayDirection * 10000);
 		FHitResult HitResult;
@@ -1129,6 +1178,9 @@ void APato::StopDragging()
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 			}
+
+			HitFurniture(HitResult);
+
 			return;
 		}
 
@@ -1300,4 +1352,41 @@ void APato::SetPatoColorID(int32 ID)
 void APato::SetPatoEyeID(int32 ID)
 {
 	PatoEyeID = ID;
+}
+
+void APato::ResetPatoNeedyState()
+{
+	CurrentState = EPatoState::IDLE;
+	ActiveNeed = EPatoNeed::None;
+	ActiveNeedFurniture = nullptr;
+}
+
+void APato::HitFurniture(FHitResult HitResult)
+{
+	//Checks if Pato Has been dropped on any furniture item
+	AFurniture* HitFurniture = Cast<AFurniture>(HitResult.GetActor());
+
+	if (!IsValid(HitFurniture) || HitFurniture->GetHomeBlock() != Home)
+		return;
+
+	CurrentState = EPatoState::NEEDY;
+	ActiveNeedFurniture = HitFurniture;
+
+	switch (HitFurniture->GetFurnitureType())
+	{
+	case EFurnitureType::Bed:
+		ActiveNeed = EPatoNeed::Energy;
+
+		break;
+
+	case EFurnitureType::Chair:
+		ActiveNeed = EPatoNeed::Boredom;
+
+		break;
+
+	case EFurnitureType::TVSet:
+		ActiveNeed = EPatoNeed::Boredom;
+
+		break;
+	}
 }

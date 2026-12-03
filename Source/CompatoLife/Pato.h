@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "ST_PatoStats.h"
+#include "PatoNeeds.h"
 #include "Pato.generated.h"
 
 //Forward Declarations
@@ -13,7 +14,9 @@ class USkeletalMeshComponent;
 class UCapsuleComponent;
 class UWidgetComponent;
 class ABlock;
+class AFurniture;
 class UPatoEye;
+class UPatoNeeds;
 class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
@@ -33,7 +36,8 @@ enum class EPatoState : uint8
 	RETURN_HOME,
 	INTERACTING,
 	SELECTED,
-	MINIGAME
+	MINIGAME,
+	NEEDY
 };
 
 UCLASS()
@@ -229,6 +233,12 @@ public:
 	UFUNCTION()
 	void SetPatoTraits(FST_PatoStats Stats);
 
+	UFUNCTION()
+	void ResetPatoNeedyState();
+
+	UFUNCTION()
+	void HitFurniture(FHitResult HitResult);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -251,6 +261,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category = "Components")
 	TObjectPtr<UWidgetComponent> StatsWidget;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UPatoNeeds> PatoNeeds;
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -378,6 +391,15 @@ protected:
 
 	UPROPERTY()
 	EPatoState StateBeforePress = EPatoState::IDLE;
+
+	UPROPERTY()
+	float CurrentAnimationTimer = 0.0f;
+
+	UPROPERTY()
+	EPatoNeed ActiveNeed = EPatoNeed::None;
+
+	UPROPERTY()
+	AFurniture* ActiveNeedFurniture;
 
 public:	
 	// Called every frame
