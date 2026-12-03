@@ -8,6 +8,8 @@
 
 #include "Furniture.generated.h"
 
+//Forward Declarations
+class ABlock;
 class UFurnitureData;
 class USceneComponent;
 class UStaticMeshComponent;
@@ -38,6 +40,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Furniture")
 	int32 GetFurnitureScore() const;
+
+	UFUNCTION()
+	ABlock*	GetHomeBlock() const { return Home; };
 
 protected:
 	// Called when the game starts or when spawned
@@ -73,6 +78,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	int32 FurnitureScore;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	ABlock* Home;
 
 public:	
 	// Called every frame
