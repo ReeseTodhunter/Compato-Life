@@ -265,7 +265,6 @@ void APato::Tick(float DeltaTime)
 			//If both Patos ready to interact run the interaction
 			if (TargetPato->GetReadyToInteract() && GetReadyToInteract())
 			{
-				UE_LOG(LogTemp, Log, TEXT("Running Interaction"));
 				//If in home block run recieve interaction animation
 				if (CurrentBlock == Home)
 				{
@@ -579,7 +578,7 @@ void APato::MoveToWaypoint(float DeltaTime)
 		return;
 	}
 	//If not within the threshold range of the target position move towards the target
-	if (CurrentLocation != TargetLocation)
+	if (FVector::Distance(CurrentLocation, TargetLocation) >= ThresholdDistance) // =================== BANDAID FIX ===================
 	{
 		MovePato(DeltaTime, TargetLocation);
 	}
@@ -639,6 +638,7 @@ void APato::Wander(float DeltaTime, bool UseWanderWaitTimer)
 {
 	if (!IsValid(CurrentBlock) || !IsValid(CurrentWaypoint))
 	{
+		UE_LOG(LogTemp, Warning, TEXT("No valid block or current waypoint"));
 		return;
 	}
 
@@ -667,8 +667,10 @@ void APato::Wander(float DeltaTime, bool UseWanderWaitTimer)
 		}
 
 		SetTargetWaypoint(CurrentBlock->GetRandomWaypoint(CurrentWaypoint));
+
 		if (!IsValid(TargetWaypoint) || TargetWaypoint == CurrentWaypoint)
 		{
+			UE_LOG(LogTemp, Warning, TEXT("TargetWaypoint == CurrentWaypoint"));
 			return;
 		}
 
@@ -703,6 +705,7 @@ void APato::ReturnHome(float DeltaTime)
 	{
 		return;
 	}
+
 	UWaypointComponent* Door;
 
 	if (CurrentBlock != Home)
