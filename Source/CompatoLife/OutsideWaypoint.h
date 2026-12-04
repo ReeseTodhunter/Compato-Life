@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "OutsideWaypoint.generated.h"
 
+class UDrawSphereComponent;
+
 UENUM(BlueprintType)
 enum class EOutsideWaypointType : uint8
 {
@@ -23,6 +25,8 @@ public:
 	// Sets default values for this actor's properties
 	AOutsideWaypoint();
 
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 	//====================================================================
 	//==========================Public functions==========================
 	//====================================================================
@@ -30,8 +34,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	AOutsideWaypoint* GetNextWaypoint(AOutsideWaypoint* PreviousWaypoint = nullptr) const;
 
-	/*UFUNCTION(BlueprintCallable, Category = "Waypoint")
-	AInteractionPoint* GetInteractionPoint() const;*/
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	UAnimSequence* GetWaypointAnimation() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	FTransform GetWaypointTransform() const;
 
 protected:
 
@@ -41,6 +49,14 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
+	TObjectPtr<UStaticMeshComponent> Mesh = nullptr;
+
+#if WITH_EDITORONLY_DATA
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UDrawSphereComponent> RadiusVisualiser;
+#endif
 
 	//====================================================================
 	//======================Variable Declaration==========================
@@ -55,9 +71,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Waypoint")
 	float WaypointRadius = 30.0f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
 	TObjectPtr<UAnimSequence> InteractionAnimation = nullptr;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
 	FTransform InteractionTransform;
 };

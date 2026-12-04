@@ -16,6 +16,7 @@
 
 #include "LevelManager.h"
 #include "WaypointComponent.h"
+#include "OutsideWaypoint.h"
 
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"

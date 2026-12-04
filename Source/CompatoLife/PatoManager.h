@@ -14,6 +14,7 @@ class UItemDefinition;
 class AGridManager;
 class UPatoNames;
 class UCompatoSaveGame;
+class AOutsideWaypoint;
 struct FSavedPato;
 
 UCLASS()

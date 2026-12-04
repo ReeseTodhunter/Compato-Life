@@ -11,6 +11,7 @@
 #include "PatoManager.h"
 #include "Interaction.h"
 #include "PatoEye.h"
+#include "PatoEye.h"
 #include "PatoNeeds.h"
 #include "PatoStatsWidget.h"
 #include "Furniture.h"
