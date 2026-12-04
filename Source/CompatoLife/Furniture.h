@@ -44,6 +44,12 @@ public:
 	UFUNCTION()
 	ABlock*	GetHomeBlock() const { return Home; };
 
+	UFUNCTION()
+	FTransform GetFurnitureTransform() const { return InteractionTransform; };
+
+	UFUNCTION()
+	UAnimSequence* GetFurnitureAnimation() const { return InteractionAnimation; };
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

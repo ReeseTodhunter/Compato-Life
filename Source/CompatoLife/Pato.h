@@ -245,6 +245,9 @@ public:
 	UFUNCTION()
 	void SetPatoNeedyPos(EPatoNeed Need);
 
+	UFUNCTION()
+	void EndAnimation();
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -406,6 +409,9 @@ protected:
 
 	UPROPERTY()
 	AFurniture* ActiveNeedFurniture;
+
+	UPROPERTY()
+	FTransform StartDragTransform;
 
 public:	
 	// Called every frame
