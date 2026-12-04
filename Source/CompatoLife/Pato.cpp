@@ -1244,6 +1244,17 @@ void APato::StopDragging()
 		}
 		else 
 		{
+			if (!IsValid(TargetBlockPato))
+			{
+				SetPatoState(StateBeforePress);
+				PressedThisPato = false;
+				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				return;
+			}
+
 			if (IsValid(TargetBlockPato))
 			{
 				if (TargetBlockPato->GetPatoState() != EPatoState::IDLE)
@@ -1399,6 +1410,10 @@ void APato::HitFurniture(FHitResult HitResult)
 		ActiveNeed = EPatoNeed::Boredom;
 
 		break;
+
+	case EFurnitureType::Mirror:
+		ResetPatoNeedyState();
+		break;
 	}
 }
 
@@ -1452,6 +1467,28 @@ void APato::WanderOutside(float DeltaTime)
 
 	PreviousOutsideWaypoint = CurrentOutsideWaypoint;
 	CurrentOutsideWaypoint = TargetOutsideWaypoint;
+
+	EOutsideWaypointType WaypointType = CurrentOutsideWaypoint->GetWaypointType();
+	
+	switch(WaypointType)
+	{
+		case EOutsideWaypointType::INTERACTION:
+		{
+			//========================= TO DO =========================
+			//ADD PUTTING PATO INTO INTERACTION TRANSFORM AND ANIMATION
+			//========================= TO DO =========================
+			break;
+		}
+		case EOutsideWaypointType::REROLL:
+		{
+			if (IsValid(PatoManager))
+			{
+				PatoManager->RandomisePato(this);
+			}
+			break;
+		}
+	}
+
 	TargetOutsideWaypoint = CurrentOutsideWaypoint->GetNextWaypoint(PreviousOutsideWaypoint);
 	TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
 }
