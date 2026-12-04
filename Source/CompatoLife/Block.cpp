@@ -83,6 +83,7 @@ void ABlock::BeginPlay()
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
+	LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
 	UpdateBlockStatusMesh(EBlockStatus::Buy);
 
@@ -312,6 +313,7 @@ void ABlock::ExitMinigame()
 		CurrentBlockStatus = EBlockStatus::None;
 		ActiveMinigame = EMinigameType::None;
 		ToggleBlockStatus();
+		LM->AddCash(FMath::RandRange(MinigameRewardRange.X, MinigameRewardRange.Y));
 	}
 }
 
@@ -786,8 +788,6 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 
 void ABlock::CollectRent(float RentAmt)
 {
-	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
-
 	LM->AddCash(FMath::RoundToInt32(RentAmt));
 
 	CurrentBlockStatus = EBlockStatus::None;

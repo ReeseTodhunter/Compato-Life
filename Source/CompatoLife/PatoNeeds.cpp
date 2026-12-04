@@ -52,17 +52,20 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	if (GEngine)
+	if (IsValid(Home))
 	{
-		FString DebugText = FString::Printf(
-			TEXT("Hunger: %.0f/100 | Decay: %.2f\nBoredom: %.0f/100 | Decay: %.2f\nSocial: %.0f/100 | Decay: %.2f\nEnergy: %.0f/100 | Decay: %.2f"),
-			GetNeedAmount(EPatoNeed::Hunger), GetDecayRate(EPatoNeed::Hunger),
-			GetNeedAmount(EPatoNeed::Boredom), GetDecayRate(EPatoNeed::Boredom),
-			GetNeedAmount(EPatoNeed::Social), GetDecayRate(EPatoNeed::Social),
-			GetNeedAmount(EPatoNeed::Energy), GetDecayRate(EPatoNeed::Energy)
-		);
+		if (GEngine)
+		{
+			FString DebugText = FString::Printf(
+				TEXT("Hunger: %.0f/100 | Decay: %.2f\nBoredom: %.0f/100 | Decay: %.2f\nSocial: %.0f/100 | Decay: %.2f\nEnergy: %.0f/100 | Decay: %.2f"),
+				GetNeedAmount(EPatoNeed::Hunger), GetDecayRate(EPatoNeed::Hunger),
+				GetNeedAmount(EPatoNeed::Boredom), GetDecayRate(EPatoNeed::Boredom),
+				GetNeedAmount(EPatoNeed::Social), GetDecayRate(EPatoNeed::Social),
+				GetNeedAmount(EPatoNeed::Energy), GetDecayRate(EPatoNeed::Energy)
+			);
 
-		GEngine->AddOnScreenDebugMessage(static_cast<uint64>(GetUniqueID()), 0.0f, FColor::White, DebugText);
+			GEngine->AddOnScreenDebugMessage(static_cast<uint64>(GetUniqueID()), 0.0f, FColor::White, DebugText);
+		}
 	}
 
 	//If PatoNeed empty start Delay and pause NeedDecay
@@ -86,6 +89,15 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block, EFurnitureType FurnitureType)
 {
+	if (!IsValid(Home))
+	{
+		AActor* ComponentOwner = GetOwner();
+		APato* Pato = Cast<APato>(ComponentOwner);
+
+		if (IsValid(Pato))
+			Home = Pato->GetHomeBlock();
+	}
+
 	if (FurnitureType == EFurnitureType::Chair)
 		DecayRates[EPatoNeed::Hunger] = (1 - (PatoStats.Resilience / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Chair) / 10.0f)) * 0.7f;
 	else if(FurnitureType == EFurnitureType::TVSet)
