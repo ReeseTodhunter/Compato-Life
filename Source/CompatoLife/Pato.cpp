@@ -1467,6 +1467,28 @@ void APato::WanderOutside(float DeltaTime)
 
 	PreviousOutsideWaypoint = CurrentOutsideWaypoint;
 	CurrentOutsideWaypoint = TargetOutsideWaypoint;
+
+	EOutsideWaypointType WaypointType = CurrentOutsideWaypoint->GetWaypointType();
+	
+	switch(WaypointType)
+	{
+		case EOutsideWaypointType::INTERACTION:
+		{
+			//========================= TO DO =========================
+			//ADD PUTTING PATO INTO INTERACTION TRANSFORM AND ANIMATION
+			//========================= TO DO =========================
+			break;
+		}
+		case EOutsideWaypointType::REROLL:
+		{
+			if (IsValid(PatoManager))
+			{
+				PatoManager->RandomisePato(this);
+			}
+			break;
+		}
+	}
+
 	TargetOutsideWaypoint = CurrentOutsideWaypoint->GetNextWaypoint(PreviousOutsideWaypoint);
 	TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
 }
