@@ -13,7 +13,8 @@ enum class EOutsideWaypointType : uint8
 {
 	SPAWN,
 	TRANSITION,
-	INTERACTION
+	INTERACTION,
+	REROLL
 };
 
 UCLASS()

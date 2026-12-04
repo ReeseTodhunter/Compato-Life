@@ -95,6 +95,9 @@ public:
 	UFUNCTION()
 	void FindOutsideWaypoints();
 
+	UFUNCTION()
+	void RandomisePato(APato* Pato);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -170,6 +173,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
 	TArray<TObjectPtr<AOutsideWaypoint>> SpawnWaypoints;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TArray<TObjectPtr<AOutsideWaypoint>> OutsideWaypoints;
 
 public:	
 	// Called every frame
