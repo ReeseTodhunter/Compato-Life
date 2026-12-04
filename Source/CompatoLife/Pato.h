@@ -23,6 +23,7 @@ class UWaypointComponent;
 class APatoManager;
 class UInteraction;
 class UInputAction;
+class AOutsideWaypoint;
 
 //Setup enum
 UENUM(BlueprintType)
@@ -248,6 +249,15 @@ public:
 	UFUNCTION()
 	void EndAnimation();
 
+	UFUNCTION()
+	void WanderOutside(float DeltaTime);
+
+	UFUNCTION()
+	void SetCurrentOutsideWaypoint(AOutsideWaypoint* Waypoint);
+
+	UFUNCTION()
+	void SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -412,6 +422,15 @@ protected:
 
 	UPROPERTY()
 	FTransform StartDragTransform;
+
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> CurrentOutsideWaypoint;
+
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> PreviousOutsideWaypoint;
+
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> TargetOutsideWaypoint;
 
 public:	
 	// Called every frame

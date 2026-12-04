@@ -34,12 +34,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	AOutsideWaypoint* GetNextWaypoint(AOutsideWaypoint* PreviousWaypoint = nullptr) const;
 
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	FVector GetPositionInWaypoint() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	UAnimSequence* GetWaypointAnimation() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	FTransform GetWaypointTransform() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	EOutsideWaypointType GetWaypointType() const;
 
 protected:
 

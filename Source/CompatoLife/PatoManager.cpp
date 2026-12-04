@@ -21,6 +21,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 
 
 // Sets default values
@@ -40,6 +41,9 @@ void APatoManager::BeginPlay()
 	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 	if (IsValid(LM) && LM->IsGameplayStarted)
 		LM->RegisterGameplayActor(this);
+
+	//Find the Outside Waypoints
+	FindOutsideWaypoints();
 }
 
 // Called every frame
@@ -54,10 +58,10 @@ void APatoManager::Tick(float DeltaTime)
 
 	if (!QueuingPatos.IsEmpty())
 	{
-		if (PatoLeaveTimer < 0)
-			DespawnPatoAndLeaveQueue();
-		else
-			PatoLeaveTimer -= DeltaTime;
+		//if (PatoLeaveTimer < 0)
+			//DespawnPatoAndLeaveQueue();
+		//else
+			//PatoLeaveTimer -= DeltaTime;
 	}
 }
 
@@ -84,8 +88,16 @@ void APatoManager::SpawnPato()
 		return;
 	}
 
+	if (SpawnWaypoints.Num() < 1)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No waypoints to spawn the Pato at"));
+		return;
+	}
+
+	float RandomIndex = FMath::RandRange(0, SpawnWaypoints.Num() - 1);
+
 	//Set the spawn location for the draggable Pato off screen on the right
-	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation, FVector(1.0f, 1.0f, 1.0f));
+	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnWaypoints[RandomIndex]->GetPositionInWaypoint(), FVector(1.0f, 1.0f, 1.0f));
 
 	//Spawn the Pato offscreen and assign it a random name
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
@@ -93,8 +105,16 @@ void APatoManager::SpawnPato()
 
 	//Add the Pato to the Queue of Patos and set their target location based on queue position
 	AddToPatoQueue(NewPato);
-	NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
+	//NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
 	
+	//Set New Pato's Current Waypoint and Target Waypoint
+	NewPato->SetCurrentOutsideWaypoint(SpawnWaypoints[RandomIndex]);
+
+	//Get Next waypoint for the new pato to target
+	AOutsideWaypoint* NextWaypoint = SpawnWaypoints[RandomIndex]->GetNextWaypoint();
+	NewPato->SetTargetOutsideWaypoint(NextWaypoint);
+	NewPato->SetTargetLocation(NextWaypoint->GetPositionInWaypoint());
+
 	//Set the Pato to Spawned State so it queues and give it a reference to the manager
 	NewPato->SetPatoState(EPatoState::SPAWNED);
 	NewPato->SetPatoManager(this);
@@ -537,4 +557,24 @@ void APatoManager::RestoreSavedPatos(UCompatoSaveGame* Save)
 			Pato->SetSavedChemistry(OtherPato, Pair.Value);
 		}
 	}
+}
+
+void APatoManager::FindOutsideWaypoints()
+{
+	//Clear the array of outside waypoints
+	SpawnWaypoints.Empty();
+
+	//Find all outside waypoints in the world and add them to the array
+	for (TActorIterator<AOutsideWaypoint> Iteractor(GetWorld()); Iteractor; ++Iteractor)
+	{
+		if (IsValid(*Iteractor))
+		{
+			if (Iteractor->GetWaypointType() == EOutsideWaypointType::SPAWN)
+			{
+				SpawnWaypoints.Add(*Iteractor);
+			}
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Found %d Spawn Waypoints"), SpawnWaypoints.Num());
 }

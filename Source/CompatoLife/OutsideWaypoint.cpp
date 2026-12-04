@@ -67,6 +67,14 @@ AOutsideWaypoint* AOutsideWaypoint::GetNextWaypoint(AOutsideWaypoint* PreviousWa
 	return AvailableWaypoints[FMath::RandRange(0, AvailableWaypoints.Num() - 1)];
 }
 
+FVector AOutsideWaypoint::GetPositionInWaypoint() const
+{
+	//Generate a random position within the waypoint radius
+	const FVector2D RandomOffset = FMath::RandPointInCircle(WaypointRadius);
+
+	return GetActorLocation() + FVector(RandomOffset.X, RandomOffset.Y, 0.0f);
+}
+
 UAnimSequence* AOutsideWaypoint::GetWaypointAnimation() const
 {
 	return InteractionAnimation;
@@ -75,4 +83,9 @@ UAnimSequence* AOutsideWaypoint::GetWaypointAnimation() const
 FTransform AOutsideWaypoint::GetWaypointTransform() const
 {
 	return InteractionTransform;
+}
+
+EOutsideWaypointType AOutsideWaypoint::GetWaypointType() const
+{
+	return WaypointType;
 }

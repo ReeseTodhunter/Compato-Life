@@ -92,6 +92,9 @@ public:
 	UFUNCTION()
 	void StartPatoQueue();
 
+	UFUNCTION()
+	void FindOutsideWaypoints();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -164,6 +167,9 @@ protected:
 
 	UPROPERTY()
 	int32 NextPatoID = 1;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
+	TArray<TObjectPtr<AOutsideWaypoint>> SpawnWaypoints;
 
 public:	
 	// Called every frame

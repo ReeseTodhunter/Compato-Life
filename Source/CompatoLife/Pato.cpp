@@ -16,6 +16,7 @@
 #include "PatoStatsWidget.h"
 #include "Furniture.h"
 #include "PlayerPawn.h"
+#include "OutsideWaypoint.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -132,8 +133,8 @@ void APato::Tick(float DeltaTime)
 
 		case EPatoState::SPAWNED:
 		{
-			//Move Pato to location in Queue
-			MovePato(DeltaTime, TargetLocation);
+			//Move Pato through the outside waypoints
+			WanderOutside(DeltaTime);
 			break;
 		}
 
@@ -591,11 +592,11 @@ void APato::MovePato(float DeltaTime, FVector Target)
 
 	FRotator NewRot = FMath::RInterpTo(Root->GetRelativeRotation(), TargetRotation, DeltaTime, 5.0f);
 	FVector NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed);
-	if (!IsValid(CurrentBlock))
-	{
-		//Move Pato faster when queuing
-		NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed * 5);
-	}
+	//if (!IsValid(CurrentBlock))
+	//{
+	//	//Move Pato faster when queuing
+	//	NewPos = FMath::VInterpConstantTo(CurrentLocation, Target, DeltaTime, MoveSpeed );
+	//}
 
 	SetActorRelativeRotation(NewRot);
 	SetActorRelativeLocation(NewPos);
@@ -740,6 +741,8 @@ void APato::ReturnHome(float DeltaTime)
 	{
 		return;
 	}
+
+	WanderWaitTimer = 0;
 
 	UWaypointComponent* Door;
 
@@ -1427,3 +1430,50 @@ void APato::EndAnimation()
 	}
 }
 
+void APato::WanderOutside(float DeltaTime)
+{
+	if (!IsValid(CurrentOutsideWaypoint))
+	{
+		UE_LOG(LogTemp, Error, TEXT("No current outside waypoint"));
+		return;
+	}
+
+	if (!IsValid(TargetOutsideWaypoint))
+	{
+		TargetOutsideWaypoint = CurrentOutsideWaypoint->GetNextWaypoint();
+		TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
+	}
+
+	if (CurrentLocation != TargetLocation)
+	{
+		MovePato(DeltaTime, TargetLocation);
+		return;
+	}
+
+	PreviousOutsideWaypoint = CurrentOutsideWaypoint;
+	CurrentOutsideWaypoint = TargetOutsideWaypoint;
+	TargetOutsideWaypoint = CurrentOutsideWaypoint->GetNextWaypoint(PreviousOutsideWaypoint);
+	TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
+}
+
+void APato::SetCurrentOutsideWaypoint(AOutsideWaypoint* Waypoint)
+{
+	if (!IsValid(Waypoint))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set current waypoint to Invalid Waypoint"));
+		return;
+	}
+
+	CurrentOutsideWaypoint = Waypoint;
+}
+
+void APato::SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint)
+{
+	if (!IsValid(Waypoint))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attempted to set target waypoint to Invalid Waypoint"));
+		return;
+	}
+
+	TargetOutsideWaypoint = Waypoint;
+}
