@@ -1244,6 +1244,17 @@ void APato::StopDragging()
 		}
 		else 
 		{
+			if (!IsValid(TargetBlockPato))
+			{
+				SetPatoState(StateBeforePress);
+				PressedThisPato = false;
+				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				return;
+			}
+
 			if (IsValid(TargetBlockPato))
 			{
 				if (TargetBlockPato->GetPatoState() != EPatoState::IDLE)
@@ -1398,6 +1409,10 @@ void APato::HitFurniture(FHitResult HitResult)
 	case EFurnitureType::TVSet:
 		ActiveNeed = EPatoNeed::Boredom;
 
+		break;
+
+	case EFurnitureType::Mirror:
+		ResetPatoNeedyState();
 		break;
 	}
 }
