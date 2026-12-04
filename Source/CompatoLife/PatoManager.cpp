@@ -118,39 +118,8 @@ void APatoManager::SpawnPato()
 	//Set the Pato to Spawned State so it queues and give it a reference to the manager
 	NewPato->SetPatoState(EPatoState::SPAWNED);
 	NewPato->SetPatoManager(this);
-	NewPato->RandomisePatoStats();
-
-	//Get the Mesh of the Pato
-	USkeletalMeshComponent* PatoMesh = NewPato->GetPatoMesh();
-
-	//If there are materials in the materials array pick one at random and apply it to the Pato
-	if (!Materials.IsEmpty())
-	{
-		if (AvailableMaterials.IsEmpty())
-		{
-			AvailableMaterials = Materials;
-		}
-
-		int32 RandomColorIndex = FMath::RandRange(0, AvailableMaterials.Num() - 1);
-
-		if (IsValid(PatoMesh))
-		{
-			PatoMesh->SetMaterial(0, AvailableMaterials[RandomColorIndex]);
-			int32 Index = Materials.Find(AvailableMaterials[RandomColorIndex]);
-			NewPato->SetPatoColorID(Index);
-			AvailableMaterials.RemoveAt(RandomColorIndex);
-		}
-	}
-
-	//Assign Random Eye Material
-	if (EyeMaterials.IsEmpty())
-		return;
-
-	int32 RandomEyeIndex = FMath::RandRange(0, EyeMaterials.Num() - 1);
-
-	PatoMesh->SetMaterial(2, EyeMaterials[RandomEyeIndex]);
-	NewPato->SetPatoEyeID(RandomEyeIndex);
-	NewPato->SetupEyeMat();
+	
+	RandomisePato(NewPato);
 }
 
 bool APatoManager::AddToBlock(APato* Pato, ABlock* Block)
@@ -563,12 +532,14 @@ void APatoManager::FindOutsideWaypoints()
 {
 	//Clear the array of outside waypoints
 	SpawnWaypoints.Empty();
+	OutsideWaypoints.Empty();
 
 	//Find all outside waypoints in the world and add them to the array
 	for (TActorIterator<AOutsideWaypoint> Iteractor(GetWorld()); Iteractor; ++Iteractor)
 	{
 		if (IsValid(*Iteractor))
 		{
+			OutsideWaypoints.Add(*Iteractor);
 			if (Iteractor->GetWaypointType() == EOutsideWaypointType::SPAWN)
 			{
 				SpawnWaypoints.Add(*Iteractor);
@@ -577,4 +548,41 @@ void APatoManager::FindOutsideWaypoints()
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("Found %d Spawn Waypoints"), SpawnWaypoints.Num());
+}
+
+void APatoManager::RandomisePato(APato* Pato)
+{
+	Pato->RandomisePatoStats();
+
+	//Get the Mesh of the Pato
+	USkeletalMeshComponent* PatoMesh = Pato->GetPatoMesh();
+
+	//If there are materials in the materials array pick one at random and apply it to the Pato
+	if (!Materials.IsEmpty())
+	{
+		if (AvailableMaterials.IsEmpty())
+		{
+			AvailableMaterials = Materials;
+		}
+
+		int32 RandomColorIndex = FMath::RandRange(0, AvailableMaterials.Num() - 1);
+
+		if (IsValid(PatoMesh))
+		{
+			PatoMesh->SetMaterial(0, AvailableMaterials[RandomColorIndex]);
+			int32 Index = Materials.Find(AvailableMaterials[RandomColorIndex]);
+			Pato->SetPatoColorID(Index);
+			AvailableMaterials.RemoveAt(RandomColorIndex);
+		}
+	}
+
+	//Assign Random Eye Material
+	if (EyeMaterials.IsEmpty())
+		return;
+
+	int32 RandomEyeIndex = FMath::RandRange(0, EyeMaterials.Num() - 1);
+
+	PatoMesh->SetMaterial(2, EyeMaterials[RandomEyeIndex]);
+	Pato->SetPatoEyeID(RandomEyeIndex);
+	Pato->SetupEyeMat();
 }
