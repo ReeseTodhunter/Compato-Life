@@ -16,6 +16,7 @@ class APato;
 class AGridManager;
 class UWaypointComponent;
 class UMinigameSubsystem;
+class ULevelManager;
 class UBreakerMinigame;
 class UTrashMinigame;
 class UBackButtonWidget;
@@ -332,6 +333,12 @@ protected:
 
 	UPROPERTY()
 	EBlockStatus CurrentBlockStatus = EBlockStatus::None;
+
+	UPROPERTY()
+	FIntPoint MinigameRewardRange = FIntPoint(25, 100);
+
+	UPROPERTY()
+	ULevelManager* LM;
 
 public:	
 	// Called every frame

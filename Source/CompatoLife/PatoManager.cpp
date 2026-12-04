@@ -44,6 +44,14 @@ void APatoManager::BeginPlay()
 
 	//Find the Outside Waypoints
 	FindOutsideWaypoints();
+
+	if (IsValid(LM) && LM->IsGameplayStarted)
+	{
+		for (int32 i = 0; i < 7; ++i)
+		{
+			SpawnPatoAndJoinQueue();
+		}
+	}
 }
 
 // Called every frame
