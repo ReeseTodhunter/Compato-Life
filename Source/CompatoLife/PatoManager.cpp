@@ -229,10 +229,10 @@ void APatoManager::RemoveFromPatoQueue(APato* Pato)
 	{
 		QueuingPatos.Remove(Pato);
 
-		for(int i = 0; i < QueuingPatos.Num(); ++i)
+		/*for(int i = 0; i < QueuingPatos.Num(); ++i)
 		{
 			QueuingPatos[i]->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * i), 0.0f, 0.0f));
-		}
+		}*/
 	}
 }
 
