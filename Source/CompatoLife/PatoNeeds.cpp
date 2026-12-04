@@ -52,6 +52,15 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+	if (!IsValid(Home))
+	{
+		AActor* ComponentOwner = GetOwner();
+		APato* Pato = Cast<APato>(ComponentOwner);
+
+		if (IsValid(Pato))
+			Home = Pato->GetHomeBlock();
+	}
+
 	if (IsValid(Home))
 	{
 		if (GEngine)
@@ -89,15 +98,6 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block, EFurnitureType FurnitureType)
 {
-	if (!IsValid(Home))
-	{
-		AActor* ComponentOwner = GetOwner();
-		APato* Pato = Cast<APato>(ComponentOwner);
-
-		if (IsValid(Pato))
-			Home = Pato->GetHomeBlock();
-	}
-
 	if (FurnitureType == EFurnitureType::Chair)
 		DecayRates[EPatoNeed::Hunger] = (1 - (PatoStats.Resilience / 10.0f)) * 0.3f + (1 - (Block->GetFurnitureScore(EFurnitureType::Chair) / 10.0f)) * 0.7f;
 	else if(FurnitureType == EFurnitureType::TVSet)
