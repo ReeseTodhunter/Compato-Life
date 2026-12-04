@@ -1459,6 +1459,26 @@ void APato::WanderOutside(float DeltaTime)
 		TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
 	}
 
+	if (CurrentOutsideWaypoint == ClaimedOutsideWaypoint)
+	{
+		if (WanderWaitTimer > 0)
+		{
+			WanderWaitTimer -= DeltaTime;
+			return;
+		}
+		else if (CurrentOutsideWaypoint->GetWaypointType() == EOutsideWaypointType::INTERACTION)
+		{
+			CurrentOutsideWaypoint->SetOccupied(false);
+			ClaimedOutsideWaypoint = nullptr;
+		}
+	}
+
+	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+	{
+		PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		SetActorLocation(CurrentOutsideWaypoint->GetPositionInWaypoint());
+	}
+
 	if (CurrentLocation != TargetLocation)
 	{
 		MovePato(DeltaTime, TargetLocation);
@@ -1474,6 +1494,28 @@ void APato::WanderOutside(float DeltaTime)
 	{
 		case EOutsideWaypointType::INTERACTION:
 		{
+			if (CurrentOutsideWaypoint->GetOccupied() || FMath::RandRange(0, 10) <= 3)
+			{
+				TargetOutsideWaypoint = CurrentOutsideWaypoint->GetNextWaypoint(PreviousOutsideWaypoint);
+				TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
+				return;
+			}
+
+			ClaimedOutsideWaypoint = CurrentOutsideWaypoint;
+			CurrentOutsideWaypoint->SetOccupied(true);
+			WanderWaitTimer = FMath::RandRange(30.0f, 60.0f);
+
+			UAnimSequence* Animation = CurrentOutsideWaypoint->GetWaypointAnimation();
+			FTransform InteractionTransform = CurrentOutsideWaypoint->GetWaypointTransform() * CurrentOutsideWaypoint->GetActorTransform();
+			
+			
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && IsValid(Animation))
+			{
+				SetActorTransform(InteractionTransform);
+
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(Animation, true);
+			}
 			//========================= TO DO =========================
 			//ADD PUTTING PATO INTO INTERACTION TRANSFORM AND ANIMATION
 			//========================= TO DO =========================
