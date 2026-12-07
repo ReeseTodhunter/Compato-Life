@@ -27,6 +27,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Sound/SoundBase.h"
 
 #include "Engine/EngineTypes.h"
 #include "HAL/PlatformTime.h"
@@ -818,6 +819,13 @@ void APato::SetHomeBlock(ABlock* Block)
 
 	UE_LOG(LogTemp, Warning, TEXT("Pato initialized with %d waypoints"), WaypointPath.Num());
 
+	WanderWaitTimer = 0;
+	if (IsValid(ClaimedOutsideWaypoint))
+	{
+		ClaimedOutsideWaypoint->SetOccupied(false);
+		ClaimedOutsideWaypoint = nullptr;
+	}
+
 	//==================== BANDAID FIX LATER ==================== 
 	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::Bed);
 	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::TVSet);
@@ -1070,6 +1078,13 @@ void APato::StartDragging()
 		PressCheck = true;
 	}
 
+	//Play on clicked sound
+	if (!ClickSounds.IsEmpty())
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[FMath::RandRange(0, ClickSounds.Num() - 1)], GetActorLocation());
+		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
+	}
+
 	StartDragTransform = GetActorTransform();
 
 	//Dragging = false;
@@ -1135,10 +1150,11 @@ void APato::StopDragging()
 		return;
 	}
 
-	SetActorTransform(StartDragTransform);
-
 	if (CurrentState == EPatoState::DRAGGING)
 	{
+		//Restore the Pato's orignal position
+		SetActorTransform(StartDragTransform);
+
 		if (!IsValid(PlayerController))
 		{
 			SetPatoState(StateBeforePress);
@@ -1396,24 +1412,24 @@ void APato::HitFurniture(FHitResult HitResult)
 
 	switch (HitFurniture->GetFurnitureType())
 	{
-	case EFurnitureType::Bed:
-		ActiveNeed = EPatoNeed::Energy;
+		case EFurnitureType::Bed:
+			ActiveNeed = EPatoNeed::Energy;
 
-		break;
+			break;
 
-	case EFurnitureType::Chair:
-		ActiveNeed = EPatoNeed::Boredom;
+		case EFurnitureType::Chair:
+			ActiveNeed = EPatoNeed::Boredom;
 
-		break;
+			break;
 
-	case EFurnitureType::TVSet:
-		ActiveNeed = EPatoNeed::Boredom;
+		case EFurnitureType::TVSet:
+			ActiveNeed = EPatoNeed::Boredom;
 
-		break;
+			break;
 
-	case EFurnitureType::Mirror:
-		ResetPatoNeedyState();
-		break;
+		case EFurnitureType::Mirror:
+			ResetPatoNeedyState();
+			break;
 	}
 }
 
@@ -1555,4 +1571,21 @@ void APato::SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint)
 	}
 
 	TargetOutsideWaypoint = Waypoint;
+}
+
+void APato::PatoLeaves(float DeltaTime)
+{
+	UWaypointComponent* Door = Home->GetDoorWaypoint();
+	if (TargetWaypoint != Door)
+	{
+		SetTargetWaypoint(Door);
+	}
+
+	MoveToWaypoint(DeltaTime);
+
+	if (CurrentWaypoint == Door)
+	{
+		PatoManager->RemoveFromPatoList(this);
+		Destroy();
+	}
 }

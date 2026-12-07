@@ -109,7 +109,6 @@ void APatoManager::SpawnPato()
 
 	//Spawn the Pato offscreen and assign it a random name
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
-	NewPato->SetName(GetRandomPatoName());
 
 	//Add the Pato to the Queue of Patos and set their target location based on queue position
 	AddToPatoQueue(NewPato);
@@ -561,6 +560,8 @@ void APatoManager::FindOutsideWaypoints()
 void APatoManager::RandomisePato(APato* Pato)
 {
 	Pato->RandomisePatoStats();
+
+	Pato->SetName(GetRandomPatoName());
 
 	//Get the Mesh of the Pato
 	USkeletalMeshComponent* PatoMesh = Pato->GetPatoMesh();

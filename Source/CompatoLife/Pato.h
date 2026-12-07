@@ -13,6 +13,7 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class UWidgetComponent;
+class USoundBase;
 class ABlock;
 class AFurniture;
 class UPatoEye;
@@ -258,6 +259,9 @@ public:
 	UFUNCTION()
 	void SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint);
 
+	UFUNCTION()
+	void PatoLeaves(float DeltaTime);
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -434,6 +438,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables|Audio")
+	TArray<TObjectPtr<USoundBase>> ClickSounds;
 
 public:	
 	// Called every frame

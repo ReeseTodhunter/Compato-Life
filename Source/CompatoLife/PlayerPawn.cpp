@@ -60,7 +60,7 @@ void APlayerPawn::BeginPlay()
 
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
 	{
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APlayerPawn::OnLeftClick);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APlayerPawn::OnLeftClick);
 		EIC->BindAction(IA_RightClick, ETriggerEvent::Started, this, &APlayerPawn::OnRightClickStarted);
 		EIC->BindAction(IA_RightClick, ETriggerEvent::Completed, this, &APlayerPawn::OnRightClickCompleted);
 		EIC->BindAction(IA_ScrollWheel, ETriggerEvent::Triggered, this, &APlayerPawn::OnScrollWheelTriggered);
@@ -152,7 +152,7 @@ void APlayerPawn::OnLeftClick()
 	if (!IsValid(HitActor))
 		return;
 
-	if(HitActor->IsA(ShopActorClass))
+	if (HitActor->IsA(ShopActorClass))
 		OpenShop(HitActor);
 
 	if (HitActor->IsA(BlockClass))
