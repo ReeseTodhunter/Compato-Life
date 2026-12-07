@@ -1081,7 +1081,10 @@ void APato::StartDragging()
 	//Play on clicked sound
 	if (!ClickSounds.IsEmpty())
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[FMath::RandRange(0, ClickSounds.Num() - 1)], GetActorLocation());
+		const int32 RandomIndex = FMath::RandRange(0, ClickSounds.Num() - 1);
+		const float Pitch = FMath::FRandRange(0.9f, 1.1f);
+		const float Volume = 1.0f;
+		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[RandomIndex], GetActorLocation(), Volume, Pitch);
 		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
 	}
 
