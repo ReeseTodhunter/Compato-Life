@@ -87,7 +87,10 @@ void UShopWidget::ClosShop()
     {
         if(IsShopOpen)
             PlayerPawn->ToggleSelectedBlock(PlayerPawn->GetActorLocation(), false);
+
+		PlayerPawn->SetPlayerState(EPlayerState::UNLOCKED);
     }
+
     SetVisibility(ESlateVisibility::Hidden);
     IsShopOpen = false;
 }

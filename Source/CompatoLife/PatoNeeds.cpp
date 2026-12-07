@@ -92,7 +92,7 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 	//Decay Needs per tick
 	APato* Pato = Cast<APato>(GetOwner());
-	if(Pato->GetPatoState() == EPatoState::IDLE)
+	if(Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
 		UpdateNeeds(DeltaTime);
 }
 

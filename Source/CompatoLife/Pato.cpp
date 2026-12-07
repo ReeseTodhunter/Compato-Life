@@ -17,6 +17,7 @@
 #include "Furniture.h"
 #include "PlayerPawn.h"
 #include "OutsideWaypoint.h"
+#include "PatoInfoWidget.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -297,6 +298,11 @@ void APato::Tick(float DeltaTime)
 
 		case EPatoState::SELECTED:
 		{
+			if (IsValid(PatoInfoWidget))
+			{
+				PatoInfoWidget->UpdateAllBars();
+			}
+
 			break;
 		}
 
@@ -1034,7 +1040,20 @@ void APato::EndInteraction()
 
 void APato::SelectPato()
 {
-	//CurrentState = EPatoState::SELECTED;
+	if(CurrentState != EPatoState::IDLE)
+		return;
+
+	CurrentState = EPatoState::SELECTED;
+
+	if(!IsValid(PatoInfoWidget))
+		PatoInfoWidget = CreateWidget<UPatoInfoWidget>(PlayerController, PatoInfoWidgetClass);
+
+	if (PatoInfoWidget)
+	{
+		PatoInfoWidget->AddToViewport();
+		PatoInfoWidget->InitializeWidget(this);
+		PatoInfoWidget->UpdateAllBars();
+	}
 }
 
 void APato::StartDragging()

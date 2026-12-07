@@ -22,6 +22,13 @@ class AGeneratorButton;
 class UPauseMenu;
 class UUserWidget;
 
+UENUM(BlueprintType)
+enum class EPlayerState : uint8
+{
+	LOCKED,
+	UNLOCKED
+};
+
 UCLASS()
 class COMPATOLIFE_API APlayerPawn : public APawn
 {
@@ -82,6 +89,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UFUNCTION()
 		bool GetIsBlockSelected() const { return IsBlockSelected; };
+
+		UFUNCTION()
+		void SetPlayerState(EPlayerState State);
 
 	protected:
 		// Called when the game starts or when spawned
@@ -193,6 +203,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY(EditAnywhere, Category = "Pawn|Camera")
 		TSubclassOf<UCameraShakeBase> CameraShakeClass;
+
+		UPROPERTY()
+		EPlayerState PlayerPawnState = EPlayerState::UNLOCKED;
 
 	public:	
 		// Called every frame
