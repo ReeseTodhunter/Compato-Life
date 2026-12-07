@@ -27,6 +27,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Sound/SoundBase.h"
 
 #include "Engine/EngineTypes.h"
 #include "HAL/PlatformTime.h"
@@ -1077,6 +1078,13 @@ void APato::StartDragging()
 		PressCheck = true;
 	}
 
+	//Play on clicked sound
+	if (!ClickSounds.IsEmpty())
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[FMath::RandRange(0, ClickSounds.Num() - 1)], GetActorLocation());
+		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
+	}
+
 	StartDragTransform = GetActorTransform();
 
 	//Dragging = false;
@@ -1142,10 +1150,11 @@ void APato::StopDragging()
 		return;
 	}
 
-	SetActorTransform(StartDragTransform);
-
 	if (CurrentState == EPatoState::DRAGGING)
 	{
+		//Restore the Pato's orignal position
+		SetActorTransform(StartDragTransform);
+
 		if (!IsValid(PlayerController))
 		{
 			SetPatoState(StateBeforePress);

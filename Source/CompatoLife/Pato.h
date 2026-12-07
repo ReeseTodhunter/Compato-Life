@@ -13,6 +13,7 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class UWidgetComponent;
+class USoundBase;
 class ABlock;
 class AFurniture;
 class UPatoEye;
@@ -437,6 +438,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables|Audio")
+	TArray<TObjectPtr<USoundBase>> ClickSounds;
 
 public:	
 	// Called every frame
