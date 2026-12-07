@@ -1564,7 +1564,19 @@ void APato::SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint)
 	TargetOutsideWaypoint = Waypoint;
 }
 
-void APato::PatoLeaves()
+void APato::PatoLeaves(float DeltaTime)
 {
+	UWaypointComponent* Door = Home->GetDoorWaypoint();
+	if (TargetWaypoint != Door)
+	{
+		SetTargetWaypoint(Door);
+	}
 
+	MoveToWaypoint(DeltaTime);
+
+	if (CurrentWaypoint == Door)
+	{
+		PatoManager->RemoveFromPatoList(this);
+		Destroy();
+	}
 }

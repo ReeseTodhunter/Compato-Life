@@ -259,7 +259,7 @@ public:
 	void SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint);
 
 	UFUNCTION()
-	void PatoLeaves();
+	void PatoLeaves(float DeltaTime);
 
 protected:
 	//Called when the game starts or when spawned
