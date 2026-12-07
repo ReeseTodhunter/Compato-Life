@@ -1396,24 +1396,24 @@ void APato::HitFurniture(FHitResult HitResult)
 
 	switch (HitFurniture->GetFurnitureType())
 	{
-	case EFurnitureType::Bed:
-		ActiveNeed = EPatoNeed::Energy;
+		case EFurnitureType::Bed:
+			ActiveNeed = EPatoNeed::Energy;
 
-		break;
+			break;
 
-	case EFurnitureType::Chair:
-		ActiveNeed = EPatoNeed::Boredom;
+		case EFurnitureType::Chair:
+			ActiveNeed = EPatoNeed::Boredom;
 
-		break;
+			break;
 
-	case EFurnitureType::TVSet:
-		ActiveNeed = EPatoNeed::Boredom;
+		case EFurnitureType::TVSet:
+			ActiveNeed = EPatoNeed::Boredom;
 
-		break;
+			break;
 
-	case EFurnitureType::Mirror:
-		ResetPatoNeedyState();
-		break;
+		case EFurnitureType::Mirror:
+			ResetPatoNeedyState();
+			break;
 	}
 }
 
