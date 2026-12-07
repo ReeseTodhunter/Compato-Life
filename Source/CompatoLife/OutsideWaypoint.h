@@ -47,6 +47,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Waypoint")
 	EOutsideWaypointType GetWaypointType() const;
 
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	void SetOccupied(bool IsOccupied);
+
+	UFUNCTION(BlueprintCallable, Category = "Waypoint")
+	bool GetOccupied() const;
+
 protected:
 
 	//====================================================================
@@ -82,4 +88,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
 	FTransform InteractionTransform;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Waypoint", meta = (EditCondition = "WaypointType == EOutsideWaypointType::INTERACTION", EditConditionHides))
+	bool Occupied = false;
 };

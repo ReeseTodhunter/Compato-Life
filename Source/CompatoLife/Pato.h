@@ -432,6 +432,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> TargetOutsideWaypoint;
 
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
