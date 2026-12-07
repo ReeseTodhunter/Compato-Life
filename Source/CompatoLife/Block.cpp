@@ -777,7 +777,13 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 		{
 			continue;
 		}
+
+		//Remove the old furniture's score from the room score
+		RoomScore -= Furniture[i]->GetFurnitureScore();
+		//Update the Room Furniture
 		Furniture[i]->SetFurniture(Data);
+		//Add the new furniture's score to the room score
+		RoomScore += Data->GetFurnitureScore();
 	
 		if(IsValid(Pato))
 			Pato->UpdatePatoNeeds(FurnitureType);
@@ -897,4 +903,9 @@ int32 ABlock::GetFurnitureScore(EFurnitureType Type)
 		}
 	}
 	return 0;
+}
+
+int32 ABlock::GetRoomScore()
+{
+	return RoomScore;
 }
