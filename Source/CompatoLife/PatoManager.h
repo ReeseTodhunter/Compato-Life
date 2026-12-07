@@ -72,9 +72,6 @@ public:
 	FString GetRandomPatoName() const;
 
 	UFUNCTION()
-	void SpawnPatoAndJoinQueue();
-
-	UFUNCTION()
 	void DespawnPatoAndLeaveQueue();
 
 	UFUNCTION()
@@ -88,9 +85,6 @@ public:
 
 	UFUNCTION()
 	void RestoreSavedPatos(UCompatoSaveGame* Save);
-
-	UFUNCTION()
-	void StartPatoQueue();
 
 	UFUNCTION()
 	void FindOutsideWaypoints();
@@ -176,6 +170,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Waypoints")
 	TArray<TObjectPtr<AOutsideWaypoint>> OutsideWaypoints;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pato")
+	int32 NumPatosToSpawnAtStart = 20;
 
 public:	
 	// Called every frame
