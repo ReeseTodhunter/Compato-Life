@@ -89,3 +89,13 @@ EOutsideWaypointType AOutsideWaypoint::GetWaypointType() const
 {
 	return WaypointType;
 }
+
+void AOutsideWaypoint::SetOccupied(bool IsOccupied)
+{
+	Occupied = IsOccupied;
+}
+
+bool AOutsideWaypoint::GetOccupied() const
+{
+	return Occupied;
+}
