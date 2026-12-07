@@ -31,7 +31,7 @@ void UPatoInfoWidget::InitializeWidget(APato* Pato)
     SelectedPato = Pato;
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
-            PlayerPawn->SetPlayerState(EPlayerState::LOCKED);
+        PlayerPawn->SetPlayerState(EPlayerState::LOCKED);
 
     const FST_PatoStats Stats = SelectedPato->GetPatoStats();
 
@@ -40,6 +40,12 @@ void UPatoInfoWidget::InitializeWidget(APato* Pato)
     DexterityBar->SetPercent(Stats.Dexterity / 10.0f);
     ResillienceBar->SetPercent(Stats.Resilience / 10.0f);
     InteligenceBar->SetPercent(Stats.Intelligence / 10.0f);
+
+    OldPos = PC->GetPawn()->GetActorLocation();
+
+	FVector CameraLocation = SelectedPato->GetActorLocation() + FVector(0.0f, 10.0f, 50.0f);
+
+	PC->GetPawn()->SetActorLocation(CameraLocation);
 }
 
 void UPatoInfoWidget::UpdateAllBars()
@@ -60,10 +66,12 @@ void UPatoInfoWidget::UpdateAllBars()
 
 void UPatoInfoWidget::OnCloseButtonClicked()
 {
-	SelectedPato->SetPatoState(EPatoState::IDLE);
+    SelectedPato->SetPatoState(EPatoState::IDLE);
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
         PlayerPawn->SetPlayerState(EPlayerState::UNLOCKED);
+
+	PC->GetPawn()->SetActorLocation(OldPos);
 
     RemoveFromParent();
 }

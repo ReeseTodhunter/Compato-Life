@@ -86,5 +86,7 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		UPROPERTY()
 		APlayerController* PC;
 
+		UPROPERTY()
+		FVector OldPos;
 
 };

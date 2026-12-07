@@ -61,22 +61,6 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 			Home = Pato->GetHomeBlock();
 	}
 
-	if (IsValid(Home))
-	{
-		if (GEngine)
-		{
-			FString DebugText = FString::Printf(
-				TEXT("Hunger: %.0f/100 | Decay: %.2f\nBoredom: %.0f/100 | Decay: %.2f\nSocial: %.0f/100 | Decay: %.2f\nEnergy: %.0f/100 | Decay: %.2f"),
-				GetNeedAmount(EPatoNeed::Hunger), GetDecayRate(EPatoNeed::Hunger),
-				GetNeedAmount(EPatoNeed::Boredom), GetDecayRate(EPatoNeed::Boredom),
-				GetNeedAmount(EPatoNeed::Social), GetDecayRate(EPatoNeed::Social),
-				GetNeedAmount(EPatoNeed::Energy), GetDecayRate(EPatoNeed::Energy)
-			);
-
-			GEngine->AddOnScreenDebugMessage(static_cast<uint64>(GetUniqueID()), 0.0f, FColor::White, DebugText);
-		}
-	}
-
 	//If PatoNeed empty start Delay and pause NeedDecay
 	if (HasEmptyNeed())
 	{
