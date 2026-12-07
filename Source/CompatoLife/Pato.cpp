@@ -818,6 +818,13 @@ void APato::SetHomeBlock(ABlock* Block)
 
 	UE_LOG(LogTemp, Warning, TEXT("Pato initialized with %d waypoints"), WaypointPath.Num());
 
+	WanderWaitTimer = 0;
+	if (IsValid(ClaimedOutsideWaypoint))
+	{
+		ClaimedOutsideWaypoint->SetOccupied(false);
+		ClaimedOutsideWaypoint = nullptr;
+	}
+
 	//==================== BANDAID FIX LATER ==================== 
 	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::Bed);
 	PatoNeeds->CalculateNeeds(PatoTraits, Home, EFurnitureType::TVSet);
@@ -1555,4 +1562,9 @@ void APato::SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint)
 	}
 
 	TargetOutsideWaypoint = Waypoint;
+}
+
+void APato::PatoLeaves()
+{
+
 }

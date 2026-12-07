@@ -258,6 +258,9 @@ public:
 	UFUNCTION()
 	void SetTargetOutsideWaypoint(AOutsideWaypoint* Waypoint);
 
+	UFUNCTION()
+	void PatoLeaves();
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
