@@ -58,6 +58,8 @@ void APlayerPawn::BeginPlay()
 	SetActorLocation(DefaultCameraLocation);
 	UE_LOG(LogTemp, Warning, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
 
+	OldPos = GetActorLocation();
+
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
 	{
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APlayerPawn::OnLeftClick);
@@ -76,7 +78,6 @@ void APlayerPawn::BeginPlay()
 
 	if (LM->IsGameplayStarted)
 		return;
-
 
 	//Disable Input
 	FInputModeUIOnly InputMode;
@@ -117,8 +118,24 @@ void APlayerPawn::OnHover()
 {
 	AActor* HitActor = LineTraceActor();
 
+	FVector CurrentLocation = GetActorLocation();
+
+	if (OldPos.Y != CurrentLocation.Y)
+	{
+		float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
+		ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+
+		if (IsValid(DynamicOverlayMaterial))
+			DynamicOverlayMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
+
+		if (ABlock* HitBlock = Cast<ABlock>(HitActor))
+			HitBlock->StartHover(DynamicOverlayMaterial);
+	}
+
 	if (PrevActor == HitActor)
 		return;
+
+	DynamicOverlayMaterial = UMaterialInstanceDynamic::Create(OverlayMaterial, this);
 
 	if (IsValid(PrevActor))
 	{
@@ -134,7 +151,21 @@ void APlayerPawn::OnHover()
 	if (IsValid(HitActor))
 	{
 		if (ABlock* HitBlock = Cast<ABlock>(HitActor))
-			HitBlock->StartHover(OverlayMaterial);
+		{
+			if (IsValid(OverlayMaterial))
+			{
+				DynamicOverlayMaterial = UMaterialInstanceDynamic::Create(OverlayMaterial, this);
+
+				if (IsValid(DynamicOverlayMaterial))
+				{
+					float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
+					ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+
+					DynamicOverlayMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
+					HitBlock->StartHover(DynamicOverlayMaterial);
+				}
+			}
+		}
 
 		if (APato* HitPato = Cast<APato>(HitActor))
 		{
