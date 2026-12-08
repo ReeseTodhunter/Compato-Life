@@ -121,6 +121,9 @@ void ABlock::BeginPlay()
 	}
 
 	SetLightOn(false);
+
+	BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
+
 }
 
 // Called every frame
@@ -130,6 +133,28 @@ void ABlock::Tick(float DeltaTime)
 
 	if (!IsValid(Pato))
 		return;
+
+	if (BlockStatusActive)
+	{
+		if (ElapsedTime > 100.0f)
+			ElapsedTime = 0.0f;
+
+		ElapsedTime += DeltaTime;
+
+		FRotator TargetRotation = BlockStatusMesh->GetRelativeRotation();
+		TargetRotation.Yaw += DeltaTime * 50.0f;
+
+		float Offset = RandomSeed * PI;
+		float CurrentHeight = FMath::Sin(ElapsedTime * 2.0f + Offset) * 5.0f;
+
+		FVector NewPos = BlockStatusBaseLocation;
+
+		NewPos.Z += CurrentHeight;
+
+		BlockStatusMesh->SetRelativeLocation(NewPos);
+		BlockStatusMesh->SetRelativeRotation(TargetRotation);
+	}
+
 
 	if (MG->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
@@ -754,12 +779,14 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 
 void ABlock::StartHover(UMaterial* OverlayMat)
 {
-	BlockMesh->SetOverlayMaterial(OverlayMat);
+	SetActorScale3D(FVector(0.99f, 0.99f, 0.99f));
+	//BlockMesh->SetOverlayMaterial(OverlayMat);
 }
 
 void ABlock::EndHover()
 {
-	BlockMesh->SetOverlayMaterial(nullptr);
+	SetActorScale3D(FVector(1.0f, 1.0f, 1.0f));
+	//BlockMesh->SetOverlayMaterial(nullptr);
 }
 
 void ABlock::AddFurniture(UFurnitureData* Data)
