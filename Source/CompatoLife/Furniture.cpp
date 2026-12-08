@@ -36,9 +36,8 @@ void AFurniture::BeginPlay()
 {
 	Super::BeginPlay();
 
-	//Setup Owner Block
-	AActor* FurnitureOwner = GetOwner();
-	Home = Cast<ABlock>(Owner);
+	//Get and store furniture owner
+	Home = Cast<ABlock>(GetOwner());
 }
 
 // Called every frame
@@ -46,6 +45,30 @@ void AFurniture::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	CurrentScale = GetActorScale();
+
+	if (CurrentScale != TargetScale)
+	{
+		FVector NewScale = FMath::VInterpConstantTo(CurrentScale, TargetScale, DeltaTime, ScaleSpeed);
+		SetActorScale3D(NewScale);
+	}
+	else if (Shrinking)
+	{
+		//Update the Furniture Mesh ,Location and Type
+		FurnitureMesh->SetStaticMesh(FurnitureData->GetModel());
+		
+		FTransform NewTransform = FurnitureData->GetFurnitureTransform();
+		NewTransform.SetScale3D(CurrentScale);
+
+		SetActorRelativeTransform(NewTransform);
+
+		//Update the transform interactions happen at and the interaction animation
+		InteractionTransform = FurnitureData->GetInteractionTransform();
+		InteractionAnimation = FurnitureData->GetInteractionAnimation();
+	
+		Shrinking = false;
+		TargetScale = FurnitureData->GetFurnitureTransform().GetScale3D();
+	}
 }
 
 void AFurniture::SetFurniture(UFurnitureData* Furniture)
@@ -54,20 +77,14 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 	{
 		return;
 	}
-	//Update the stored FurnitureData
+	//Update the stored FurnitureData, type and score
 	FurnitureData = Furniture;
-
-	//Update the Furniture Mesh ,Location and Type
-	FurnitureMesh->SetStaticMesh(Furniture->GetModel());
-	SetActorRelativeTransform(Furniture->GetFurnitureTransform());
 	FurnitureType = Furniture->GetFurnitureType();
-
-	//Update the transform interactions happen at and the interaction animation
-	InteractionTransform = Furniture->GetInteractionTransform();
-	InteractionAnimation = Furniture->GetInteractionAnimation();
-
-	//Update the amount of cash gained for running an interaction
 	FurnitureScore = Furniture->GetFurnitureScore();
+
+	OriginalScale = GetActorScale();
+	TargetScale = GetActorScale() * 0.1;
+	Shrinking = true;
 }
 
 EFurnitureType AFurniture::GetFurnitureType() const

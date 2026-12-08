@@ -88,6 +88,21 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	ABlock* Home;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	FVector CurrentScale;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	FVector OriginalScale;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	FVector TargetScale;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
+	float ScaleSpeed = 0.1f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
+	bool Shrinking = false;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
