@@ -346,6 +346,15 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
 	int32 RoomScore = 0;
 
+	UPROPERTY()
+	float ElapsedTime = 0.0f;
+
+	UPROPERTY()
+	float RandomSeed = 10.0f;
+
+	UPROPERTY()
+	FVector BlockStatusBaseLocation;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
