@@ -199,6 +199,9 @@ public:
 	UFUNCTION()
 	int32 GetFurnitureScore(EFurnitureType Type);
 
+	UFUNCTION()
+	int32 GetRoomScore();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -339,6 +342,9 @@ protected:
 
 	UPROPERTY()
 	ULevelManager* LM;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
+	int32 RoomScore = 0;
 
 public:	
 	// Called every frame

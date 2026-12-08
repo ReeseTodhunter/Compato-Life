@@ -18,6 +18,7 @@ class ABlock;
 class AFurniture;
 class UPatoEye;
 class UPatoNeeds;
+class UPatoInfoWidget;
 class UItemDefinition;
 class UInventory;
 class UWaypointComponent;
@@ -230,9 +231,6 @@ public:
 	int32 GetPatoEyeID() { return PatoEyeID; };
 
 	UFUNCTION()
-	FST_PatoStats GetPatoTraits() { return PatoTraits; };
-
-	UFUNCTION()
 	void SetPatoTraits(FST_PatoStats Stats);
 
 	UFUNCTION()
@@ -261,6 +259,9 @@ public:
 
 	UFUNCTION()
 	void PatoLeaves(float DeltaTime);
+
+	UFUNCTION()
+	UPatoNeeds* GetPatoNeeds() const { return PatoNeeds; }
 
 protected:
 	//Called when the game starts or when spawned
@@ -441,6 +442,12 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables|Audio")
 	TArray<TObjectPtr<USoundBase>> ClickSounds;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables| UI")
+	TSubclassOf<UPatoInfoWidget> PatoInfoWidgetClass;
+
+	UPROPERTY()
+	UPatoInfoWidget* PatoInfoWidget;
 
 public:	
 	// Called every frame

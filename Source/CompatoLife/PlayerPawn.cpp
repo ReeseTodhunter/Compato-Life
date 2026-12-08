@@ -180,7 +180,7 @@ void APlayerPawn::OnRightClickCompleted()
 
 void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 {
-	if (IsBuildMode || MG->GetIsMinigameZoomedIn())
+	if (PlayerPawnState == EPlayerState::LOCKED || IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
 	float Input = Value.Get<float>();
@@ -208,7 +208,7 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 
 void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 {
-	if (IsBuildMode || MG->GetIsMinigameZoomedIn())
+	if (PlayerPawnState == EPlayerState::LOCKED ||IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
 	FVector2D Input = Value.Get<FVector2D>();
@@ -228,6 +228,9 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 
 void APlayerPawn::DragCamera()
 {
+	if (PlayerPawnState == EPlayerState::LOCKED)
+		return;
+
 	float DeltaX;
 	float DeltaY;
 
@@ -287,6 +290,8 @@ void APlayerPawn::OpenShop(AActor* ShopActor)
 	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
 	ShopWidget->SetIsShopOpen(true);
+
+	PlayerPawnState = EPlayerState::LOCKED;
 }
 
 AActor* APlayerPawn::LineTraceActor()
@@ -376,4 +381,9 @@ void APlayerPawn::RestoreGameplayUI()
 	}
 
 	GameplayUIStates.Empty();
+}
+
+void APlayerPawn::SetPlayerState(EPlayerState State)
+{
+	PlayerPawnState = State;
 }

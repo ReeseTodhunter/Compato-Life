@@ -17,6 +17,7 @@
 #include "Furniture.h"
 #include "PlayerPawn.h"
 #include "OutsideWaypoint.h"
+#include "PatoInfoWidget.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -140,12 +141,11 @@ void APato::Tick(float DeltaTime)
 		}
 
 		case EPatoState::LEAVING:
-		{
-			//Move Pato to location in Queue
-			MovePato(DeltaTime, TargetLocation);
+		{			
+			PatoLeaves(DeltaTime);
 
-			if (CurrentLocation == TargetLocation)
-				Destroy();
+			if (IsValid(PatoInfoWidget))
+				PatoInfoWidget->OnCloseButtonClicked();
 
 			break;
 		}
@@ -297,6 +297,11 @@ void APato::Tick(float DeltaTime)
 
 		case EPatoState::SELECTED:
 		{
+			if (IsValid(PatoInfoWidget))
+			{
+				PatoInfoWidget->UpdateAllBars();
+			}
+
 			break;
 		}
 
@@ -1034,7 +1039,20 @@ void APato::EndInteraction()
 
 void APato::SelectPato()
 {
-	//CurrentState = EPatoState::SELECTED;
+	if(CurrentState != EPatoState::IDLE)
+		return;
+
+	CurrentState = EPatoState::SELECTED;
+
+	if(!IsValid(PatoInfoWidget))
+		PatoInfoWidget = CreateWidget<UPatoInfoWidget>(PlayerController, PatoInfoWidgetClass);
+
+	if (PatoInfoWidget)
+	{
+		PatoInfoWidget->AddToViewport();
+		PatoInfoWidget->InitializeWidget(this);
+		PatoInfoWidget->UpdateAllBars();
+	}
 }
 
 void APato::StartDragging()
@@ -1081,7 +1099,10 @@ void APato::StartDragging()
 	//Play on clicked sound
 	if (!ClickSounds.IsEmpty())
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[FMath::RandRange(0, ClickSounds.Num() - 1)], GetActorLocation());
+		const int32 RandomIndex = FMath::RandRange(0, ClickSounds.Num() - 1);
+		const float Pitch = FMath::FRandRange(0.9f, 1.1f);
+		const float Volume = 1.0f;
+		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[RandomIndex], GetActorLocation(), Volume, Pitch);
 		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
 	}
 

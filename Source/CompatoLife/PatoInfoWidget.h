@@ -25,7 +25,16 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		//====================================================================
 
 		UFUNCTION()
+		void InitializeWidget(APato* Pato);
+
+		UFUNCTION()
 		void SetWidgetVisibility(bool Visible);
+
+		UFUNCTION()
+		void UpdateAllBars();
+
+		UFUNCTION()
+		void OnCloseButtonClicked();
 
 	protected:
 
@@ -34,6 +43,9 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		//====================================================================
 		//=======================Variable Declaration=========================
 		//====================================================================
+
+		UPROPERTY(meta = (BindWidget))
+		UButton* CloseButton;
 
 		UPROPERTY(meta = (BindWidget))
 		UBorder* PatoInfoBorder;
@@ -70,5 +82,11 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 
 		UPROPERTY()
 		APato* SelectedPato;
+
+		UPROPERTY()
+		APlayerController* PC;
+
+		UPROPERTY()
+		FVector OldPos;
 
 };

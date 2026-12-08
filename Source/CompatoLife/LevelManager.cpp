@@ -43,7 +43,7 @@ void ULevelManager::RegisterGameplayActor(AActor* Actor)
         ReadyPatos = Patos;
 
         if (FirstRegistration && CurrentSave == nullptr)
-            Patos->StartPatoQueue();
+            Patos->SpawnPato();
     }
     else if (AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(Actor))
         ReadyGenerator = Generator;
@@ -117,7 +117,7 @@ void ULevelManager::FinishGameplayStart()
         UE_LOG(LogTemp, Error, TEXT("Room or resident count does not match the slot. Saving disabled for this load."));
 
     if (IsValid(Save))
-        ReadyPatos->StartPatoQueue();
+        ReadyPatos->SpawnPato();
 
     if (CashWidgetClass)
         CashWidget = CreateWidget<UCashWidget>(GetWorld(), CashWidgetClass);

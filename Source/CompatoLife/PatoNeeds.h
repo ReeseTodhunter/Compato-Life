@@ -67,6 +67,9 @@ public:
 	UFUNCTION()
 	float GetDecayRate(EPatoNeed Need);
 
+	UFUNCTION()
+	float GetHappiness() const { return Happiness; };
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -94,6 +97,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|LeaveTimer")
 	float CurrentLeaveTimer = 180.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
+	float Happiness = 100.0f;
 
 public:	
 	// Called every frame
