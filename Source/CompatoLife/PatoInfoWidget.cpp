@@ -62,6 +62,7 @@ void UPatoInfoWidget::UpdateAllBars()
     EnergyBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Energy) / 100.0f);
     SocialBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Social) / 100.0f);
     FunBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Boredom) / 100.0f);
+	HappinessBar->SetPercent(Needs->GetHappiness() / 100.0f);   
 }
 
 void UPatoInfoWidget::OnCloseButtonClicked()

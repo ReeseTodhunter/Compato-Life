@@ -37,8 +37,7 @@ void UPatoNeeds::BeginPlay()
 	DecayRates.Add(EPatoNeed::Energy, 1);
 
 	//Setup Owner Block
-	AActor* ComponentOwner = GetOwner();
-	APato* Pato = Cast<APato>(ComponentOwner);
+	APato* Pato = Cast<APato>(GetOwner());
 
 	if (IsValid(Pato))
 		Home = Pato->GetHomeBlock();
@@ -51,15 +50,11 @@ void UPatoNeeds::BeginPlay()
 void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+\
+	APato* Pato = Cast<APato>(GetOwner());
 
-	if (!IsValid(Home))
-	{
-		AActor* ComponentOwner = GetOwner();
-		APato* Pato = Cast<APato>(ComponentOwner);
-
-		if (IsValid(Pato))
-			Home = Pato->GetHomeBlock();
-	}
+	if (!IsValid(Home) || IsValid(Pato))
+		Home = Pato->GetHomeBlock();
 
 	//If PatoNeed empty start Delay and pause NeedDecay
 	if (HasEmptyNeed())
@@ -68,14 +63,28 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 		if (CurrentLeaveTimer < 0.0f)
 		{
-			//Pato Leaves Block
+			Pato->SetPatoState(EPatoState::LEAVING);
 		}
-
-		return;
 	}
 
+	float TotalNeedAmount = 0.0f;
+	float PenaltyPercent = 0.0f;
+
+	for (const auto& Need : NeedAmounts)
+	{
+		if (Need.Value < 0.0f)
+			PenaltyPercent += 0.1f;
+
+		TotalNeedAmount += Need.Value;
+	
+	}
+
+	Happiness = TotalNeedAmount / NeedAmounts.Num();
+
+	Happiness -= Happiness * PenaltyPercent;
+
+
 	//Decay Needs per tick
-	APato* Pato = Cast<APato>(GetOwner());
 	if(Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
 		UpdateNeeds(DeltaTime);
 }

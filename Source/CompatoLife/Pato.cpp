@@ -141,12 +141,11 @@ void APato::Tick(float DeltaTime)
 		}
 
 		case EPatoState::LEAVING:
-		{
-			//Move Pato to location in Queue
-			MovePato(DeltaTime, TargetLocation);
+		{			
+			PatoLeaves(DeltaTime);
 
-			if (CurrentLocation == TargetLocation)
-				Destroy();
+			if (IsValid(PatoInfoWidget))
+				PatoInfoWidget->OnCloseButtonClicked();
 
 			break;
 		}
