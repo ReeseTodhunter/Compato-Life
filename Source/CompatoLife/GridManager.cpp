@@ -501,17 +501,15 @@ bool AGridManager::AttemptBuyBlock(ABlock* Block)
 	if (!Block->GetBlockStatusActive())
 		return false;
 
-	if ((LM->CurrentCash - BlockCost) >= 0)
-	{
-		ConfirmationWidget = CreateWidget<UConfirmationWidget>(PC, ConfirmationWidgetClass);
-		if (!IsValid(ConfirmationWidget))
-			return false;
-		ConfirmationWidget->SpawnConfirmationWidget(BlockCost, Block, this);
-		ConfirmationWidget->AddToViewport();
-		return true;
-	}
-	else
+	ConfirmationWidget = CreateWidget<UConfirmationWidget>(PC, ConfirmationWidgetClass);
+	
+	if (!IsValid(ConfirmationWidget))
 		return false;
+	
+	ConfirmationWidget->SpawnConfirmationWidget(BlockCost, Block, this);
+	ConfirmationWidget->AddToViewport();
+	
+	return true;
 }
 
 void AGridManager::SetBlockCost(int32 NewCost)

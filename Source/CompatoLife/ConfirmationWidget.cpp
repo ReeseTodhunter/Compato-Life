@@ -36,10 +36,13 @@ void UConfirmationWidget::OnYesButtonClicked()
 {
     ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
-    LM->RemoveCash(BlockCost);
-    BlockCost += IncrementCost;
-    Block->SetIsOwned(true, BlockCost);
-    Block->UpdateBlockStatusMesh(EBlockStatus::None);
+    if ((LM->GetCurrentCash() - BlockCost) >= 0.0f)
+    {
+        LM->RemoveCash(BlockCost);
+        BlockCost += IncrementCost;
+        Block->SetIsOwned(true, BlockCost);
+        Block->UpdateBlockStatusMesh(EBlockStatus::None);
 
-    GridManagerRef->RemoveConfirmationWidget();
+        GridManagerRef->RemoveConfirmationWidget();
+    }
 }
