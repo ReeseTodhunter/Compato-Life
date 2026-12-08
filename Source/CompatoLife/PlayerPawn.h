@@ -199,6 +199,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UMaterial* OverlayMaterial;
 
 		UPROPERTY()
+		UMaterialInstanceDynamic* DynamicOverlayMaterial;
+
+		UPROPERTY()
 		AActor* PrevActor = nullptr;
 
 		UPROPERTY(EditAnywhere, Category = "Pawn|Camera")
@@ -206,6 +209,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		EPlayerState PlayerPawnState = EPlayerState::UNLOCKED;
+
+		UPROPERTY()
+		FVector OldPos;
 
 	public:	
 		// Called every frame

@@ -777,16 +777,14 @@ void ABlock::SetIsOwned(bool Status, int32 NewBlockCost)
 	}
 }
 
-void ABlock::StartHover(UMaterial* OverlayMat)
+void ABlock::StartHover(UMaterialInstanceDynamic* OverlayMat)
 {
-	SetActorScale3D(FVector(0.99f, 0.99f, 0.99f));
-	//BlockMesh->SetOverlayMaterial(OverlayMat);
+	BlockMesh->SetOverlayMaterial(OverlayMat);
 }
 
 void ABlock::EndHover()
 {
-	SetActorScale3D(FVector(1.0f, 1.0f, 1.0f));
-	//BlockMesh->SetOverlayMaterial(nullptr);
+	BlockMesh->SetOverlayMaterial(nullptr);
 }
 
 void ABlock::AddFurniture(UFurnitureData* Data)

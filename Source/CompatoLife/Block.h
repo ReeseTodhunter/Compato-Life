@@ -158,7 +158,7 @@ public:
 	UStaticMeshComponent* GetBreakerBoardMesh() const { return BreakerBoardMesh.Get(); };
 
 	UFUNCTION()
-	void StartHover(UMaterial* OverlayMat);
+	void StartHover(UMaterialInstanceDynamic* OverlayMat);
 
 	UFUNCTION()
 	void EndHover();
