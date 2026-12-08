@@ -87,6 +87,8 @@ void APato::BeginPlay()
 	}
 
 	PatoEye->Setup();
+
+	OriginalScale = GetActorScale();
 }
 
 // Called every frame
@@ -109,6 +111,17 @@ void APato::Tick(float DeltaTime)
 
 	StatsWidget->SetWorldRotation(TargetRotation);
 
+	CurrentScale = GetActorScale();
+
+	if (CurrentScale != TargetScale)
+	{
+		FVector NewScale = FMath::VInterpConstantTo(CurrentScale, TargetScale, DeltaTime, ScaleSpeed);
+		SetActorScale3D(NewScale);
+	}
+	else if (GetActorScale().GetMax() < 1.0f)
+	{
+		TargetScale = OriginalScale;
+	}
 
 	CurrentVelocity = 0.0f;
 	CurrentLocation = Root->GetRelativeLocation();
@@ -1105,6 +1118,8 @@ void APato::StartDragging()
 		UGameplayStatics::PlaySoundAtLocation(this, ClickSounds[RandomIndex], GetActorLocation(), Volume, Pitch);
 		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
 	}
+
+	TargetScale = FVector(0.9f, 0.9f, 0.9f);
 
 	StartDragTransform = GetActorTransform();
 

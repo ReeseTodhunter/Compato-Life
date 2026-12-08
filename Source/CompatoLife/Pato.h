@@ -449,6 +449,18 @@ protected:
 	UPROPERTY()
 	UPatoInfoWidget* PatoInfoWidget;
 
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
+	FVector TargetScale;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
+	FVector CurrentScale;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
+	FVector OriginalScale;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
+	float ScaleSpeed = 3.0f;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
