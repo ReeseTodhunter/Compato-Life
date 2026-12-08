@@ -63,5 +63,6 @@ void UMainMenuWidget::OnOptionsButtonClicked()
 
 void UMainMenuWidget::OnQuitButtonClicked()
 {
-
+	APlayerController* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	UKismetSystemLibrary::QuitGame(GetWorld(), PlayerController, EQuitPreference::Quit, false);
 }

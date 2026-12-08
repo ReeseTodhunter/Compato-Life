@@ -20,6 +20,7 @@ void UPauseMenu::NativeConstruct()
 	ResumeButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnResumeClicked);
 	SaveButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnSaveClicked);
 	LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
+	QuitButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnQuitClicked);
 }
 
 void UPauseMenu::OnResumeClicked()
@@ -71,4 +72,10 @@ void UPauseMenu::OpenSaveMenu(ESaveMenuMode Mode)
 	SetVisibility(ESlateVisibility::Collapsed);
 
 	SaveMenu->AddToViewport(101);
+}
+
+void UPauseMenu::OnQuitClicked()
+{
+	APlayerController* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	UKismetSystemLibrary::QuitGame(GetWorld(), PlayerController, EQuitPreference::Quit, false);
 }
