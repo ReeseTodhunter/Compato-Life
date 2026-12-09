@@ -93,6 +93,8 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void SetPlayerState(EPlayerState State);
 
+		
+
 	protected:
 		// Called when the game starts or when spawned
 		virtual void BeginPlay() override;
@@ -153,6 +155,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|Input")
 		TObjectPtr<UInputAction> IA_Pause;
 
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|State")
+		EPlayerState PlayerPawnState = EPlayerState::UNLOCKED;
+
 		UPROPERTY()
 		bool IsBuildMode = false;
 
@@ -206,9 +211,6 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY(EditAnywhere, Category = "Pawn|Camera")
 		TSubclassOf<UCameraShakeBase> CameraShakeClass;
-
-		UPROPERTY()
-		EPlayerState PlayerPawnState = EPlayerState::UNLOCKED;
 
 		UPROPERTY()
 		FVector OldPos;
