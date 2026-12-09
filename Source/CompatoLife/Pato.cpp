@@ -118,7 +118,7 @@ void APato::Tick(float DeltaTime)
 		FVector NewScale = FMath::VInterpConstantTo(CurrentScale, TargetScale, DeltaTime, ScaleSpeed);
 		SetActorScale3D(NewScale);
 	}
-	else if (GetActorScale().GetMax() < 1.0f)
+	else if (GetActorScale() != OriginalScale)
 	{
 		TargetScale = OriginalScale;
 	}
@@ -1127,7 +1127,7 @@ void APato::StartDragging()
 		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
 	}
 
-	TargetScale = FVector(0.9f, 0.9f, 0.9f);
+	TargetScale = OriginalScale * 0.9f;
 
 	StartDragTransform = GetActorTransform();
 
@@ -1391,6 +1391,8 @@ void APato::StartHover()
 		StatsWidget->InitWidget();
 
 		UPatoStatsWidget* Widget = Cast<UPatoStatsWidget>(StatsWidget->GetUserWidgetObject());
+
+		StatsWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 90.0f));
 
 		if (!IsValid(Widget))
 		{
