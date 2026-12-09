@@ -59,7 +59,7 @@ APato::APato()
 	//Setup the Pato stats widget
 	StatsWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("StatsWidget"));
 	StatsWidget->SetupAttachment(Root);
-	StatsWidget->SetDrawSize(FVector2D(220.0f, 240.0f));
+	//StatsWidget->SetDrawSize(FVector2D(220.0f, 240.0f));
 	StatsWidget->SetPivot(FVector2D(0.5f, 1.0f));
 	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	StatsWidget->SetVisibility(false);
