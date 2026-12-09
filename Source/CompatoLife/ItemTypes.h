@@ -29,7 +29,9 @@ enum class EFurnitureType : uint8
 	Chair,
 	Mirror,
 	TVSet,
-	Box
+	TV,
+	Box,
+	Wallpaper
 };
 
 UENUM(BlueprintType)
