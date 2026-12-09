@@ -6,7 +6,9 @@
 #include "Block.h"
 #include "Pato.h"
 #include "ST_PatoStats.h"
+#include "Patocon.h"
 
+#include "Components/WidgetComponent.h"
 #include "Engine/Engine.h"
 
 // Sets default values for this component's properties
@@ -50,8 +52,8 @@ void UPatoNeeds::BeginPlay()
 void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-\
-	APato* Pato = Cast<APato>(GetOwner());
+	\
+		APato* Pato = Cast<APato>(GetOwner());
 
 	if (!IsValid(Home) || IsValid(Pato))
 		Home = Pato->GetHomeBlock();
@@ -76,17 +78,29 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 			PenaltyPercent += 0.1f;
 
 		TotalNeedAmount += Need.Value;
-	
 	}
 
 	Happiness = TotalNeedAmount / NeedAmounts.Num();
-
 	Happiness -= Happiness * PenaltyPercent;
 
-
 	//Decay Needs per tick
-	if(Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
+	if (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
+	{
 		UpdateNeeds(DeltaTime);
+		RandomPatocon();
+	}
+
+	if (IsValid(PatoconComponent))
+	{
+		if (PatoconTimer >= 0.0f)
+		{
+			PatoconTimer -= DeltaTime;
+			return;
+		}
+
+		PatoconComponent->DestroyComponent();
+		PatoconComponent = nullptr;
+	}
 }
 
 void UPatoNeeds::CalculateNeeds(FST_PatoStats PatoStats, ABlock* Block, EFurnitureType FurnitureType)
@@ -205,4 +219,95 @@ void UPatoNeeds::AddNeed(EPatoNeed Need, float Amount)
 void UPatoNeeds::ResetLeaveTimer()
 {
 	CurrentLeaveTimer = DefaultLeaveTimer;
+}
+
+void UPatoNeeds::RandomPatocon()
+{
+	if (IsValid(PatoconComponent))
+		return;
+
+	TArray<EPatoNeed> tempPatoNeeds;
+
+	//Get each need amount from the need amounts map
+	for (const auto& Need : NeedAmounts)
+	{
+		//Return true is any need is 35% or lower
+		if (Need.Value <= MAX_NEED * 0.35f)
+		{
+			tempPatoNeeds.Add(Need.Key);
+		}
+	}
+
+	if (tempPatoNeeds.IsEmpty())
+		return;
+
+	int32 RandomIndex = FMath::RandRange(0, tempPatoNeeds.Num() - 1);
+	float RandomTimer = FMath::RandRange(3.0f, 6.0f);
+
+	switch (tempPatoNeeds[RandomIndex])
+	{
+		case EPatoNeed::Boredom:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001FAE5")), RandomTimer);
+
+			break;
+
+		case EPatoNeed::Energy:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F634")), RandomTimer);
+
+			break;
+
+		case EPatoNeed::Hunger:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F35E")), RandomTimer);
+
+			break;
+
+		case EPatoNeed::Social:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F425")), RandomTimer);
+
+			break;
+	}
+}
+
+void UPatoNeeds::SpawnPatocon(FText Text, float Time)
+{
+	if (!IsValid(GetOwner()) || !PatoconWidgetClass)
+		return;
+
+	if (IsValid(PatoconComponent))
+	{
+		UPatocon* PatoconWidget = Cast<UPatocon>(PatoconComponent->GetUserWidgetObject());
+
+		if (IsValid(PatoconWidget))
+			PatoconWidget->UpdateText(Text);
+
+		PatoconTimer = Time;
+
+		return;
+	}
+
+	PatoconComponent = NewObject<UWidgetComponent>(GetOwner());
+
+	PatoconComponent->SetupAttachment(GetOwner()->GetRootComponent());
+	PatoconComponent->SetWidgetClass(PatoconWidgetClass);
+	PatoconComponent->SetWidgetSpace(EWidgetSpace::World);
+	PatoconComponent->SetDrawSize(FVector2D(240.0f, 160.f));
+	PatoconComponent->SetRelativeScale3D(FVector(0.25f));
+
+	PatoconComponent->SetRelativeLocation(FVector(0.f, 0.f, 100.f));
+
+	PatoconComponent->SetAbsolute(false, true, false);
+	PatoconComponent->SetWorldRotation(FRotator(0.f, -90.f, 0.f));
+
+	PatoconComponent->RegisterComponent();
+
+	UPatocon* PatoconWidget = Cast<UPatocon>(PatoconComponent->GetUserWidgetObject());
+
+	if (IsValid(PatoconWidget))
+		PatoconWidget->UpdateText(Text);
+	
+	PatoconTimer = Time;
 }

@@ -8,8 +8,11 @@
 
 #include "PatoNeeds.generated.h"
 
+//Forward Declarations
 struct FST_PatoStats;
 class ABlock;
+class UPatocon;
+class UWidgetComponent;
 
 UENUM(BlueprintType)
 enum class EPatoNeed : uint8
@@ -70,6 +73,12 @@ public:
 	UFUNCTION()
 	float GetHappiness() const { return Happiness; };
 
+	UFUNCTION()
+	void RandomPatocon();
+
+	UFUNCTION()
+	void SpawnPatocon(FText Text, float Time);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -100,6 +109,16 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Needs")
 	float Happiness = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|References")
+	TSubclassOf<UPatocon> PatoconWidgetClass;
+
+	UPROPERTY()
+	UWidgetComponent* PatoconComponent;
+
+	UPROPERTY()
+	float PatoconTimer = 0.0f;
+
 
 public:	
 	// Called every frame

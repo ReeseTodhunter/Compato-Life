@@ -1476,6 +1476,10 @@ void APato::HitFurniture(FHitResult HitResult)
 		case EFurnitureType::Mirror:
 			ResetPatoNeedyState();
 			break;
+
+		case EFurnitureType::TV:
+			ActiveNeed = EPatoNeed::Boredom;
+			break;
 	}
 }
 

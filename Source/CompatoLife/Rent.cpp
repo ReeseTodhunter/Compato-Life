@@ -49,6 +49,9 @@ void URent::DisplayRent()
 	if (ParentBlock->GetBlockStatusActive())
 		return;
 
+	APato* Pato = ParentBlock->GetPato();
+	Happiness = Pato->GetPatoNeeds()->GetHappiness();
+	
 	ParentBlock->UpdateBlockStatusMesh(EBlockStatus::Rent);
 	ParentBlock->ToggleBlockStatus();
 }
