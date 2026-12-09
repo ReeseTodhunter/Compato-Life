@@ -116,6 +116,9 @@ void APlayerPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 void APlayerPawn::OnHover()
 {
+	if (PlayerPawnState == EPlayerState::LOCKED)
+		return;
+
 	AActor* HitActor = LineTraceActor();
 
 	FVector CurrentLocation = GetActorLocation();
@@ -178,6 +181,9 @@ void APlayerPawn::OnHover()
 
 void APlayerPawn::OnLeftClick()
 {
+	if (PlayerPawnState == EPlayerState::LOCKED)
+		return;
+
 	AActor* HitActor = LineTraceActor();
 
 	if (!IsValid(HitActor))
