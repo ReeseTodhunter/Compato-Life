@@ -50,6 +50,12 @@ public:
 	UFUNCTION()
 	UAnimSequence* GetFurnitureAnimation() const { return InteractionAnimation; };
 
+	UFUNCTION()
+	void AddToConnectedFurniture(AFurniture* Furniture);
+
+	UFUNCTION()
+	void SetLockedScale(bool Locked);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -102,6 +108,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
 	bool Shrinking = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
+	TArray<TObjectPtr<AFurniture>> ConnectedFurniture;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
+	bool LockedScale = false;
 
 public:	
 	// Called every frame

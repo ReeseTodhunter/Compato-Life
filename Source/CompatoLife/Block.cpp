@@ -94,6 +94,9 @@ void ABlock::BeginPlay()
 
 	Furniture.Empty();
 
+	AFurniture* Drawer = nullptr;
+	AFurniture* TV = nullptr;
+
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = this;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -115,9 +118,29 @@ void ABlock::BeginPlay()
 			continue;
 		}
 
+		switch(Boxes[i]->GetFurnitureType())
+		{
+			case EFurnitureType::TV:
+			{
+				TV = TempFurniture;
+				break;
+			}
+			case EFurnitureType::TVSet:
+			{
+				Drawer = TempFurniture;
+				break;
+			}
+		}
 		TempFurniture->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
 		TempFurniture->SetFurniture(Boxes[i]);
 		Furniture.AddUnique(TempFurniture);
+	}
+
+	if (IsValid(TV) && IsValid(Drawer))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Attaching TV to Drawer"));
+		TV->AttachToActor(Drawer, FAttachmentTransformRules::KeepWorldTransform);
+		Drawer->AddToConnectedFurniture(TV);
 	}
 
 	SetLightOn(false);
