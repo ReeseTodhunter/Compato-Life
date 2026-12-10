@@ -355,6 +355,9 @@ protected:
 	UPROPERTY()
 	FVector BlockStatusBaseLocation;
 
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> BlockMaterial;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

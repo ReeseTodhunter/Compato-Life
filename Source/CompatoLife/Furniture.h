@@ -82,6 +82,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	EFurnitureType FurnitureType = EFurnitureType::Box;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
+	TArray<TObjectPtr<UMaterialInterface>> FurnitureMaterials;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	FTransform InteractionTransform;
 
@@ -114,6 +117,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
 	bool LockedScale = false;
+
 
 public:	
 	// Called every frame

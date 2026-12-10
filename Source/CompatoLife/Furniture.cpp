@@ -62,6 +62,22 @@ void AFurniture::Tick(float DeltaTime)
 
 		SetActorRelativeTransform(NewTransform);
 
+		int32 NumOfMeshMaterials = FurnitureMesh->GetMaterials().Num();
+
+		if (!FurnitureMaterials.IsEmpty())
+		{
+			for (int32 i = 0; i < FurnitureMaterials.Num(); ++i)
+			{
+				if (i >= NumOfMeshMaterials)
+				{
+					i = FurnitureMaterials.Num();
+					continue;
+				}
+
+				FurnitureMesh->SetMaterial(i, FurnitureMaterials[i]);
+			}
+		}
+
 		//Update the transform interactions happen at and the interaction animation
 		InteractionTransform = FurnitureData->GetInteractionTransform();
 		InteractionAnimation = FurnitureData->GetInteractionAnimation();
@@ -94,6 +110,7 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 	FurnitureData = Furniture;
 	FurnitureType = Furniture->GetFurnitureType();
 	FurnitureScore = Furniture->GetFurnitureScore();
+	FurnitureMaterials = Furniture->GetFurnitureMaterials();
 
 	OriginalScale = GetActorScale();
 	TargetScale = GetActorScale() * 0.1;
