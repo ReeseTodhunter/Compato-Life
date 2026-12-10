@@ -760,27 +760,41 @@ void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
 		case EBlockStatus::Buy:
 
 			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Buy]);
+			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 45.0f));
+			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
 			CurrentBlockStatus = EBlockStatus::Buy;
 			break;
 
 		case EBlockStatus::Minigame:
 			
 			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Minigame]);
+			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 45.0f));
+			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
+			BlockStatusMesh->SetRelativeScale3D(FVector(0.2f, 0.2f, 0.2f));
 			CurrentBlockStatus = EBlockStatus::Minigame;
 			break;
 
 		case EBlockStatus::Rent:
 
 			BlockStatusMesh->SetStaticMesh(BlockStatusMeshes[EBlockStatus::Rent]);
+			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 90.0f));
+			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
+			BlockStatusMesh->SetRelativeScale3D(FVector(2.5f, 2.5f, 2.5f));
 			CurrentBlockStatus = EBlockStatus::Rent;
 			break;
 
 		case EBlockStatus::None:
 			CurrentBlockStatus = EBlockStatus::None;
+			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 45.0f));
+			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
+			BlockStatusMesh->SetRelativeScale3D(FVector(0.2f, 0.2f, 0.2f));
 			break;
 
 		default:
 			CurrentBlockStatus = EBlockStatus::None;
+			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 45.0f));
+			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
+			BlockStatusMesh->SetRelativeScale3D(FVector(0.2f, 0.2f, 0.2f));
 	}
 }
 

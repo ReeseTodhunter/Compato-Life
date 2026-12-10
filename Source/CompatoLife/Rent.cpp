@@ -35,7 +35,7 @@ void URent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentT
 
 	APato* Pato = ParentBlock->GetPato();
 
-	if (Pato->GetPatoNeeds()->GetHappiness() < 0.4f)
+	if (Pato->GetPatoNeeds()->GetHappiness() < 0.4f || Pato->GetPatoState() != EPatoState::IDLE)
 		return;
 
 	if (RentTimer < 0)
