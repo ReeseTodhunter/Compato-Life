@@ -120,7 +120,7 @@ protected:
 	float PatoconTimer = 0.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Patocon")
-	FVector2D PatoconCooldownRange = FVector2D(8.0f, 15.0f);
+	FVector2D PatoconCooldownRange = FVector2D(3.0f, 7.0f);
 
 	UPROPERTY()
 	float PatoconCooldownRemaining = 0.0f;
@@ -130,6 +130,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Patocon")
 	float PatoconThreshold = 0.35f;
+
+	UPROPERTY()
+	EPatoNeed ActiveNeed;
 
 public:	
 	// Called every frame

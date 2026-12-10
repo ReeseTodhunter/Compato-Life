@@ -195,6 +195,10 @@ void APlayerPawn::OnLeftClick()
 	if (HitActor->IsA(BlockClass))
 		Cast<ABlock>(HitActor)->OnLeftClick();
 
+	if (APato* HitPato = Cast<APato>(HitActor))
+		if (IsValid(HitPato->GetHomeBlock()))
+			HitPato->GetHomeBlock()->OnLeftClick();
+
 	if (HitActor->IsA(GeneratorButtonClass))
 	{
 		AGeneratorButton* Button = Cast<AGeneratorButton>(HitActor);

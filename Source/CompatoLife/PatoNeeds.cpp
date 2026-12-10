@@ -50,9 +50,6 @@ void UPatoNeeds::BeginPlay()
 void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	
-	if(!PatoconVisible)
-		PatoconCooldownRemaining = FMath::Max(0.0f, PatoconCooldownRemaining - DeltaTime);
 
 	APato* Pato = Cast<APato>(GetOwner());
 
@@ -84,11 +81,17 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 	Happiness = TotalNeedAmount / NeedAmounts.Num();
 	Happiness -= Happiness * PenaltyPercent;
 
+	if (!PatoconVisible)
+		PatoconCooldownRemaining = FMath::Max(0.0f, PatoconCooldownRemaining - DeltaTime);
+
+	if (NeedAmounts.Contains(ActiveNeed) && NeedAmounts[ActiveNeed] >= MAX_NEED * PatoconThreshold)
+		PatoconTimer = 0.0f;
+
 	//Decay Needs per tick
 	if (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
 	{
 		UpdateNeeds(DeltaTime);
-		if (!PatoconVisible && PatoconCooldownRemaining < 0.0f)
+		if (!PatoconVisible && PatoconCooldownRemaining <= 0.0f)
 			RandomPatocon();
 	}
 
@@ -225,7 +228,7 @@ void UPatoNeeds::ResetLeaveTimer()
 
 void UPatoNeeds::RandomPatocon()
 {
-	if (IsValid(PatoconComponent))
+	if (PatoconVisible || PatoconCooldownRemaining > 0.0f)
 		return;
 
 	TArray<EPatoNeed> tempPatoNeeds;
@@ -234,7 +237,7 @@ void UPatoNeeds::RandomPatocon()
 	for (const auto& Need : NeedAmounts)
 	{
 		//Return true is any need is 35% or lower
-		if (Need.Value <= MAX_NEED * 0.35f)
+		if (Need.Value <= MAX_NEED * PatoconThreshold)
 		{
 			tempPatoNeeds.Add(Need.Key);
 		}
@@ -244,9 +247,11 @@ void UPatoNeeds::RandomPatocon()
 		return;
 
 	int32 RandomIndex = FMath::RandRange(0, tempPatoNeeds.Num() - 1);
-	float RandomTimer = FMath::RandRange(1.0f, 3.0f);
+	float RandomTimer = 1000.0f;
 
-	switch (tempPatoNeeds[RandomIndex])
+	ActiveNeed = tempPatoNeeds[RandomIndex];
+
+	switch (ActiveNeed)
 	{
 		case EPatoNeed::Boredom:
 
