@@ -84,7 +84,7 @@ void USaveMenu::SelectSlot(int32 SlotIndex)
         {
             PendingOverwriteSlot = SlotIndex;
 
-            StatusText->SetText(FText::FromString(TEXT("Click the same slot again to overwrite.")));
+            StatusText->SetText(FText::FromString(TEXT("Click twice to overwrite.")));
 
             return;
         }
