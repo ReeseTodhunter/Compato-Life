@@ -34,6 +34,9 @@ public:
 	UFUNCTION()
 	void SetRentTimer(float Timer);
 
+	UFUNCTION()
+	void SetRent(float RoomScore);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -43,7 +46,7 @@ protected:
 	//====================================================================
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Base Rent")
-	int32 BaseRent = 250;
+	int32 BaseRent = 100;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Pato Happiness")
 	float CurrentRent;

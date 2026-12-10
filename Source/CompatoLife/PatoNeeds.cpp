@@ -154,6 +154,11 @@ void UPatoNeeds::SetNeed(EPatoNeed Need, float Amount)
 	ResetLeaveTimer();
 }
 
+void UPatoNeeds::SetHappiness(float NewHappiness)
+{
+	Happiness = NewHappiness;
+}
+
 float UPatoNeeds::GetNeedAmount(EPatoNeed Need) const
 {
 	if (!NeedAmounts.Contains(Need))
