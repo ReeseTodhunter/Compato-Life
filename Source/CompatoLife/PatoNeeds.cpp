@@ -17,8 +17,6 @@ UPatoNeeds::UPatoNeeds()
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
-
-	// ...
 }
 
 
@@ -52,8 +50,11 @@ void UPatoNeeds::BeginPlay()
 void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	\
-		APato* Pato = Cast<APato>(GetOwner());
+	
+	if(!PatoconVisible)
+		PatoconCooldownRemaining = FMath::Max(0.0f, PatoconCooldownRemaining - DeltaTime);
+
+	APato* Pato = Cast<APato>(GetOwner());
 
 	if (!IsValid(Home) || IsValid(Pato))
 		Home = Pato->GetHomeBlock();
@@ -87,19 +88,20 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 	if (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::SELECTED)
 	{
 		UpdateNeeds(DeltaTime);
-		RandomPatocon();
+		if (!PatoconVisible && PatoconCooldownRemaining < 0.0f)
+			RandomPatocon();
 	}
 
-	if (IsValid(PatoconComponent))
+	if (IsValid(PatoconComponent) && PatoconVisible)
 	{
-		if (PatoconTimer >= 0.0f)
-		{
-			PatoconTimer -= DeltaTime;
-			return;
-		}
+		PatoconTimer -= DeltaTime;
 
-		PatoconComponent->DestroyComponent();
-		PatoconComponent = nullptr;
+		if (PatoconTimer <= 0.0f)
+		{
+			PatoconComponent->SetHiddenInGame(true);
+			PatoconVisible = false;
+			PatoconCooldownRemaining = FMath::FRandRange(PatoconCooldownRange.X, PatoconCooldownRange.Y);
+		}
 	}
 }
 
@@ -242,7 +244,7 @@ void UPatoNeeds::RandomPatocon()
 		return;
 
 	int32 RandomIndex = FMath::RandRange(0, tempPatoNeeds.Num() - 1);
-	float RandomTimer = FMath::RandRange(3.0f, 6.0f);
+	float RandomTimer = FMath::RandRange(1.0f, 3.0f);
 
 	switch (tempPatoNeeds[RandomIndex])
 	{
@@ -284,6 +286,8 @@ void UPatoNeeds::SpawnPatocon(FText Text, float Time)
 		if (IsValid(PatoconWidget))
 			PatoconWidget->UpdateText(Text);
 
+		PatoconComponent->SetHiddenInGame(false);
+		PatoconVisible = true;
 		PatoconTimer = Time;
 
 		return;
@@ -309,5 +313,7 @@ void UPatoNeeds::SpawnPatocon(FText Text, float Time)
 	if (IsValid(PatoconWidget))
 		PatoconWidget->UpdateText(Text);
 	
+	PatoconComponent->SetHiddenInGame(false);
+	PatoconVisible = true;
 	PatoconTimer = Time;
 }
