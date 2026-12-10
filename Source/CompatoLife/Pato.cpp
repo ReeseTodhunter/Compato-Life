@@ -62,6 +62,7 @@ APato::APato()
 	//StatsWidget->SetDrawSize(FVector2D(220.0f, 130.0f));
 	StatsWidget->SetPivot(FVector2D(0.5f, 1.0f));
 	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	StatsWidget->SetVisibility(false);
 	StatsWidget->SetWidgetSpace(EWidgetSpace::World);
 	StatsWidget->SetAbsolute(false, true, false);
@@ -1392,8 +1393,8 @@ void APato::StartHover()
 
 		UPatoStatsWidget* Widget = Cast<UPatoStatsWidget>(StatsWidget->GetUserWidgetObject());
 
-		StatsWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 200.0f));
-		StatsWidget->SetRelativeScale3D(FVector(0.25f, 0.25f, 0.25f));
+		StatsWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 90.0f));
+		StatsWidget->SetRelativeScale3D(FVector(0.5f, 0.5f, 0.5f));
 
 		if (!IsValid(Widget))
 		{
