@@ -62,19 +62,6 @@ void APatoManager::BeginPlay()
 void APatoManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	if (PatoSpawnTimer < 0 && QueuingPatos.Num() < NumPatosToSpawnAtStart)
-		SpawnPato();
-	else
-		PatoSpawnTimer -= DeltaTime;
-
-	if (!QueuingPatos.IsEmpty())
-	{
-		//if (PatoLeaveTimer < 0)
-			//DespawnPatoAndLeaveQueue();
-		//else
-			//PatoLeaveTimer -= DeltaTime;
-	}
 }
 
 void APatoManager::SetGridManager(AGridManager* Grid)
@@ -235,11 +222,9 @@ void APatoManager::RemoveFromPatoQueue(APato* Pato)
 	if(QueuingPatos.Contains(Pato))
 	{
 		QueuingPatos.Remove(Pato);
-
-		/*for(int i = 0; i < QueuingPatos.Num(); ++i)
-		{
-			QueuingPatos[i]->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * i), 0.0f, 0.0f));
-		}*/
+		 
+		//Spawn a new Pato for outside
+		SpawnPato();
 	}
 }
 
