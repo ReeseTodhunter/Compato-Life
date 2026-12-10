@@ -146,7 +146,7 @@ void ABlock::BeginPlay()
 	SetLightOn(false);
 
 	BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
-
+	BlockMaterial = BlockMesh->GetMaterial(1);
 }
 
 // Called every frame
@@ -812,12 +812,36 @@ void ABlock::EndHover()
 
 void ABlock::AddFurniture(UFurnitureData* Data)
 {
-	if (!IsValid(Data) || Furniture.IsEmpty())
+	if (!IsValid(Data))
 	{
 		return;
 	}
 
 	EFurnitureType FurnitureType = Data->GetFurnitureType();
+	if (FurnitureType == EFurnitureType::Wallpaper)
+	{
+		TArray<UMaterialInterface*> Materials = Data->GetFurnitureMaterials();
+		
+		if (Materials.IsEmpty())
+		{
+			return;
+		}
+		if (!IsValid(Materials[0]))
+		{
+			return;
+		}
+
+		BlockMaterial = Materials[0];
+		BlockMesh->SetMaterial(1, BlockMaterial);
+		return;
+	}
+
+	if (Furniture.IsEmpty())
+	{
+		return;
+	}
+
+	
 
 	for (int32 i = 0; i < Furniture.Num(); ++i)
 	{

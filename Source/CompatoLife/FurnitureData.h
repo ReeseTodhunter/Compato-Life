@@ -38,6 +38,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Furniture")
 	float GetFurnitureScore() const { return FurnitureScore; }
 
+	UFUNCTION(BlueprintPure, Category = "Furniture")
+	TArray<UMaterialInterface*> GetFurnitureMaterials() const { return FurnitureMaterials; }
+
 	//====================================================================
 	//======================Variable Declaration==========================
 	//====================================================================
@@ -50,6 +53,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	EFurnitureType FurnitureType = EFurnitureType::Box;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
+	TArray<TObjectPtr<UMaterialInterface>> FurnitureMaterials;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	FTransform InteractionTransform;
