@@ -47,7 +47,7 @@ void AFurniture::Tick(float DeltaTime)
 
 	CurrentScale = GetActorScale();
 
-	if (CurrentScale != TargetScale)
+	if (CurrentScale != TargetScale && !LockedScale)
 	{
 		FVector NewScale = FMath::VInterpConstantTo(CurrentScale, TargetScale, DeltaTime, ScaleSpeed);
 		SetActorScale3D(NewScale);
@@ -69,6 +69,19 @@ void AFurniture::Tick(float DeltaTime)
 		Shrinking = false;
 		TargetScale = FurnitureData->GetFurnitureTransform().GetScale3D();
 	}
+	else
+	{
+		if (!ConnectedFurniture.IsEmpty())
+		{
+			for (int32 i = 0; i < ConnectedFurniture.Num(); ++i)
+			{
+				if (IsValid(ConnectedFurniture[i]))
+				{
+					ConnectedFurniture[i]->SetLockedScale(false);
+				}
+			}
+		}
+	}
 }
 
 void AFurniture::SetFurniture(UFurnitureData* Furniture)
@@ -85,6 +98,26 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 	OriginalScale = GetActorScale();
 	TargetScale = GetActorScale() * 0.1;
 	Shrinking = true;
+	if (!ConnectedFurniture.IsEmpty())
+	{
+		for (int32 i = 0; i < ConnectedFurniture.Num(); ++i)
+		{
+			if (IsValid(ConnectedFurniture[i]))
+			{
+				ConnectedFurniture[i]->SetLockedScale(true);
+			}
+		}
+	}
+}
+
+void AFurniture::AddToConnectedFurniture(AFurniture* Furniture)
+{
+	if (!IsValid(Furniture))
+	{
+		return;
+	}
+
+	ConnectedFurniture.AddUnique(Furniture);
 }
 
 EFurnitureType AFurniture::GetFurnitureType() const
@@ -95,4 +128,9 @@ EFurnitureType AFurniture::GetFurnitureType() const
 int32 AFurniture::GetFurnitureScore() const
 {
 	return FurnitureScore;
+}
+
+void AFurniture::SetLockedScale(bool Locked)
+{
+	LockedScale = Locked;
 }

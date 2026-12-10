@@ -140,6 +140,7 @@ void ABlock::BeginPlay()
 	{
 		UE_LOG(LogTemp, Error, TEXT("Attaching TV to Drawer"));
 		TV->AttachToActor(Drawer, FAttachmentTransformRules::KeepWorldTransform);
+		Drawer->AddToConnectedFurniture(TV);
 	}
 
 	SetLightOn(false);
