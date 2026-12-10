@@ -24,6 +24,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
 
 // Sets default values
 ABlock::ABlock()
@@ -870,7 +873,9 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 		Furniture[i]->SetFurniture(Data);
 		//Add the new furniture's score to the room score
 		RoomScore += Data->GetFurnitureScore();
-	
+		
+		RentComponent->SetRent(RoomScore);
+
 		if(IsValid(Pato))
 			Pato->UpdatePatoNeeds(FurnitureType);
 		
@@ -881,6 +886,8 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 void ABlock::CollectRent(float RentAmt)
 {
 	LM->AddCash(FMath::RoundToInt32(RentAmt));
+
+	SpawnFX(GetBlockMesh()->GetComponentLocation() + FVector(0.0f, -100.0f, 75.0f), CoinEffect, FVector(1.0f));
 
 	CurrentBlockStatus = EBlockStatus::None;
 	Pato->SetPatoState(EPatoState::IDLE);
@@ -994,4 +1001,12 @@ int32 ABlock::GetFurnitureScore(EFurnitureType Type)
 int32 ABlock::GetRoomScore()
 {
 	return RoomScore;
+}
+
+void ABlock::SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale)
+{
+	if (!IsValid(Effect))
+		return;
+
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Effect, SpawnLocation, FRotator::ZeroRotator, Scale, true, true, ENCPoolMethod::None, true);
 }

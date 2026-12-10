@@ -74,6 +74,9 @@ public:
 	float GetHappiness() const { return Happiness; };
 
 	UFUNCTION()
+	void SetHappiness(float NewHappiness);
+
+	UFUNCTION()
 	void RandomPatocon();
 
 	UFUNCTION()

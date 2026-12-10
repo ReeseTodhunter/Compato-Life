@@ -1440,7 +1440,8 @@ void APato::SetPatoEyeID(int32 ID)
 void APato::ResetPatoNeedyState()
 {
 	EndAnimation();
-	CurrentState = EPatoState::IDLE;
+	if (CurrentState == EPatoState::NEEDY)
+		CurrentState = EPatoState::IDLE;
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
 }
