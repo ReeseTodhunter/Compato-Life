@@ -29,6 +29,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Sound/SoundBase.h"
+#include "Animation/AnimSingleNodeInstance.h"
 
 #include "Engine/EngineTypes.h"
 #include "HAL/PlatformTime.h"
@@ -134,8 +135,29 @@ void APato::Tick(float DeltaTime)
 		}
 		else
 		{
+			AnimationBeforeGrab = nullptr;
+
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			{
+				UAnimSingleNodeInstance* AnimInstance = PatoMesh->GetSingleNodeInstance();
+
+				if (IsValid(AnimInstance))
+				{
+					AnimationBeforeGrab = Cast<UAnimSequence>(AnimInstance->GetCurrentAsset());
+				}
+			}
 			StateBeforePress = CurrentState;
 			CurrentState = EPatoState::DRAGGING;
+
+			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint)
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(PatoManager->GetDraggingAnimation(), true);
+			}
+			else
+			{
+				PatoMesh->PlayAnimation(PatoManager->GetDraggingAnimation(), true);
+			}
 		}
 	}
 
@@ -191,11 +213,6 @@ void APato::Tick(float DeltaTime)
 			{
 			}
 
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint)
-			{
-				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-				PatoMesh->PlayAnimation(PatoManager->GetDraggingAnimation(), true);
-			}
 			//=====================================
 			//=========ADD IN DRAGGING CODE========
 			//=====================================
@@ -1203,9 +1220,14 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			if (!IsValid(AnimationBeforeGrab))
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
+			else
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 			}
 		}
 
@@ -1230,9 +1252,14 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			if (!IsValid(AnimationBeforeGrab))
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
+			else
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 			}
 			return;
 		}
@@ -1243,9 +1270,14 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			if (!IsValid(AnimationBeforeGrab))
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
+			else
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 			}
 
 			HitFurniture(HitResult);
@@ -1257,9 +1289,14 @@ void APato::StopDragging()
 		{
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+			if (!IsValid(AnimationBeforeGrab))
 			{
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			}
+			else
+			{
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 			}
 			return;
 		}
@@ -1272,9 +1309,14 @@ void APato::StopDragging()
 			{
 				SetPatoState(StateBeforePress);
 				PressedThisPato = false;
-				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				if (!IsValid(AnimationBeforeGrab))
 				{
 					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				else
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+					PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 				}
 				return;
 			}
@@ -1283,9 +1325,14 @@ void APato::StopDragging()
 			{
 				SetPatoState(StateBeforePress);
 				PressedThisPato = false;
-				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				if (!IsValid(AnimationBeforeGrab))
 				{
 					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				else
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+					PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 				}
 				return;
 			}
@@ -1308,9 +1355,14 @@ void APato::StopDragging()
 			{
 				SetPatoState(StateBeforePress);
 				PressedThisPato = false;
-				if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+				if (!IsValid(AnimationBeforeGrab))
 				{
 					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				else
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+					PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 				}
 				return;
 			}
@@ -1321,9 +1373,14 @@ void APato::StopDragging()
 				{
 					SetPatoState(StateBeforePress);
 					PressedThisPato = false;
-					if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+					if (!IsValid(AnimationBeforeGrab))
 					{
 						PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+					}
+					else
+					{
+						PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+						PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 					}
 					return;
 				}
@@ -1340,9 +1397,14 @@ void APato::StopDragging()
 					PressedThisPato = false;
 					TargetBlock = Home;
 					TargetPato = nullptr;
-					if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+					if (!IsValid(AnimationBeforeGrab))
 					{
 						PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+					}
+					else
+					{
+						PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+						PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
 					}
 					return;
 				}

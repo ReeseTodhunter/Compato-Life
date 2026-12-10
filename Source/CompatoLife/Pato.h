@@ -417,6 +417,9 @@ protected:
 	EPatoState StateBeforePress = EPatoState::IDLE;
 
 	UPROPERTY()
+	TObjectPtr <UAnimSequence> AnimationBeforeGrab = nullptr;
+
+	UPROPERTY()
 	float CurrentAnimationTimer = 0.0f;
 
 	UPROPERTY()
