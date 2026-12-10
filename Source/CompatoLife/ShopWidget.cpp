@@ -3,6 +3,7 @@
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
+#include "InventoryPanel.h"
 
 #include "LevelManager.h"
 #include "ItemDefinition.h"
@@ -14,16 +15,24 @@
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
 #include "Engine/GameInstance.h"
+#include "EnhancedInputComponent.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
 
 void UShopWidget::NativeConstruct()
 {
     Super::NativeConstruct();
+    
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     ShopButton->OnClicked.AddDynamic(this, &UShopWidget::OnShopButtonClicked);
     FurnitureTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFurnitureTabButtonClicked);
     FoodTabButton->OnClicked.AddDynamic(this, &UShopWidget::OnFoodTabButtonClicked);
     
+    if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+    {
+        EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UShopWidget::ClosShop);
+    }
+
     OnFurnitureTabButtonClicked();
     ClosShop();
 }
@@ -67,6 +76,19 @@ void UShopWidget::OnFoodTabButtonClicked()
 
         ShopWrapBox->AddChildToWrapBox(ItemWidget);
     }
+}
+
+void UShopWidget::CloseInv()
+{
+    TArray<UUserWidget*> FoundWidgets;
+
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), FoundWidgets, UInventoryPanel::StaticClass(), false);
+
+    if (FoundWidgets.Num() > 0)
+        InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
+
+    if (IsValid(InventoryPanelRef))
+        InventoryPanelRef->ClosInvnetory();
 }
 
 void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)

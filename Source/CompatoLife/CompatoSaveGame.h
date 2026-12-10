@@ -100,6 +100,9 @@ struct FSavedPato
 	UPROPERTY(SaveGame)
 	float Energy = 100.0f;
 
+	UPROPERTY(SaveGame)
+	float Happiness = 100.0f;
+
 	//Pato Home
 	UPROPERTY(SaveGame)
 	int32 HomeBlockID = -1;

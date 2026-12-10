@@ -12,6 +12,8 @@ class UButton;
 class UWrapBox;
 class UBorder;
 class UShopItemWidget;
+class UInputAction;
+class UInventoryPanel;
 
 UENUM(BlueprintType)
 enum class EShopType : uint8
@@ -45,6 +47,9 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 
 		UFUNCTION()
 		void ClosShop();
+
+		UFUNCTION()
+		void CloseInv();
 
 		UFUNCTION()
 		void SetIsShopOpen(bool IsOpen) { IsShopOpen = IsOpen; };
@@ -89,4 +94,10 @@ class COMPATOLIFE_API UShopWidget : public UUserWidget
 
 		UPROPERTY()
 		APlayerController* PC;
+
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+		TObjectPtr<UInputAction> IA_Esc;
+
+		UPROPERTY()
+		TObjectPtr<UInventoryPanel> InventoryPanelRef;
 };

@@ -40,7 +40,8 @@ enum class EPatoState : uint8
 	INTERACTING,
 	SELECTED,
 	MINIGAME,
-	NEEDY
+	NEEDY,
+	RENT
 };
 
 UCLASS()

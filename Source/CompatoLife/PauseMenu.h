@@ -9,6 +9,7 @@
 
 //Forward Declaration
 class UButton;
+class UInputAction;
 
 UCLASS()
 class COMPATOLIFE_API UPauseMenu : public UUserWidget
@@ -40,6 +41,9 @@ protected:
 
 	UPROPERTY()
 	APlayerController* PC;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> IA_Esc;
 
 	//====================================================================
 	//========================Protected Functions=========================

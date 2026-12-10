@@ -401,6 +401,7 @@ void APatoManager::PatoSaveData(UCompatoSaveGame* Save)
 			SavedPato.Boredom = Needs->GetNeedAmount(EPatoNeed::Boredom);
 			SavedPato.Social = Needs->GetNeedAmount(EPatoNeed::Social);
 			SavedPato.Energy = Needs->GetNeedAmount(EPatoNeed::Energy);
+			SavedPato.Happiness = Needs->GetHappiness();
 		}
 
 		Save->SavedPatos.Add(SavedPato);
@@ -437,6 +438,7 @@ void APatoManager::RestoreSavedPatoData(APato* Pato, const FSavedPato& SavedPato
 	Needs->SetNeed(EPatoNeed::Boredom, SavedPato.Boredom);
 	Needs->SetNeed(EPatoNeed::Social, SavedPato.Social);
 	Needs->SetNeed(EPatoNeed::Energy, SavedPato.Energy);
+	Needs->SetHappiness(SavedPato.Happiness);
 }
 
 void APatoManager::RestoreSavedPatos(UCompatoSaveGame* Save)

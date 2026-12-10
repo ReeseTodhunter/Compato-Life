@@ -919,12 +919,12 @@ void APato::MoveToBlock(ABlock* Block)
 
 void APato::ReceiveItem(UItemDefinition* Item)
 {
-	if (CurrentState != EPatoState::IDLE)
-		return;
+	if (CurrentState == EPatoState::IDLE || CurrentState == EPatoState::SELECTED)
+	{
+		int32 Saturation = FMath::RandRange(Item->Saturation.X, Item->Saturation.Y);
 
-	int32 Saturation = FMath::RandRange(Item->Saturation.X, Item->Saturation.Y);
-
-	PatoNeeds->AddNeed(EPatoNeed::Hunger, Saturation);
+		PatoNeeds->AddNeed(EPatoNeed::Hunger, Saturation);
+	}
 }
 
 TArray<UItemDefinition*> APato::GetEquippedItems() const
@@ -1502,7 +1502,8 @@ void APato::SetPatoEyeID(int32 ID)
 void APato::ResetPatoNeedyState()
 {
 	EndAnimation();
-	CurrentState = EPatoState::IDLE;
+	if (CurrentState == EPatoState::NEEDY)
+		CurrentState = EPatoState::IDLE;
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
 }

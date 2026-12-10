@@ -15,6 +15,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UBoxComponent;
 class UFurnitureData;
+class UNiagaraSystem;
 
 UCLASS()
 class COMPATOLIFE_API AFurniture : public AActor
@@ -117,7 +118,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Furniture")
 	bool LockedScale = false;
-
 
 public:	
 	// Called every frame

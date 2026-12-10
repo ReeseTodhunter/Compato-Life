@@ -202,6 +202,9 @@ public:
 	UFUNCTION()
 	int32 GetRoomScore();
 
+	UFUNCTION()
+	void SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale = FVector(1.0f));
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -360,6 +363,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> BlockMaterial;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Effects")
+	TObjectPtr<UNiagaraSystem> CoinEffect = nullptr;
 
 public:	
 	// Called every frame

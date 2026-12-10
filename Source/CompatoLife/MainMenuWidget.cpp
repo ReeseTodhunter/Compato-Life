@@ -13,16 +13,22 @@ void UMainMenuWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+	if (!UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
+		LoadGame->SetVisibility(ESlateVisibility::Collapsed);
+
 	NewGame->OnClicked.AddDynamic(this, &UMainMenuWidget::OnNewGameButtonClicked);
-	LoadGame->OnClicked.AddDynamic(this, &UMainMenuWidget::OnLoadGameButtonClicked);
+	
+	if (UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
+		LoadGame->OnClicked.AddDynamic(this, &UMainMenuWidget::OnLoadGameButtonClicked);
+	
 	Options->OnClicked.AddDynamic(this, &UMainMenuWidget::OnOptionsButtonClicked);
 	Quit->OnClicked.AddDynamic(this, &UMainMenuWidget::OnQuitButtonClicked);
 }
 
 void UMainMenuWidget::OnNewGameButtonClicked()
 {
-	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
-
 	if (!IsValid(LM))
 		return;
 

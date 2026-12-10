@@ -9,6 +9,7 @@
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
 
 void USaveMenu::NativeConstruct()
 {
@@ -31,6 +32,13 @@ void USaveMenu::NativeConstruct()
     StatusText->SetText(FText::GetEmpty());
 
     RefreshSlots();
+
+    PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+    if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+    {
+        EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &USaveMenu::OnBackClicked);
+    }
 }
 
 void USaveMenu::InitializeMenu(ESaveMenuMode Mode, FName LevelName, UUserWidget* PreviousMenu)
@@ -109,8 +117,6 @@ void USaveMenu::SelectSlot(int32 SlotIndex)
 
         return;
     }
-
-    APlayerController* PC = GetOwningPlayer();
 
     if (IsValid(PC))
     {

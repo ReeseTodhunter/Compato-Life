@@ -13,6 +13,7 @@ class UBorder;
 class UTextBlock;
 class UImage;
 class APato;
+class UInputAction;
 
 UCLASS()
 class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
@@ -93,4 +94,6 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		UPROPERTY()
 		FVector OldPos;
 
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+		TObjectPtr<UInputAction> IA_Esc;
 };

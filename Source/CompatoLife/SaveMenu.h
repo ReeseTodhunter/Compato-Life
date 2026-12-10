@@ -9,6 +9,7 @@
 //Forward Declarations
 class UButton;
 class UTextBlock;
+class UInputAction;
 
 UENUM(BlueprintType)
 enum class ESaveMenuMode : uint8
@@ -90,6 +91,9 @@ class COMPATOLIFE_API USaveMenu : public UUserWidget
         UPROPERTY()
         ESaveMenuMode CurrentMode = ESaveMenuMode::Load;
 
+        UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+        TObjectPtr<UInputAction> IA_Esc;
+
         UPROPERTY()
         FName GameplayLevelName;
 
@@ -98,6 +102,9 @@ class COMPATOLIFE_API USaveMenu : public UUserWidget
 
         UPROPERTY()
         int32 PendingOverwriteSlot = 0;
+
+        UPROPERTY()
+        APlayerController* PC;
 
     private:
 };
