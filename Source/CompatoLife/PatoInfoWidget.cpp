@@ -7,6 +7,9 @@
 #include "PatoNeeds.h"
 #include "PlayerPawn.h"
 
+#include "Components/TextBlock.h"
+#include "Components/Image.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Components/ProgressBar.h"
 #include "Components/Button.h"
 #include "Kismet/GameplayStatics.h"
@@ -35,11 +38,11 @@ void UPatoInfoWidget::InitializeWidget(APato* Pato)
 
     const FST_PatoStats Stats = SelectedPato->GetPatoStats();
 
-    CharismaBar->SetPercent(Stats.Charisma / 10.0f);
-    CreativityBar->SetPercent(Stats.Creativity / 10.0f);
-    DexterityBar->SetPercent(Stats.Dexterity / 10.0f);
-    ResillienceBar->SetPercent(Stats.Resilience / 10.0f);
-    InteligenceBar->SetPercent(Stats.Intelligence / 10.0f);
+    CharismaBar->SetText(FText::AsNumber(Stats.Charisma));
+    CreativityBar->SetText(FText::AsNumber(Stats.Creativity));
+    DexterityBar->SetText(FText::AsNumber(Stats.Dexterity));
+    ResillienceBar->SetText(FText::AsNumber(Stats.Resilience));
+    InteligenceBar->SetText(FText::AsNumber(Stats.Intelligence));
 
     OldPos = PC->GetPawn()->GetActorLocation();
 
@@ -58,11 +61,11 @@ void UPatoInfoWidget::UpdateAllBars()
     if (!IsValid(Needs))
         return;
 
-    HungerBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Hunger) / 100.0f);
-    EnergyBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Energy) / 100.0f);
-    SocialBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Social) / 100.0f);
-    FunBar->SetPercent(Needs->GetNeedAmount(EPatoNeed::Boredom) / 100.0f);
-	HappinessBar->SetPercent(Needs->GetHappiness() / 100.0f);   
+    UpdateCircularBar(HungerBar, Needs->GetNeedAmount(EPatoNeed::Hunger) / 100.0f);
+    UpdateCircularBar(EnergyBar, Needs->GetNeedAmount(EPatoNeed::Energy) / 100.0f);
+    UpdateCircularBar(SocialBar, Needs->GetNeedAmount(EPatoNeed::Social) / 100.0f);
+    UpdateCircularBar(FunBar, Needs->GetNeedAmount(EPatoNeed::Boredom) / 100.0f);
+    UpdateCircularBar(HappinessBar, Needs->GetHappiness() / 100.0f);
 }
 
 void UPatoInfoWidget::OnCloseButtonClicked()
@@ -75,4 +78,17 @@ void UPatoInfoWidget::OnCloseButtonClicked()
 	PC->GetPawn()->SetActorLocation(OldPos);
 
     RemoveFromParent();
+}
+
+void UPatoInfoWidget::UpdateCircularBar(UImage* Indicator, float CurrentValue)
+{
+    if (!IsValid(Indicator) || CurrentValue >= 1.0f)
+        return;
+
+    UMaterialInstanceDynamic* Material = Indicator->GetDynamicMaterial();
+
+    if (!IsValid(Material))
+        return;
+
+    Material->SetScalarParameterValue(TEXT("Percentage"), CurrentValue);
 }

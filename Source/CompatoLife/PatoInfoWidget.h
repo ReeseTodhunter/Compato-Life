@@ -10,7 +10,8 @@
 class UButton;
 class UWrapBox;
 class UBorder;
-class UProgressBar;
+class UTextBlock;
+class UImage;
 class APato;
 
 UCLASS()
@@ -36,6 +37,9 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		UFUNCTION()
 		void OnCloseButtonClicked();
 
+		UFUNCTION()
+		void UpdateCircularBar(UImage* Indicator, float CurrentValue);
+
 	protected:
 
 		virtual void NativeConstruct() override;
@@ -43,7 +47,7 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		//====================================================================
 		//=======================Variable Declaration=========================
 		//====================================================================
-
+		
 		UPROPERTY(meta = (BindWidget))
 		UButton* CloseButton;
 
@@ -51,34 +55,34 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		UBorder* PatoInfoBorder;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* SocialBar;
+		UImage* HungerBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* EnergyBar;
+		UImage* EnergyBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* HungerBar;
+		UImage* SocialBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* FunBar;
+		UImage* FunBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* HappinessBar;
+		UImage* HappinessBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* CharismaBar;
+		UTextBlock* CharismaBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* DexterityBar;
+		UTextBlock* DexterityBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* ResillienceBar;
+		UTextBlock* ResillienceBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* CreativityBar;
+		UTextBlock* CreativityBar;
 
 		UPROPERTY(meta = (BindWidget))
-		UProgressBar* InteligenceBar;
+		UTextBlock* InteligenceBar;
 
 		UPROPERTY()
 		APato* SelectedPato;
