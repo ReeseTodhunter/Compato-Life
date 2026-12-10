@@ -45,11 +45,15 @@ void APatoManager::BeginPlay()
 	//Find the Outside Waypoints
 	FindOutsideWaypoints();
 
+	TArray<TObjectPtr<AOutsideWaypoint>> AvailableWaypoints = OutsideWaypoints;
+
 	if (IsValid(LM) && LM->IsGameplayStarted)
 	{
 		for (int32 i = 0; i < NumPatosToSpawnAtStart; ++i)
 		{
-			SpawnPato();
+			int32 RandInt = FMath::RandRange(0, AvailableWaypoints.Num() - 1);
+			SpawnPato(AvailableWaypoints[RandInt]);
+			AvailableWaypoints.RemoveAt(RandInt);
 		}
 	}
 }
@@ -81,7 +85,7 @@ void APatoManager::SetGridManager(AGridManager* Grid)
 	}
 }
 
-void APatoManager::SpawnPato()
+void APatoManager::SpawnPato(AOutsideWaypoint* Waypoint)
 {
 	if (!IsValid(PatoClass))
 	{
@@ -89,16 +93,27 @@ void APatoManager::SpawnPato()
 		return;
 	}
 
-	if (SpawnWaypoints.Num() < 1)
+	AOutsideWaypoint* SpawnWaypoint = Waypoint;
+
+	if (!IsValid(Waypoint))
 	{
-		UE_LOG(LogTemp, Error, TEXT("No waypoints to spawn the Pato at"));
+		if (SpawnWaypoints.Num() < 1)
+		{
+			UE_LOG(LogTemp, Error, TEXT("No waypoints to spawn the Pato at"));
+			return;
+		}
+
+		float RandomIndex = FMath::RandRange(0, SpawnWaypoints.Num() - 1);
+		SpawnWaypoint = SpawnWaypoints[RandomIndex];
+	}
+	
+	if (!IsValid(SpawnWaypoint))
+	{
 		return;
 	}
 
-	float RandomIndex = FMath::RandRange(0, SpawnWaypoints.Num() - 1);
-
 	//Set the spawn location for the draggable Pato off screen on the right
-	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnWaypoints[RandomIndex]->GetPositionInWaypoint(), FVector(1.0f, 1.0f, 1.0f));
+	FTransform SpawnTransform(FRotator::ZeroRotator, SpawnWaypoint->GetPositionInWaypoint(), FVector(1.0f, 1.0f, 1.0f));
 
 	//Spawn the Pato offscreen and assign it a random name
 	APato* NewPato = GetWorld()->SpawnActor<APato>(PatoClass, SpawnTransform);
@@ -108,10 +123,10 @@ void APatoManager::SpawnPato()
 	//NewPato->SetTargetLocation(QueueLocation + FVector(0.0f + (QueueOffset * QueuingPatos.IndexOfByKey(NewPato)), 0.0f, 0.0f));
 	
 	//Set New Pato's Current Waypoint and Target Waypoint
-	NewPato->SetCurrentOutsideWaypoint(SpawnWaypoints[RandomIndex]);
+	NewPato->SetCurrentOutsideWaypoint(SpawnWaypoint);
 
 	//Get Next waypoint for the new pato to target
-	AOutsideWaypoint* NextWaypoint = SpawnWaypoints[RandomIndex]->GetNextWaypoint();
+	AOutsideWaypoint* NextWaypoint = SpawnWaypoint->GetNextWaypoint();
 	NewPato->SetTargetOutsideWaypoint(NextWaypoint);
 	NewPato->SetTargetLocation(NextWaypoint->GetPositionInWaypoint());
 

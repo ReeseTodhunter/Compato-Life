@@ -30,7 +30,7 @@ public:
 	void SetGridManager(AGridManager* Grid);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawn")
-	void SpawnPato();
+	void SpawnPato(AOutsideWaypoint* Waypoint = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Spawn")
 	bool AddToBlock(APato* Pato, ABlock* Block);
