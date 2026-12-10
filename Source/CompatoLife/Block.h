@@ -205,6 +205,9 @@ public:
 	UFUNCTION()
 	void SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale = FVector(1.0f));
 
+	UFUNCTION()
+	void ResetBlock();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
