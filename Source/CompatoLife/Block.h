@@ -331,6 +331,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
 	TArray<TObjectPtr<AFurniture>> Furniture;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Block|Furniture")
+	TArray<TObjectPtr<UMaterialInterface>> WallpaperMaterials;
+
 	UPROPERTY()
 	UMinigameSubsystem* MG;
 

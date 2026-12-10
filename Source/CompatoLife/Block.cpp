@@ -146,7 +146,16 @@ void ABlock::BeginPlay()
 	SetLightOn(false);
 
 	BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
-	BlockMaterial = BlockMesh->GetMaterial(1);
+	
+	if (!WallpaperMaterials.IsEmpty())
+	{
+		BlockMaterial = WallpaperMaterials[FMath::RandRange(0, WallpaperMaterials.Num() - 1)];
+		BlockMesh->SetMaterial(1, BlockMaterial);
+	}
+	else
+	{
+		BlockMaterial = BlockMesh->GetMaterial(1);
+	}
 }
 
 // Called every frame
