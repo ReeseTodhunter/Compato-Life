@@ -8,9 +8,9 @@ void UPatoStatsWidget::UpdateStats(const FString& Name, int32 Charisma, int32 Cr
 {
     PatoNameText->SetText(FText::FromString(Name));
 
-    CharismaStatBar->SetPercent(FMath::Clamp(Charisma / 10.0f, 0.0f, 1.0f));
-    CreativityStatBar->SetPercent(FMath::Clamp(Creativity / 10.0f, 0.0f, 1.0f));
-    DexterityStatBar->SetPercent(FMath::Clamp(Dexterity / 10.0f, 0.0f, 1.0f));
-    IntelligenceStatBar->SetPercent(FMath::Clamp(Intelligence / 10.0f, 0.0f, 1.0f));
-    ResilienceStatBar->SetPercent(FMath::Clamp(Resilience / 10.0f, 0.0f, 1.0f));
+    CharismaStatBar->SetText(FText::AsNumber(Charisma));
+    CreativityStatBar->SetText(FText::AsNumber(Creativity));
+    DexterityStatBar->SetText(FText::AsNumber(Dexterity));
+    IntelligenceStatBar->SetText(FText::AsNumber(Intelligence));
+    ResilienceStatBar->SetText(FText::AsNumber(Resilience));
 }

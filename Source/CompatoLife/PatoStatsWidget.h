@@ -24,17 +24,17 @@ protected:
     TObjectPtr<UTextBlock> PatoNameText;
 
     UPROPERTY(meta = (BindWidget))
-    TObjectPtr<UProgressBar> CharismaStatBar;
+    TObjectPtr<UTextBlock> CharismaStatBar;
 
     UPROPERTY(meta = (BindWidget))
-    TObjectPtr<UProgressBar> CreativityStatBar;
+    TObjectPtr<UTextBlock> CreativityStatBar;
 
     UPROPERTY(meta = (BindWidget))
-    TObjectPtr<UProgressBar> DexterityStatBar;
+    TObjectPtr<UTextBlock> DexterityStatBar;
 
     UPROPERTY(meta = (BindWidget))
-    TObjectPtr<UProgressBar> IntelligenceStatBar;
+    TObjectPtr<UTextBlock> IntelligenceStatBar;
 
     UPROPERTY(meta = (BindWidget))
-    TObjectPtr<UProgressBar> ResilienceStatBar;
+    TObjectPtr<UTextBlock> ResilienceStatBar;
 };

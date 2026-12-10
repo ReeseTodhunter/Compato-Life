@@ -60,8 +60,9 @@ APato::APato()
 	//Setup the Pato stats widget
 	StatsWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("StatsWidget"));
 	StatsWidget->SetupAttachment(Root);
-	//StatsWidget->SetDrawSize(FVector2D(220.0f, 240.0f));
+	//StatsWidget->SetDrawSize(FVector2D(220.0f, 130.0f));
 	StatsWidget->SetPivot(FVector2D(0.5f, 1.0f));
+	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	StatsWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	StatsWidget->SetVisibility(false);
 	StatsWidget->SetWidgetSpace(EWidgetSpace::World);
@@ -1455,6 +1456,7 @@ void APato::StartHover()
 		UPatoStatsWidget* Widget = Cast<UPatoStatsWidget>(StatsWidget->GetUserWidgetObject());
 
 		StatsWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 90.0f));
+		StatsWidget->SetRelativeScale3D(FVector(0.5f, 0.5f, 0.5f));
 
 		if (!IsValid(Widget))
 		{
@@ -1701,4 +1703,6 @@ void APato::PatoLeaves(float DeltaTime)
 		PatoManager->RemoveFromPatoList(this);
 		Destroy();
 	}
+
+	Home->ResetBlock();
 }

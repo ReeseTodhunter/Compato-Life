@@ -1019,3 +1019,11 @@ void ABlock::SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scal
 
 	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Effect, SpawnLocation, FRotator::ZeroRotator, Scale, true, true, ENCPoolMethod::None, true);
 }
+
+void ABlock::ResetBlock()
+{
+	Pato = nullptr;
+	CurrentBlockStatus = EBlockStatus::None;
+	ActiveMinigame = EMinigameType::None;
+	ToggleBlockStatus();
+}
