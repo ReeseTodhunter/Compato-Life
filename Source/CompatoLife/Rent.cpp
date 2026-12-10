@@ -50,6 +50,7 @@ void URent::DisplayRent()
 		return;
 
 	APato* Pato = ParentBlock->GetPato();
+	Pato->SetPatoState(EPatoState::RENT);
 	Happiness = Pato->GetPatoNeeds()->GetHappiness();
 	
 	ParentBlock->UpdateBlockStatusMesh(EBlockStatus::Rent);

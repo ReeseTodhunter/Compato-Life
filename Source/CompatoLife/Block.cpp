@@ -883,7 +883,7 @@ void ABlock::CollectRent(float RentAmt)
 	LM->AddCash(FMath::RoundToInt32(RentAmt));
 
 	CurrentBlockStatus = EBlockStatus::None;
-
+	Pato->SetPatoState(EPatoState::IDLE);
 	ToggleBlockStatus();
 }
 
