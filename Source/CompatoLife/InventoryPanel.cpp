@@ -10,6 +10,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
 #include "Components/Button.h"
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
@@ -22,11 +23,16 @@ void UInventoryPanel::NativeConstruct()
     FurnitureTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFurnitureTabButtonClicked);
     FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
 
-    ClosShop();
+    ClosInvnetory();
 
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+    if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+    {
+        EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UInventoryPanel::OnEscapeClicked);
+    }
 }
 
 void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -51,9 +57,15 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         RefreshInventory();
 }
 
+void UInventoryPanel::OnEscapeClicked()
+{
+    if (IsInventoryOpen)
+        ClosInvnetory();
+}
+
 void UInventoryPanel::OnInventoryButtonClicked()
 {
-    ClosShop();
+    ClosInvnetory();
 }
 
 void UInventoryPanel::OnFurnitureTabButtonClicked()
@@ -98,7 +110,7 @@ void UInventoryPanel::RefreshInventory()
     LastItemCount = InventoryWrapBox->GetChildrenCount();
 }
 
-void UInventoryPanel::ClosShop()
+void UInventoryPanel::ClosInvnetory()
 {
     if (IsInventoryOpen)
     {

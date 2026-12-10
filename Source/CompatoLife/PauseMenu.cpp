@@ -9,6 +9,7 @@
 #include "Components/Button.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "EnhancedInputComponent.h"
 
 void UPauseMenu::NativeConstruct()
 {
@@ -21,6 +22,13 @@ void UPauseMenu::NativeConstruct()
 	SaveButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnSaveClicked);
 	LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
 	QuitButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnQuitClicked);
+
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+	{
+		EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UPauseMenu::OnResumeClicked);
+	}
 }
 
 void UPauseMenu::OnResumeClicked()

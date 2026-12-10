@@ -11,6 +11,7 @@ class UButton;
 class UWrapBox;
 class UBorder;
 class ULevelManager;
+class UInputAction;
 
 UCLASS()
 class COMPATOLIFE_API UInventoryPanel : public UUserWidget
@@ -32,10 +33,13 @@ public:
 	void OnFoodTabButtonClicked();
 
 	UFUNCTION()
-	void ClosShop();
+	void ClosInvnetory();
 
 	UFUNCTION()
 	void RefreshInventory();
+
+	UFUNCTION()
+	void OnEscapeClicked();
 
 protected:
 
@@ -76,6 +80,9 @@ protected:
 
 	UPROPERTY()
 	APlayerController* PC;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UInputAction> IA_Esc;
 
 	UPROPERTY()
 	ULevelManager* LM;

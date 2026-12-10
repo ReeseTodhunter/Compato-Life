@@ -10,6 +10,7 @@
 class USaveMenu;
 class UButton;
 class UBorder;
+class ULevelManager;
 
 UCLASS()
 class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
@@ -65,4 +66,7 @@ class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
 
 		UPROPERTY(EditDefaultsOnly, Category = "Menu")
 		TSubclassOf<USaveMenu> SaveMenuClass;
+
+		UPROPERTY()
+		ULevelManager* LM;
 };

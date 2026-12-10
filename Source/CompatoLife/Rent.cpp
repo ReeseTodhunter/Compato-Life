@@ -59,7 +59,7 @@ void URent::DisplayRent()
 float URent::GetCurrentRent()
 {
 	RentTimer = DefaultRentTimer;
-	return BaseRent * (Happiness / 100.0f);
+	return (BaseRent * (Happiness / 100.0f)) + ParentBlock->GetRoomScore();
 }
 
 void URent::SetRentTimer(float Timer)
