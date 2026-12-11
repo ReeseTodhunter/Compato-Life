@@ -171,6 +171,7 @@ void ABlock::Tick(float DeltaTime)
 
 	if (BlockStatusActive)
 	{
+
 		if (ElapsedTime > 100.0f)
 			ElapsedTime = 0.0f;
 
@@ -190,7 +191,6 @@ void ABlock::Tick(float DeltaTime)
 		BlockStatusMesh->SetRelativeRotation(TargetRotation);
 	}
 
-
 	if (MG->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
 	{
 		if (!BlockStatusActive)
@@ -209,6 +209,8 @@ void ABlock::Tick(float DeltaTime)
 			ActiveMinigame = EMinigameType::AptDumpster;
 			CurrentBlockStatus = EBlockStatus::Minigame;
 		}
+
+		UpdateBlockStatusMesh(CurrentBlockStatus);
 
 		return;
 	}
@@ -1025,5 +1027,6 @@ void ABlock::ResetBlock()
 	Pato = nullptr;
 	CurrentBlockStatus = EBlockStatus::None;
 	ActiveMinigame = EMinigameType::None;
-	ToggleBlockStatus();
+	if(BlockStatusActive)
+		ToggleBlockStatus();
 }

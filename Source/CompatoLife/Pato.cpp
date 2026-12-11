@@ -1691,7 +1691,6 @@ void APato::PatoLeaves(float DeltaTime)
 	{
 		PatoManager->RemoveFromPatoList(this);
 		Destroy();
+		Home->ResetBlock();
 	}
-
-	Home->ResetBlock();
 }

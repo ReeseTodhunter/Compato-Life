@@ -17,10 +17,16 @@ void UPauseMenu::NativeConstruct()
 
 	PC = GetOwningPlayer();
 
+	if (!UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
+		LoadButton->SetVisibility(ESlateVisibility::Collapsed);
+
 	//Bind pause menu buttons
 	ResumeButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnResumeClicked);
 	SaveButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnSaveClicked);
-	LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
+	
+	if (UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
+		LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
+	
 	QuitButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnQuitClicked);
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
