@@ -224,6 +224,8 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	if (PlayerPawnState == EPlayerState::LOCKED || IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
+	
+
 	float Input = Value.Get<float>();
 
 	FVector CurrentLocation = GetActorLocation();
@@ -245,6 +247,8 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	NewPanSpeed = FMath::Clamp(NewPanSpeed, MinMaxPanSpeed.X, MinMaxPanSpeed.Y);
 
 	PanSpeed = NewPanSpeed;
+
+	IsBlockSelected = false;
 }
 
 void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
