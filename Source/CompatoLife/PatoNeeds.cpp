@@ -240,8 +240,42 @@ void UPatoNeeds::ResetLeaveTimer()
 	CurrentLeaveTimer = DefaultLeaveTimer;
 }
 
-void UPatoNeeds::RandomPatocon()
+void UPatoNeeds::RandomPatocon(EPatoNeed ActivatedNeed)
 {
+	if (ActivatedNeed != EPatoNeed::None)
+	{
+		ActiveNeed = ActivatedNeed;
+
+		switch (ActiveNeed)
+		{
+		case EPatoNeed::Boredom:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001FAE5")), 1000.0f);
+
+			break;
+
+		case EPatoNeed::Energy:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F634")), 1000.0f);
+
+			break;
+
+		case EPatoNeed::Hunger:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F35E")), 1000.0f);
+
+			break;
+
+		case EPatoNeed::Social:
+
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F425")), 1000.0f);
+
+			break;
+		}
+
+		return;
+	}
+
 	if (PatoconVisible || PatoconCooldownRemaining > 0.0f)
 		return;
 
