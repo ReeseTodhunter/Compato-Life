@@ -1497,6 +1497,8 @@ void APato::ResetPatoNeedyState()
 		CurrentState = EPatoState::IDLE;
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
+	TargetScale = FVector(1.0f, 1.0f, 1.0f);
+	WanderWaitTimer = 0.0f;
 }
 
 void APato::HitFurniture(FHitResult HitResult)
