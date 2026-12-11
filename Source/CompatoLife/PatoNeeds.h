@@ -77,7 +77,7 @@ public:
 	void SetHappiness(float NewHappiness);
 
 	UFUNCTION()
-	void RandomPatocon();
+	void RandomPatocon(EPatoNeed ActivatedNeed = EPatoNeed::None);
 
 	UFUNCTION()
 	void SpawnPatocon(FText Text, float Time);

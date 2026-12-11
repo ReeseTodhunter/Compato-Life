@@ -360,7 +360,7 @@ void APato::Tick(float DeltaTime)
 				case EPatoNeed::Boredom:
 				{
 					SetPatoNeedyPos(EPatoNeed::Boredom);
-					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 8);
+					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom) * DeltaTime * 8);
 
 					break;
 				}
@@ -1516,7 +1516,6 @@ void APato::HitFurniture(FHitResult HitResult)
 	{
 		case EFurnitureType::Bed:
 			ActiveNeed = EPatoNeed::Energy;
-
 			break;
 
 		case EFurnitureType::Chair:
@@ -1537,6 +1536,8 @@ void APato::HitFurniture(FHitResult HitResult)
 			ActiveNeed = EPatoNeed::Boredom;
 			break;
 	}
+
+	PatoNeeds->RandomPatocon(ActiveNeed);
 }
 
 void APato::UpdatePatoNeeds(EFurnitureType FurnitureType)
