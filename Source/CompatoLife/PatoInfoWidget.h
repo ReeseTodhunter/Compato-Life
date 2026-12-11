@@ -85,6 +85,9 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		UPROPERTY(meta = (BindWidget))
 		UTextBlock* InteligenceBar;
 
+		UPROPERTY(meta = (BindWidget))
+		UTextBlock* PatoName;
+
 		UPROPERTY()
 		APato* SelectedPato;
 
@@ -93,7 +96,4 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 
 		UPROPERTY()
 		FVector OldPos;
-
-		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
-		TObjectPtr<UInputAction> IA_Esc;
 };

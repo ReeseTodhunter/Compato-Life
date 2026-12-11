@@ -23,11 +23,6 @@ void UPatoInfoWidget::NativeConstruct()
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     CloseButton->OnClicked.AddDynamic(this, &UPatoInfoWidget::OnCloseButtonClicked);
-
-    if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
-    {
-        EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UPatoInfoWidget::OnCloseButtonClicked);
-    }
 }
 
 void UPatoInfoWidget::SetWidgetVisibility(bool Visible)
@@ -49,6 +44,7 @@ void UPatoInfoWidget::InitializeWidget(APato* Pato)
     DexterityBar->SetText(FText::AsNumber(Stats.Dexterity));
     ResillienceBar->SetText(FText::AsNumber(Stats.Resilience));
     InteligenceBar->SetText(FText::AsNumber(Stats.Intelligence));
+    PatoName->SetText(FText::FromString(SelectedPato->GetName()));
 
     OldPos = PC->GetPawn()->GetActorLocation();
 
