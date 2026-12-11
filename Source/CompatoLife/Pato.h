@@ -264,6 +264,9 @@ public:
 	UFUNCTION()
 	UPatoNeeds* GetPatoNeeds() const { return PatoNeeds; }
 
+	UFUNCTION()
+	EPatoNeed GetActiveNeed() const { return ActiveNeed; }
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;

@@ -352,7 +352,7 @@ void APato::Tick(float DeltaTime)
 				case EPatoNeed::Energy:
 				{
 					SetPatoNeedyPos(EPatoNeed::Energy);
-					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 4);
+					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 8);
 
 					break;
 				}
@@ -360,7 +360,7 @@ void APato::Tick(float DeltaTime)
 				case EPatoNeed::Boredom:
 				{
 					SetPatoNeedyPos(EPatoNeed::Boredom);
-					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 4);
+					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 8);
 
 					break;
 				}

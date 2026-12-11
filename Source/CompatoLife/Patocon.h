@@ -3,10 +3,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/TextBlock.h"
 #include "Blueprint/UserWidget.h"
 #include "Patocon.generated.h"
 
+//Forward Declarations
+class UTextBlock;
+class UImage;
 
 UCLASS()
 class COMPATOLIFE_API UPatocon : public UUserWidget
@@ -22,6 +24,9 @@ class COMPATOLIFE_API UPatocon : public UUserWidget
 		UFUNCTION()
 		void UpdateText(const FText& UpdatedText);
 
+		UFUNCTION()
+		void UpdateBar(float Percentage);
+
 	protected:
 
 		virtual void NativeConstruct() override;
@@ -32,4 +37,7 @@ class COMPATOLIFE_API UPatocon : public UUserWidget
 
 		UPROPERTY(meta = (BindWidget))
 		UTextBlock* Emoticon;
+
+		UPROPERTY(meta = (BindWidget))
+		UImage* NeedBar;
 };

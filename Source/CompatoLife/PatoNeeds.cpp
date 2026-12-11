@@ -84,7 +84,7 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 	if (!PatoconVisible)
 		PatoconCooldownRemaining = FMath::Max(0.0f, PatoconCooldownRemaining - DeltaTime);
 
-	if (NeedAmounts.Contains(ActiveNeed) && NeedAmounts[ActiveNeed] >= MAX_NEED * PatoconThreshold)
+	if (NeedAmounts.Contains(ActiveNeed) && NeedAmounts[ActiveNeed] >= MAX_NEED)
 		PatoconTimer = 0.0f;
 
 	//Decay Needs per tick
@@ -97,6 +97,15 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 
 	if (IsValid(PatoconComponent) && PatoconVisible)
 	{
+		if (ActiveNeed != EPatoNeed::None)
+		{
+			UPatocon* PatoconWidget = Cast<UPatocon>(PatoconComponent->GetUserWidgetObject());
+
+			float NeedPer = GetNeedAmount(ActiveNeed) / 100.0f;
+
+			PatoconWidget->UpdateBar(NeedPer);
+		}
+
 		PatoconTimer -= DeltaTime;
 
 		if (PatoconTimer <= 0.0f)
@@ -308,10 +317,10 @@ void UPatoNeeds::SpawnPatocon(FText Text, float Time)
 	PatoconComponent->SetupAttachment(GetOwner()->GetRootComponent());
 	PatoconComponent->SetWidgetClass(PatoconWidgetClass);
 	PatoconComponent->SetWidgetSpace(EWidgetSpace::World);
-	PatoconComponent->SetDrawSize(FVector2D(240.0f, 160.f));
+	PatoconComponent->SetDrawSize(FVector2D(240.0f, 240.f));
 	PatoconComponent->SetRelativeScale3D(FVector(0.25f));
 
-	PatoconComponent->SetRelativeLocation(FVector(0.f, 0.f, 100.f));
+	PatoconComponent->SetRelativeLocation(FVector(0.f, 0.f, 110.f));
 
 	PatoconComponent->SetAbsolute(false, true, false);
 	PatoconComponent->SetWorldRotation(FRotator(0.f, -90.f, 0.f));
