@@ -1134,7 +1134,11 @@ void APato::StartDragging()
 		UE_LOG(LogTemp, Log, TEXT("Played Quack"));
 	}
 
-	TargetScale = OriginalScale * 0.9f;
+	TargetScale = CurrentScale * 0.9f;
+	if (TargetScale.GetMin() < MinimumScale.GetMax())
+	{
+		TargetScale = MinimumScale;
+	}
 
 	StartDragTransform = GetActorTransform();
 

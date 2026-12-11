@@ -466,6 +466,9 @@ protected:
 	FVector OriginalScale;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
+	FVector MinimumScale = FVector(0.5f, 0.5f, 0.5f);
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
 	float ScaleSpeed = 3.0f;
 
 public:	
