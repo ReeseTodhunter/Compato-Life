@@ -206,10 +206,13 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		TMap<TObjectPtr<UUserWidget>, ESlateVisibility> GameplayUIStates;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|Material")
-		UMaterial* OverlayMaterial;
+		UMaterialInstance* GreenOverlayMaterial;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|Material")
+		UMaterialInstance* RedOverlayMaterial;
 
 		UPROPERTY()
-		UMaterialInstanceDynamic* DynamicOverlayMaterial;
+		UMaterialInstanceDynamic* CurrentHoverMaterial;
 
 		UPROPERTY()
 		AActor* PrevActor = nullptr;
