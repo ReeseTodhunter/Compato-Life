@@ -13,6 +13,7 @@ class USceneComponent;
 class USkeletalMeshComponent;
 class UCapsuleComponent;
 class UWidgetComponent;
+class UInventoryPanel;
 class USoundBase;
 class ABlock;
 class AFurniture;
@@ -267,6 +268,9 @@ public:
 	UFUNCTION()
 	EPatoNeed GetActiveNeed() const { return ActiveNeed; }
 
+	UFUNCTION()
+	UInventoryPanel* GetInventoryPanelRef() const { return InventoryPanelRef; }
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -455,6 +459,9 @@ protected:
 
 	UPROPERTY()
 	UPatoInfoWidget* PatoInfoWidget;
+
+	UPROPERTY()
+	UInventoryPanel* InventoryPanelRef;
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
 	FVector TargetScale;

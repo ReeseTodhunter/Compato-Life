@@ -6,6 +6,7 @@
 #include "Pato.h"
 #include "PatoNeeds.h"
 #include "PlayerPawn.h"
+#include "InventoryPanel.h"
 
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
@@ -73,6 +74,7 @@ void UPatoInfoWidget::UpdateAllBars()
 void UPatoInfoWidget::OnCloseButtonClicked()
 {
     SelectedPato->SetPatoState(EPatoState::IDLE);
+	SelectedPato->GetInventoryPanelRef()->ToggleInventory(false);
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
         PlayerPawn->SetPlayerState(EPlayerState::UNLOCKED);

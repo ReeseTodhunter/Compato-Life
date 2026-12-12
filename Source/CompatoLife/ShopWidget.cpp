@@ -88,7 +88,7 @@ void UShopWidget::CloseInv()
         InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
 
     if (IsValid(InventoryPanelRef))
-        InventoryPanelRef->OnEscapeClicked();
+        InventoryPanelRef->ToggleInventory(false);
 }
 
 void UShopWidget::RemoveFurnitureItem(UItemDefinition* ItemToRemove)

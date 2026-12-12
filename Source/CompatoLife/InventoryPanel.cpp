@@ -19,20 +19,20 @@ void UInventoryPanel::NativeConstruct()
 {
     Super::NativeConstruct();
 
-    InventoryPanelButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnInventoryButtonClicked);
-    FurnitureTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFurnitureTabButtonClicked);
-    FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
+    //InventoryPanelButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnInventoryButtonClicked);
+    //FurnitureTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFurnitureTabButtonClicked);
+    //FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
 
-    ClosInvnetory();
+	ToggleInventory(false);
 
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
-    if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
-    {
-        EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UInventoryPanel::OnEscapeClicked);
-    }
+    //if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
+    //{
+    //    EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UInventoryPanel::OnEscapeClicked);
+    //}
 }
 
 void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -59,23 +59,24 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
 void UInventoryPanel::OnEscapeClicked()
 {
-    if (IsInventoryOpen)
-        ClosInvnetory();
+    ToggleInventory(!IsInventoryOpen);
 }
 
 void UInventoryPanel::OnInventoryButtonClicked()
 {
-    ClosInvnetory();
+    ToggleInventory(!IsInventoryOpen);
 }
 
 void UInventoryPanel::OnFurnitureTabButtonClicked()
 {
+    ToggleInventory(true);
     IsFurnitureTabOpen = true;
     RefreshInventory();
 }
 
 void UInventoryPanel::OnFoodTabButtonClicked()
 {
+    ToggleInventory(true);
     IsFurnitureTabOpen = false;
     RefreshInventory();
 }
@@ -118,20 +119,10 @@ void UInventoryPanel::RefreshInventory()
     LastItemCount = InventoryWrapBox->GetChildrenCount();
 }
 
-void UInventoryPanel::ClosInvnetory()
+void UInventoryPanel::ToggleInventory(bool Open)
 {
-    if (IsInventoryOpen)
-    {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
-        FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
-        InventoryPanelBorder->SetVisibility(ESlateVisibility::Hidden);
-        IsInventoryOpen = false;
-    }
-    else
-    {
-        FurnitureTabButton->SetVisibility(ESlateVisibility::Visible);
-        FoodTabButton->SetVisibility(ESlateVisibility::Visible);
-        InventoryPanelBorder->SetVisibility(ESlateVisibility::Visible);
-        IsInventoryOpen = true;
-    }
+        //FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
+        //FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
+        InventoryPanelBorder->SetVisibility(Open ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+        IsInventoryOpen = Open;
 }

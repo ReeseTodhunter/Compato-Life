@@ -18,9 +18,11 @@
 #include "PlayerPawn.h"
 #include "OutsideWaypoint.h"
 #include "PatoInfoWidget.h"
+#include "InventoryPanel.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -1081,6 +1083,20 @@ void APato::SelectPato()
 		PatoInfoWidget->InitializeWidget(this);
 		PatoInfoWidget->UpdateAllBars();
 	}
+	
+	if (!IsValid(InventoryPanelRef))
+	{
+		TArray<UUserWidget*> FoundWidgets;
+
+		UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), FoundWidgets, UInventoryPanel::StaticClass(), false);
+
+		if (FoundWidgets.Num() > 0)
+			InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
+	}
+	
+	if (IsValid(InventoryPanelRef))
+		InventoryPanelRef->OnFoodTabButtonClicked();
+
 }
 
 void APato::StartDragging()

@@ -33,13 +33,16 @@ public:
 	void OnFoodTabButtonClicked();
 
 	UFUNCTION()
-	void ClosInvnetory();
+	void ToggleInventory(bool Open);
 
 	UFUNCTION()
 	void RefreshInventory();
 
 	UFUNCTION()
 	void OnEscapeClicked();
+
+	UFUNCTION()
+	bool GetIsInventoryOpen() const { return IsInventoryOpen; };
 
 protected:
 
@@ -51,14 +54,14 @@ protected:
 	//=======================Variable Declaration=========================
 	//====================================================================
 
-	UPROPERTY(meta = (BindWidget))
-	UButton* InventoryPanelButton;
+	//UPROPERTY(meta = (BindWidget))
+	//UButton* InventoryPanelButton;
 
-	UPROPERTY(meta = (BindWidget))
-	UButton* FurnitureTabButton;
+	//UPROPERTY(meta = (BindWidget))
+	//UButton* FurnitureTabButton;
 
-	UPROPERTY(meta = (BindWidget))
-	UButton* FoodTabButton;
+	//UPROPERTY(meta = (BindWidget))
+	//UButton* FoodTabButton;
 
 	UPROPERTY(meta = (BindWidget))
 	UBorder* InventoryPanelBorder;

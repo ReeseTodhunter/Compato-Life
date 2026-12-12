@@ -9,6 +9,7 @@
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
 #include "PauseMenu.h"
+#include "InventoryPanel.h"
 
 #include "Block.h"
 #include "Furniture.h"
@@ -74,6 +75,16 @@ void APlayerPawn::BeginPlay()
 	ShopWidget = CreateWidget<UShopWidget>(PC, ShopWidgetClass);
 	ShopWidget->AddToViewport();
 	ShopWidget->SetVisibility(ESlateVisibility::Hidden);
+
+	if (!IsValid(InventoryPanelRef))
+	{
+		TArray<UUserWidget*> FoundWidgets;
+
+		UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), FoundWidgets, UInventoryPanel::StaticClass(), false);
+
+		if (FoundWidgets.Num() > 0)
+			InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
+	}
 
 	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
@@ -260,6 +271,9 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	PanSpeed = NewPanSpeed;
 
 	IsBlockSelected = false;
+
+	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
+		InventoryPanelRef->ToggleInventory(false);
 }
 
 void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
@@ -278,8 +292,12 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 	NewLocation.X += Input.X * MovementSpeed;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1600.0f, 1600.0f);
 
-	IsBlockSelected = false;
 	SetActorLocation(NewLocation);
+
+	IsBlockSelected = false;
+
+	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
+		InventoryPanelRef->ToggleInventory(false);
 }
 
 void APlayerPawn::DragCamera()
@@ -304,12 +322,26 @@ void APlayerPawn::DragCamera()
 	NewLocation.X += DeltaX;
 	NewLocation.X = FMath::Clamp(NewLocation.X, -1600.0f, 1600.0f); //,
 
-	IsBlockSelected = false;
 	SetActorLocation(NewLocation);
+
+	IsBlockSelected = false;
+
+	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
+		InventoryPanelRef->ToggleInventory(false);
 }
 
 void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
 {
+	if (!IsValid(InventoryPanelRef))
+	{
+		TArray<UUserWidget*> FoundWidgets;
+
+		UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), FoundWidgets, UInventoryPanel::StaticClass(), false);
+
+		if (FoundWidgets.Num() > 0)
+			InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
+	}
+
 	FVector NewLocation = WorldPos;
 
 	if (!SwitchSeleted) // Not called when switching thru pato sidebar from one pato block to another thats why we wont need to update old worldpos
@@ -318,6 +350,9 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 		{
 			SetActorLocation(OldWorldPos);
 			IsBlockSelected = false;
+
+			if (IsValid(InventoryPanelRef))
+				InventoryPanelRef->ToggleInventory(false);
 
 			return;
 		}
@@ -337,8 +372,23 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 
 	IsBlockSelected = true;
 
+
+	if (IsValid(InventoryPanelRef))
+		InventoryPanelRef->OnFurnitureTabButtonClicked();
+
 	PanSpeed = MinMaxPanSpeed.X;
 	MovementSpeed = MinMaxMovementSpeed.X;
+}
+
+void APlayerPawn::SetIsBlockSelected(bool Selected)
+{
+	if (!Selected)
+	{
+		if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
+			InventoryPanelRef->ToggleInventory(false);
+	}
+
+	IsBlockSelected = Selected;
 }
 
 void APlayerPawn::OpenShop(AActor* ShopActor)

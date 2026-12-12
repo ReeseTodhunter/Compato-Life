@@ -21,6 +21,7 @@ class AFurniture;
 class APato;
 class AGeneratorButton;
 class UPauseMenu;
+class UInventoryPanel;
 class UUserWidget;
 
 UENUM(BlueprintType)
@@ -62,7 +63,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		void DragCamera();
 
 		UFUNCTION()
-		void SetIsBlockSelected(bool Selected) { IsBlockSelected = Selected; };
+		void SetIsBlockSelected(bool Selected);
 
 		UFUNCTION()
 		void OpenShop(AActor* ShopActor);
@@ -165,7 +166,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UPROPERTY()
 		bool IsDragging = false;
 
-		UPROPERTY()
+		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pawn|State")
 		bool IsBlockSelected = false;
 		
 		UPROPERTY()
@@ -218,6 +219,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		FVector OldPos;
+
+		UPROPERTY()
+		UInventoryPanel* InventoryPanelRef;
 
 	public:	
 		// Called every frame
