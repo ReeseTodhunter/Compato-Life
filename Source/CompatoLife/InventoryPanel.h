@@ -76,7 +76,7 @@ protected:
 	int32 LastItemCount = 0;
 
 	UPROPERTY()
-	bool IsFurnitureTabOpen = true;
+	bool IsFurnitureTabOpen = false;
 
 	UPROPERTY()
 	APlayerController* PC;

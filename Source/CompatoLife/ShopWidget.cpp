@@ -33,7 +33,7 @@ void UShopWidget::NativeConstruct()
         EIC->BindAction(IA_Esc, ETriggerEvent::Started, this, &UShopWidget::ClosShop);
     }
 
-    OnFurnitureTabButtonClicked();
+    OnFoodTabButtonClicked();
     ClosShop();
 }
 
