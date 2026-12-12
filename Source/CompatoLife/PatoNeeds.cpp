@@ -84,8 +84,8 @@ void UPatoNeeds::TickComponent(float DeltaTime, ELevelTick TickType, FActorCompo
 	if (!PatoconVisible)
 		PatoconCooldownRemaining = FMath::Max(0.0f, PatoconCooldownRemaining - DeltaTime);
 	
-	//Remove Patocon if the Active Need is full or if its hunger at 65%
-	if ((NeedAmounts.Contains(ActiveNeed) && NeedAmounts[ActiveNeed] >= MAX_NEED) || (ActiveNeed == EPatoNeed::Hunger && NeedAmounts[EPatoNeed::Hunger] >= MAX_NEED * 0.65f))
+	//Remove Patocon if the Active Need is at least 65%
+	if ((NeedAmounts.Contains(ActiveNeed) && NeedAmounts[ActiveNeed] >= MAX_NEED * 0.65f))
 		PatoconTimer = 0.0f;
 
 	//Decay Needs per tick

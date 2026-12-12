@@ -28,6 +28,9 @@ class UInteraction;
 class UInputAction;
 class AOutsideWaypoint;
 
+class UNiagaraSystem;
+class UNiagaraComponent;
+
 //Setup enum
 UENUM(BlueprintType)
 enum class EPatoState : uint8
@@ -486,6 +489,15 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
 	float ScaleSpeed = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "FX")
+	TObjectPtr<UNiagaraSystem> Sleepy;
+
+	UPROPERTY(EditAnywhere, Category = "FX")
+	TObjectPtr<UNiagaraSystem> MusicNotes;
+
+	UPROPERTY(EditAnywhere, Category = "FX")
+	TObjectPtr<UNiagaraSystem> Laughing;
 
 public:	
 	// Called every frame

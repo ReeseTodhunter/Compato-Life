@@ -33,6 +33,9 @@
 #include "Components/CapsuleComponent.h"
 #include "Sound/SoundBase.h"
 #include "Animation/AnimSingleNodeInstance.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
 
 #include "Engine/EngineTypes.h"
 #include "HAL/PlatformTime.h"
@@ -350,20 +353,55 @@ void APato::Tick(float DeltaTime)
 
 		case EPatoState::NEEDY:
 		{
+			if (!IsValid(Home) || !IsValid(ActiveNeedFurniture))
+			{
+				ResetPatoNeedyState();
+				break;
+			}
+
 			switch (ActiveNeed)
 			{
 				case EPatoNeed::Energy:
 				{
+					PatoNeeds->GetPatoconComponent()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+					PatoNeeds->GetPatoconComponent()->SetRelativeLocation(FVector(60.0f, 0.0f, 50.0f));
+
+					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
+					FXSpawnLocation += FVector(0.0f, 0.0f, 50.0f);
+
 					SetPatoNeedyPos(EPatoNeed::Energy);
-					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 8);
+
+					if(!IsValid(Home->GetActiveFX()))
+					{
+						Home->SpawnFX(FXSpawnLocation, Sleepy, FVector(1.0f, 1.0f, 1.0f), false);
+					}
+
+					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy)* DeltaTime * 8);
 
 					break;
 				}
 
 				case EPatoNeed::Boredom:
 				{
+					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
+					
 					SetPatoNeedyPos(EPatoNeed::Boredom);
-					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom) * DeltaTime * 8);
+
+					if (!IsValid(Home->GetActiveFX()))
+					{
+						if (ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::TVSet || ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::TV)
+						{
+							FXSpawnLocation += FVector(0.0f, 0.0f, 60.0f);
+							Home->SpawnFX(FXSpawnLocation, MusicNotes, FVector(1.0f, 1.0f, 1.0f), false);
+						}
+						else if(ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::Chair)
+						{
+							FXSpawnLocation += FVector(0.0f, 0.0f, 120.0f);
+							Home->SpawnFX(FXSpawnLocation, Laughing, FVector(1.0f, 1.0f, 1.0f), false);
+						}
+					}
+
+					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 8);
 
 					break;
 				}
@@ -1108,10 +1146,17 @@ void APato::StartDragging()
 		return;
 	}
 
-	if (CurrentState != EPatoState::SPAWNED && CurrentState != EPatoState::IDLE)
+	if (CurrentState != EPatoState::SPAWNED && (CurrentState != EPatoState::IDLE))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
-		return;
+		if (CurrentState == EPatoState::NEEDY)
+		{
+			ResetPatoNeedyState();
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
+			return;
+		}
 	}
 
 	//Get the mouse position and direction in the world
@@ -1296,9 +1341,25 @@ void APato::StopDragging()
 				return;
 			}
 
+			WanderWaitTimer = HitBin->GetTimer();
+
 			if (!IsValid(Home))
 			{
-				WanderWaitTimer = HitBin->GetTimer();
+				SetPatoState(StateBeforePress);
+				if (IsValid(ClaimedOutsideWaypoint))
+				{
+					ClaimedOutsideWaypoint->SetOccupied(false);
+				}
+			}
+			else
+			{
+				ABlock* PatoBlock = Home;
+
+				SetPatoState(EPatoState::SPAWNED);
+				Evicted = true;
+				Home = nullptr;
+				PatoBlock->ResetBlock();
+				PatoManager->RemoveFromPatoList(this);
 			}
 
 			UAnimSequence* Animation = HitBin->GetPatoAnimation();
@@ -1322,15 +1383,8 @@ void APato::StopDragging()
 			BinWaypoint = Waypoint;
 			TargetOutsideWaypoint = Waypoint->GetNextWaypoint();
 
-			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
 			return;
-		}
-		else
-		{
-			//====================================================================
-			//======================ADD PATO EVICITION HERE=======================
-			//====================================================================
 		}
 
 		if (!HitBlock->GetIsOwned())
@@ -1552,6 +1606,10 @@ void APato::ResetPatoNeedyState()
 	EndAnimation();
 	if (CurrentState == EPatoState::NEEDY)
 		CurrentState = EPatoState::IDLE;
+	
+	if (IsValid(Home))
+		Home->DestroyFX(Home->GetActiveFX());
+
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
 	TargetScale = FVector(1.0f, 1.0f, 1.0f);

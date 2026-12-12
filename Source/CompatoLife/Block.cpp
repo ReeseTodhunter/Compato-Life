@@ -90,7 +90,7 @@ void ABlock::BeginPlay()
 
 	LM->AddCash(10.0f);
 
-	UpdateBlockStatusMesh(EBlockStatus::Buy);
+	UpdateBlockStatusMesh(EBlockStatus::None);
 
 	if (!IsValid(FurnitureClass.Get()) || Boxes.IsEmpty())
 	{
@@ -1016,12 +1016,32 @@ int32 ABlock::GetRoomScore()
 	return RoomScore;
 }
 
-void ABlock::SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale)
+void ABlock::SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale, bool AutoDestroy)
 {
 	if (!IsValid(Effect))
 		return;
 
-	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Effect, SpawnLocation, FRotator::ZeroRotator, Scale, true, true, ENCPoolMethod::None, true);
+	if (!AutoDestroy)
+	{
+		ActiveFX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Effect, SpawnLocation, FRotator::ZeroRotator, Scale, AutoDestroy, true, ENCPoolMethod::None, true);
+	}
+	else
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Effect, SpawnLocation, FRotator::ZeroRotator, Scale, AutoDestroy, true, ENCPoolMethod::None, true);
+	}
+
+}
+
+void ABlock::DestroyFX(UNiagaraComponent* Effect)
+{
+	if (ActiveFX.Get() == Effect)
+		ActiveFX = nullptr;
+
+	if (!IsValid(Effect))
+		return;
+
+	Effect->SetAutoDestroy(true);
+	Effect->Deactivate();
 }
 
 void ABlock::ResetBlock()
