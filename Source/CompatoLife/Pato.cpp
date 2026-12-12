@@ -19,6 +19,7 @@
 #include "OutsideWaypoint.h"
 #include "PatoInfoWidget.h"
 #include "InventoryPanel.h"
+#include "Bin.h"
 
 #include "Kismet/KismetMathLibrary.h"
 #include "Components/WidgetComponent.h"
@@ -1274,21 +1275,63 @@ void APato::StopDragging()
 
 		if(!IsValid(HitBlock))
 		{
+			ABin* HitBin = Cast<ABin>(HitResult.GetActor());
+
+			if (!IsValid(HitBin))
+			{
+				SetPatoState(StateBeforePress);
+				PressedThisPato = false;
+				if (!IsValid(AnimationBeforeGrab))
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+				}
+				else
+				{
+					PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+					PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
+				}
+
+				HitFurniture(HitResult);
+
+				return;
+			}
+			
+			if (!IsValid(Home))
+			{
+				WanderWaitTimer = HitBin->GetTimer();
+			}
+
+			UAnimSequence* Animation = HitBin->GetPatoAnimation();
+
+			if (IsValid(Animation))
+			{
+				SetActorTransform(HitBin->GetPatoTransform());
+
+				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				PatoMesh->PlayAnimation(Animation, true);
+			}
+
+			AOutsideWaypoint* Waypoint = HitBin->GetConnectedWaypoint();
+
+			if (!IsValid(Waypoint))
+			{
+				return;
+			}
+
+			CurrentOutsideWaypoint = Waypoint;
+			BinWaypoint = Waypoint;
+			TargetOutsideWaypoint = Waypoint->GetNextWaypoint();
+
 			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
-			if (!IsValid(AnimationBeforeGrab))
-			{
-				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-			}
-			else
-			{
-				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-				PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
-			}
-
-			HitFurniture(HitResult);
-
 			return;
+		}
+		else
+		{
+			//====================================================================
+			//======================ADD PATO EVICITION HERE=======================
+			//====================================================================
+		}
 		}
 
 		if (!HitBlock->GetIsOwned())
@@ -1598,18 +1641,23 @@ void APato::WanderOutside(float DeltaTime)
 		TargetLocation = TargetOutsideWaypoint->GetPositionInWaypoint();
 	}
 
-	if (CurrentOutsideWaypoint == ClaimedOutsideWaypoint)
+	if (CurrentOutsideWaypoint == ClaimedOutsideWaypoint || CurrentOutsideWaypoint == BinWaypoint)
 	{
-		if (WanderWaitTimer > 0)
+		if(WanderWaitTimer > 0)
 		{
 			WanderWaitTimer -= DeltaTime;
 			return;
 		}
-		else if (CurrentOutsideWaypoint->GetWaypointType() == EOutsideWaypointType::INTERACTION)
+		else if (Evicted)
+		{
+			Destroy();
+		}
+		else if (CurrentOutsideWaypoint->GetWaypointType() == EOutsideWaypointType::INTERACTION && !IsValid(BinWaypoint))
 		{
 			CurrentOutsideWaypoint->SetOccupied(false);
 			ClaimedOutsideWaypoint = nullptr;
 		}
+		BinWaypoint = nullptr;
 	}
 
 	if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
@@ -1648,16 +1696,13 @@ void APato::WanderOutside(float DeltaTime)
 			FTransform InteractionTransform = CurrentOutsideWaypoint->GetWaypointTransform() * CurrentOutsideWaypoint->GetActorTransform();
 			
 			
-			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint && IsValid(Animation))
+			if (IsValid(Animation))
 			{
 				SetActorTransform(InteractionTransform);
 
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 				PatoMesh->PlayAnimation(Animation, true);
 			}
-			//========================= TO DO =========================
-			//ADD PUTTING PATO INTO INTERACTION TRANSFORM AND ANIMATION
-			//========================= TO DO =========================
 			break;
 		}
 		case EOutsideWaypointType::REROLL:
@@ -1712,4 +1757,14 @@ void APato::PatoLeaves(float DeltaTime)
 		Destroy();
 		Home->ResetBlock();
 	}
+}
+
+void APato::SetEvicted(bool IsEvicted)
+{
+	Evicted = IsEvicted;
+}
+
+bool APato::GetEvicted() const
+{
+	return Evicted;
 }

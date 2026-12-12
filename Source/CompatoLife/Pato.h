@@ -271,6 +271,12 @@ public:
 	UFUNCTION()
 	UInventoryPanel* GetInventoryPanelRef() const { return InventoryPanelRef; }
 
+	UFUNCTION()
+	void SetEvicted(bool IsEvicted);
+
+	UFUNCTION()
+	bool GetEvicted() const;
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -450,6 +456,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Traits")
+	bool Evicted = false;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables|Audio")
 	TArray<TObjectPtr<USoundBase>> ClickSounds;
