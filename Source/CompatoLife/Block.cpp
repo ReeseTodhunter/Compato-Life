@@ -871,8 +871,6 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 		return;
 	}
 
-	
-
 	for (int32 i = 0; i < Furniture.Num(); ++i)
 	{
 		if (Furniture[i]->GetFurnitureType() != FurnitureType)

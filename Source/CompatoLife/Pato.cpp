@@ -1614,6 +1614,9 @@ void APato::ResetPatoNeedyState()
 	ActiveNeedFurniture = nullptr;
 	TargetScale = FVector(1.0f, 1.0f, 1.0f);
 	WanderWaitTimer = 0.0f;
+
+	PatoNeeds->GetPatoconComponent()->SetRelativeRotation(FRotator(0.0f, 0.0f, 0.0f));
+	PatoNeeds->GetPatoconComponent()->SetRelativeLocation(FVector(0.0f, 0.0f, 110.0f));
 }
 
 void APato::HitFurniture(FHitResult HitResult)
