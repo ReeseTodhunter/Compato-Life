@@ -90,7 +90,7 @@ void ABlock::BeginPlay()
 
 	LM->AddCash(10.0f);
 
-	UpdateBlockStatusMesh(EBlockStatus::Buy);
+	UpdateBlockStatusMesh(EBlockStatus::None);
 
 	if (!IsValid(FurnitureClass.Get()) || Boxes.IsEmpty())
 	{

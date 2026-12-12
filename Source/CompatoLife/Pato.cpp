@@ -363,6 +363,9 @@ void APato::Tick(float DeltaTime)
 			{
 				case EPatoNeed::Energy:
 				{
+					PatoNeeds->GetPatoconComponent()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+					PatoNeeds->GetPatoconComponent()->SetRelativeLocation(FVector(60.0f, 0.0f, 50.0f));
+
 					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
 					FXSpawnLocation += FVector(0.0f, 0.0f, 50.0f);
 
@@ -381,7 +384,7 @@ void APato::Tick(float DeltaTime)
 				case EPatoNeed::Boredom:
 				{
 					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
-
+					
 					SetPatoNeedyPos(EPatoNeed::Boredom);
 
 					if (!IsValid(Home->GetActiveFX()))
@@ -398,8 +401,8 @@ void APato::Tick(float DeltaTime)
 						}
 					}
 
-
 					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 8);
+
 					break;
 				}
 			}
@@ -1143,10 +1146,17 @@ void APato::StartDragging()
 		return;
 	}
 
-	if (CurrentState != EPatoState::SPAWNED && CurrentState != EPatoState::IDLE)
+	if (CurrentState != EPatoState::SPAWNED && (CurrentState != EPatoState::IDLE))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
-		return;
+		if (CurrentState == EPatoState::NEEDY)
+		{
+			ResetPatoNeedyState();
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
+			return;
+		}
 	}
 
 	//Get the mouse position and direction in the world
