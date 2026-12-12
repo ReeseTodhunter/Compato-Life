@@ -66,7 +66,7 @@ void UBreakerMinigame::OnLeftClick()
 
 	if (GetWorld()->LineTraceSingleByChannel(Hit, RayOrigin, TraceEnd, ECC_Visibility))
 	{
-		UStaticMeshComponent* HitSwitch = Cast<UStaticMeshComponent>(Hit.GetComponent());
+		UStaticMeshComponent* HitSwitch = Cast<UStaticMeshComponent>(Hit.GetComponent()->GetAttachParent());
 
 		if (!BreakerSwitchMesh.Contains(HitSwitch))
 			return;

@@ -309,7 +309,7 @@ void ABlock::SetActiveMinigame(EMinigameType Minigame)
 bool ABlock::StartRandomMinigame()
 {
 	//bool rand = FMath::RandBool();
-	bool rand = false;
+	bool rand = true;
 	if (rand)
 	{
 		if (Breaker->StartGame(Pato))
