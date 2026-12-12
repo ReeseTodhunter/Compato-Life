@@ -50,7 +50,7 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
             continue;
 
         if (Item.ItemDefinition->IsConsumable() != IsFurnitureTabOpen)
-            CurrentItemCount++;
+            CurrentItemCount += Item.Quantity;
     }
 
     if (CurrentItemCount != LastItemCount)
@@ -84,6 +84,7 @@ void UInventoryPanel::OnFoodTabButtonClicked()
 void UInventoryPanel::RefreshInventory()
 {
     InventoryWrapBox->ClearChildren();
+    LastItemCount = 0;
 
     for (FInventoryItem& Item : LM->InventoryRef->Items)
     {
@@ -114,9 +115,9 @@ void UInventoryPanel::RefreshInventory()
         }
 
         InventoryWrapBox->AddChildToWrapBox(ItemWidget);
-    }
 
-    LastItemCount = InventoryWrapBox->GetChildrenCount();
+        LastItemCount += Item.Quantity;
+    }
 }
 
 void UInventoryPanel::ToggleInventory(bool Open)

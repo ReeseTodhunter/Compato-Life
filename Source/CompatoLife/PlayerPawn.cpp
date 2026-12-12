@@ -58,7 +58,6 @@ void APlayerPawn::BeginPlay()
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	SetActorLocation(DefaultCameraLocation);
-	UE_LOG(LogTemp, Warning, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
 
 	OldPos = GetActorLocation();
 
@@ -116,6 +115,14 @@ void APlayerPawn::Tick(float DeltaTime)
 	{
 		if (ABlock* PrevBlock = Cast<ABlock>(PrevActor))
 			PrevBlock->EndHover();
+	}
+
+	if(MG->GetIsMinigameZoomedIn())
+	{
+		IsBlockSelected = false;
+
+		if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
+			InventoryPanelRef->ToggleInventory(false);
 	}
 }
 
@@ -246,8 +253,6 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	if (PlayerPawnState == EPlayerState::LOCKED || IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
-	
-
 	float Input = Value.Get<float>();
 
 	FVector CurrentLocation = GetActorLocation();
@@ -332,6 +337,8 @@ void APlayerPawn::DragCamera()
 
 void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
 {
+	UE_LOG(LogTemp, Error, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
+
 	if (!IsValid(InventoryPanelRef))
 	{
 		TArray<UUserWidget*> FoundWidgets;

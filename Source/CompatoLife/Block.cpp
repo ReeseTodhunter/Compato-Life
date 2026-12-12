@@ -352,7 +352,7 @@ void ABlock::ExitMinigame()
 	APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
 
 	if (IsValid(Pawn))
-		Pawn->SetIsBlockSelected(true);
+		Pawn->SetIsBlockSelected(false);
 
 
 	if (BackButtonWidget)
