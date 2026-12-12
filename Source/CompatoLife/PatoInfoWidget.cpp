@@ -81,6 +81,8 @@ void UPatoInfoWidget::OnCloseButtonClicked()
 
 	PC->GetPawn()->SetActorLocation(OldPos);
 
+    Cast<APlayerPawn>(PC->GetPawn())->SetIsBlockSelected(false);
+
     RemoveFromParent();
 }
 
