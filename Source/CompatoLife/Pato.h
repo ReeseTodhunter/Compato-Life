@@ -457,6 +457,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> BinWaypoint = nullptr;
+
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Traits")
 	bool Evicted = false;
 

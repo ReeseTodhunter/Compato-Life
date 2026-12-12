@@ -1249,7 +1249,7 @@ void APato::StopDragging()
 		FCollisionQueryParams TraceParams;
 
 		TraceParams.AddIgnoredActor(this);
-		if(IsValid(Home))
+		if (IsValid(Home))
 			TraceParams.AddIgnoredActor(Home);
 
 		FVector TraceEnd = RayOrigin + (RayDirection * 10000);
@@ -1273,7 +1273,7 @@ void APato::StopDragging()
 
 		ABlock* HitBlock = Cast<ABlock>(HitResult.GetActor());
 
-		if(!IsValid(HitBlock))
+		if (!IsValid(HitBlock))
 		{
 			ABin* HitBin = Cast<ABin>(HitResult.GetActor());
 
@@ -1295,7 +1295,7 @@ void APato::StopDragging()
 
 				return;
 			}
-			
+
 			if (!IsValid(Home))
 			{
 				WanderWaitTimer = HitBin->GetTimer();
@@ -1331,7 +1331,6 @@ void APato::StopDragging()
 			//====================================================================
 			//======================ADD PATO EVICITION HERE=======================
 			//====================================================================
-		}
 		}
 
 		if (!HitBlock->GetIsOwned())
@@ -1398,7 +1397,7 @@ void APato::StopDragging()
 				PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 			}
 		}
-		else 
+		else
 		{
 			if (!IsValid(TargetBlockPato))
 			{
@@ -1472,7 +1471,6 @@ void APato::StopDragging()
 				}
 			}
 		}
-
 	}
 	else
 	{
