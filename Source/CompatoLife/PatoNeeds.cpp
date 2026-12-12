@@ -218,21 +218,23 @@ TArray<EPatoNeed> UPatoNeeds::GetEmptyNeeds() const
 
 void UPatoNeeds::AddNeed(EPatoNeed Need, float Amount)
 {
-	if (NeedAmounts.Contains(Need))
-	{
-		NeedAmounts[Need] += Amount;
-	}
+	if (!NeedAmounts.Contains(Need))
+		return;
+
+	NeedAmounts[Need] += Amount;
 
 	NeedAmounts[Need] = FMath::Clamp(NeedAmounts[Need], 0.0f, MAX_NEED);
 
-	if (NeedAmounts[Need] >= MAX_NEED && IsValid(GetOwner()))
+	if (NeedAmounts[Need] >= MAX_NEED)
 	{
 		APato* Pato = Cast<APato>(GetOwner());
 
-		if (IsValid(Pato) && Pato->GetPatoState() != EPatoState::INTERACTING)
+		if (IsValid(Pato) && Pato->GetPatoState() == EPatoState::NEEDY && Pato->GetActiveNeed() == Need)
+		{
 			Pato->ResetPatoNeedyState();
+		}
 	}
-	
+
 	ResetLeaveTimer();
 }
 

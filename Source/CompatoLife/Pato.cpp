@@ -1146,17 +1146,10 @@ void APato::StartDragging()
 		return;
 	}
 
-	if (CurrentState != EPatoState::SPAWNED && (CurrentState != EPatoState::IDLE))
+	if (CurrentState != EPatoState::SPAWNED && (CurrentState != EPatoState::IDLE) && (CurrentState != EPatoState::NEEDY))
 	{
-		if (CurrentState == EPatoState::NEEDY)
-		{
-			ResetPatoNeedyState();
-		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
-			return;
-		}
+		UE_LOG(LogTemp, Warning, TEXT("Pato not in draggable state"));
+		return;
 	}
 
 	//Get the mouse position and direction in the world
@@ -1252,6 +1245,14 @@ void APato::StartDragging()
 		RayOrigin + RayDirection * DistanceAlongRay;
 
 	SetActorLocation(CursorWorldPosition + DragOffset, false);
+
+	if (PressedThisPato)
+	{
+		if (CurrentState == EPatoState::NEEDY)
+		{
+			ResetPatoNeedyState();
+		}
+	}
 }
 
 void APato::StopDragging()
@@ -1615,7 +1616,7 @@ void APato::ResetPatoNeedyState()
 	TargetScale = FVector(1.0f, 1.0f, 1.0f);
 	WanderWaitTimer = 0.0f;
 
-	PatoNeeds->GetPatoconComponent()->SetRelativeRotation(FRotator(0.0f, 0.0f, 0.0f));
+	PatoNeeds->GetPatoconComponent()->SetWorldRotation(FRotator(0.f, -90.f, 0.f));
 	PatoNeeds->GetPatoconComponent()->SetRelativeLocation(FVector(0.0f, 0.0f, 110.0f));
 }
 
