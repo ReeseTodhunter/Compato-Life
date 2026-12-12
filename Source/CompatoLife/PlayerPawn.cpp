@@ -11,6 +11,7 @@
 #include "PauseMenu.h"
 
 #include "Block.h"
+#include "Furniture.h"
 #include "Pato.h"
 #include "GeneratorMinigame.h"
 #include "GeneratorButton.h"
@@ -194,6 +195,16 @@ void APlayerPawn::OnLeftClick()
 
 	if (HitActor->IsA(BlockClass))
 		Cast<ABlock>(HitActor)->OnLeftClick();
+
+	if (HitActor->IsA(FurnitureClass))
+	{
+		AFurniture* Furniture = Cast<AFurniture>(HitActor);
+
+		if (IsValid(Furniture))
+		{
+			Furniture->GetHomeBlock()->OnLeftClick();
+		}
+	}
 
 	if (APato* HitPato = Cast<APato>(HitActor))
 		if (IsValid(HitPato->GetHomeBlock()))

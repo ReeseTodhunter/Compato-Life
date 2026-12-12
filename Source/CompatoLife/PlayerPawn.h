@@ -17,6 +17,7 @@
 //Forward Declaration
 class UShopWidget;
 class ABlock;
+class AFurniture;
 class APato;
 class AGeneratorButton;
 class UPauseMenu;
@@ -190,6 +191,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
 		TSubclassOf<AGeneratorButton> GeneratorButtonClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<AFurniture> FurnitureClass;
 
 		UPROPERTY()
 		UShopWidget* ShopWidget;
