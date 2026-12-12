@@ -97,12 +97,20 @@ void UInventoryPanel::RefreshInventory()
         UUserWidget* ItemWidget = CreateWidget<UUserWidget>(this, InventoryItemWidgetClass);
 
         FObjectPropertyBase* ItemDefProperty = CastField<FObjectPropertyBase>(ItemWidget->GetClass()->FindPropertyByName(TEXT("ItemDefinition")));
+        
         if (ItemDefProperty)
             ItemDefProperty->SetObjectPropertyValue_InContainer(ItemWidget, ItemDef);
 
         FObjectPropertyBase* IconProperty = CastField<FObjectPropertyBase>(ItemWidget->GetClass()->FindPropertyByName(TEXT("ItemIcon")));
+        
         if (IconProperty)
             IconProperty->SetObjectPropertyValue_InContainer(ItemWidget, ItemDef->ItemTexture);
+
+
+        if (FIntProperty* StackCountProperty = FindFProperty<FIntProperty>(ItemWidget->GetClass(), TEXT("StackCount")))
+        {
+            StackCountProperty->SetPropertyValue_InContainer(ItemWidget, Item.Quantity);
+        }
 
         InventoryWrapBox->AddChildToWrapBox(ItemWidget);
     }
