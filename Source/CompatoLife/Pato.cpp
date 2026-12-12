@@ -1296,9 +1296,25 @@ void APato::StopDragging()
 				return;
 			}
 
+			WanderWaitTimer = HitBin->GetTimer();
+
 			if (!IsValid(Home))
 			{
-				WanderWaitTimer = HitBin->GetTimer();
+				SetPatoState(StateBeforePress);
+				if (IsValid(ClaimedOutsideWaypoint))
+				{
+					ClaimedOutsideWaypoint->SetOccupied(false);
+				}
+			}
+			else
+			{
+				ABlock* PatoBlock = Home;
+
+				SetPatoState(EPatoState::SPAWNED);
+				Evicted = true;
+				Home = nullptr;
+				PatoBlock->ResetBlock();
+				PatoManager->RemoveFromPatoList(this);
 			}
 
 			UAnimSequence* Animation = HitBin->GetPatoAnimation();
@@ -1322,15 +1338,8 @@ void APato::StopDragging()
 			BinWaypoint = Waypoint;
 			TargetOutsideWaypoint = Waypoint->GetNextWaypoint();
 
-			SetPatoState(StateBeforePress);
 			PressedThisPato = false;
 			return;
-		}
-		else
-		{
-			//====================================================================
-			//======================ADD PATO EVICITION HERE=======================
-			//====================================================================
 		}
 
 		if (!HitBlock->GetIsOwned())
