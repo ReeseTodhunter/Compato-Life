@@ -267,6 +267,12 @@ public:
 	UFUNCTION()
 	EPatoNeed GetActiveNeed() const { return ActiveNeed; }
 
+	UFUNCTION()
+	void SetEvicted(bool IsEvicted);
+
+	UFUNCTION()
+	bool GetEvicted() const;
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -447,6 +453,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AOutsideWaypoint> ClaimedOutsideWaypoint = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AOutsideWaypoint> BinWaypoint = nullptr;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Pato Variables|Audio")
 	TArray<TObjectPtr<USoundBase>> ClickSounds;
 
@@ -470,6 +479,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Pato Variables|Scaling")
 	float ScaleSpeed = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Pato Variables|Traits")
+	bool Evicted = false;
 
 public:	
 	// Called every frame
