@@ -82,6 +82,9 @@ public:
 	UFUNCTION()
 	void SpawnPatocon(FText Text, float Time);
 
+	UFUNCTION()
+	UWidgetComponent* GetPatoconComponent() const { return PatoconComponent; };
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

@@ -530,8 +530,11 @@ void AGridManager::UpdateBuyableBlocks(ABlock* Block)
 {
 	for (ABlock* Neighbour : Block->FindNeighbours())
 	{
-		if(!Neighbour->GetIsOwned() && !Neighbour->GetBlockStatusActive())
+		if (!Neighbour->GetIsOwned() && !Neighbour->GetBlockStatusActive())
+		{
+			Neighbour->UpdateBlockStatusMesh(EBlockStatus::Buy);
 			Neighbour->ToggleBlockStatus();
+		}
 	}
 }
 
