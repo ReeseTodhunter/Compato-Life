@@ -12,6 +12,9 @@
 class USceneComponent;
 class UStaticMeshComponent;
 class USpotLightComponent;
+class UNiagaraSystem;
+class UNiagaraComponent;
+
 class APato;
 class AGridManager;
 class UWaypointComponent;
@@ -43,6 +46,7 @@ enum class EBlockStatus : uint8
 	Minigame,
 	Buy,
 	Rent,
+	Needy,
 	None
 };
 
@@ -203,7 +207,13 @@ public:
 	int32 GetRoomScore();
 
 	UFUNCTION()
-	void SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale = FVector(1.0f));
+	void SpawnFX(FVector SpawnLocation, UNiagaraSystem* Effect, FVector Scale = FVector(1.0f), bool AutoDestroy = true);
+
+	UFUNCTION()
+	void DestroyFX(UNiagaraComponent* Effect);
+
+	UFUNCTION()
+	UNiagaraComponent* GetActiveFX() const { return ActiveFX; }
 
 	UFUNCTION()
 	void ResetBlock();
@@ -369,6 +379,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Effects")
 	TObjectPtr<UNiagaraSystem> CoinEffect = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UNiagaraComponent> ActiveFX;
 
 public:	
 	// Called every frame

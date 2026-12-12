@@ -33,6 +33,9 @@
 #include "Components/CapsuleComponent.h"
 #include "Sound/SoundBase.h"
 #include "Animation/AnimSingleNodeInstance.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
 
 #include "Engine/EngineTypes.h"
 #include "HAL/PlatformTime.h"
@@ -350,21 +353,53 @@ void APato::Tick(float DeltaTime)
 
 		case EPatoState::NEEDY:
 		{
+			if (!IsValid(Home) || !IsValid(ActiveNeedFurniture))
+			{
+				ResetPatoNeedyState();
+				break;
+			}
+
 			switch (ActiveNeed)
 			{
 				case EPatoNeed::Energy:
 				{
+					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
+					FXSpawnLocation += FVector(0.0f, 0.0f, 50.0f);
+
 					SetPatoNeedyPos(EPatoNeed::Energy);
-					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy) * DeltaTime * 8);
+
+					if(!IsValid(Home->GetActiveFX()))
+					{
+						Home->SpawnFX(FXSpawnLocation, Sleepy, FVector(1.0f, 1.0f, 1.0f), false);
+					}
+
+					PatoNeeds->AddNeed(EPatoNeed::Energy, PatoNeeds->GetDecayRate(EPatoNeed::Energy)* DeltaTime * 8);
 
 					break;
 				}
 
 				case EPatoNeed::Boredom:
 				{
-					SetPatoNeedyPos(EPatoNeed::Boredom);
-					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom) * DeltaTime * 8);
+					FVector FXSpawnLocation = ActiveNeedFurniture->GetActorLocation();
 
+					SetPatoNeedyPos(EPatoNeed::Boredom);
+
+					if (!IsValid(Home->GetActiveFX()))
+					{
+						if (ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::TVSet || ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::TV)
+						{
+							FXSpawnLocation += FVector(0.0f, 0.0f, 60.0f);
+							Home->SpawnFX(FXSpawnLocation, MusicNotes, FVector(1.0f, 1.0f, 1.0f), false);
+						}
+						else if(ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::Chair)
+						{
+							FXSpawnLocation += FVector(0.0f, 0.0f, 120.0f);
+							Home->SpawnFX(FXSpawnLocation, Laughing, FVector(1.0f, 1.0f, 1.0f), false);
+						}
+					}
+
+
+					PatoNeeds->AddNeed(EPatoNeed::Boredom, PatoNeeds->GetDecayRate(EPatoNeed::Boredom)* DeltaTime * 8);
 					break;
 				}
 			}
@@ -1552,6 +1587,10 @@ void APato::ResetPatoNeedyState()
 	EndAnimation();
 	if (CurrentState == EPatoState::NEEDY)
 		CurrentState = EPatoState::IDLE;
+	
+	if (IsValid(Home))
+		Home->DestroyFX(Home->GetActiveFX());
+
 	ActiveNeed = EPatoNeed::None;
 	ActiveNeedFurniture = nullptr;
 	TargetScale = FVector(1.0f, 1.0f, 1.0f);
