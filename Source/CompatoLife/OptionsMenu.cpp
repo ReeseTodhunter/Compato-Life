@@ -115,6 +115,8 @@ void UOptionsMenu::UpdateTextAnimateText()
 
     TextAnimateText->SetText(FText::FromString(Enabled ? TEXT("ON") : TEXT("OFF")));
 
+    //Same color scheme as the rest red and green 
+
     //Get existing button style
     FButtonStyle ButtonStyle = TextAnimate->GetStyle();
 

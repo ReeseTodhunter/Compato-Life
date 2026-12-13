@@ -468,6 +468,7 @@ void APlayerPawn::OpenShop(AActor* ShopActor)
 {
 	ToggleSelectedBlock(ShopActor->GetActorLocation(), IsBlockSelected, FVector(0.0f,0.0f, -50.0f));
 	ShopWidget->SetVisibility(ESlateVisibility::Visible);
+	ShopWidget->OnFoodTabButtonClicked();
 	ShopWidget->SetIsShopOpen(true);
 	ShopWidget->CloseInv();
 	PlayerPawnState = EPlayerState::LOCKED;

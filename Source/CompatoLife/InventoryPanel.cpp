@@ -107,6 +107,7 @@ void UInventoryPanel::OnFoodTabButtonClicked()
 
     WrapBox1->SetVisibility(ESlateVisibility::Visible);
     WrapBox1->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("F89C74")))); // Orange
+    WrapBox1Text->SetText(FText::FromString(TEXT("Food")));
 
     WrapBox2->SetVisibility(ESlateVisibility::Collapsed);
     WrapBox3->SetVisibility(ESlateVisibility::Collapsed);

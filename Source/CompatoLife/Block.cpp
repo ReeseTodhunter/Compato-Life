@@ -375,7 +375,7 @@ void ABlock::ExitMinigame()
 
 	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive())
 	{
-		CurrentBlockStatus = EBlockStatus::None;
+		CurrentBlockStatus = EBlockStatus::Empty;
 		ActiveMinigame = EMinigameType::None;
 		ToggleBlockStatus();
 		LM->AddCash(FMath::RandRange(MinigameRewardRange.X, MinigameRewardRange.Y));
@@ -799,7 +799,7 @@ void ABlock::UpdateBlockStatusMesh(EBlockStatus Status)
 			break;
 
 		default:
-			CurrentBlockStatus = EBlockStatus::None;
+			CurrentBlockStatus = EBlockStatus::Empty;
 			BlockStatusMesh->SetRelativeLocation(FVector(0.0f, -95.0f, 45.0f));
 			BlockStatusBaseLocation = BlockStatusMesh->GetRelativeLocation();
 			BlockStatusMesh->SetRelativeScale3D(FVector(0.2f, 0.2f, 0.2f));
@@ -917,7 +917,7 @@ void ABlock::CollectRent(float RentAmt)
 
 	SpawnFX(GetBlockMesh()->GetComponentLocation() + FVector(0.0f, -100.0f, 75.0f), CoinEffect, FVector(1.0f));
 
-	CurrentBlockStatus = EBlockStatus::None;
+	CurrentBlockStatus = EBlockStatus::Empty;
 	Pato->SetPatoState(EPatoState::IDLE);
 	ToggleBlockStatus();
 }
@@ -1004,7 +1004,7 @@ void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, 
 		}
 		else if (Status == EBlockStatus::Minigame)
 		{
-			Status = EBlockStatus::None;
+			Status = EBlockStatus::Empty;
 			ShowStatus = false;
 		}
 	}
