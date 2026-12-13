@@ -5,6 +5,7 @@
 
 #include "LevelManager.h"
 #include "SaveMenu.h"
+#include "OptionsMenu.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Components/Button.h"
@@ -14,6 +15,7 @@ void UMainMenuWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
 	if (!UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
 		LoadGame->SetVisibility(ESlateVisibility::Collapsed);
@@ -64,7 +66,19 @@ void UMainMenuWidget::OnLoadGameButtonClicked()
 
 void UMainMenuWidget::OnOptionsButtonClicked()
 {
+	if (!IsValid(PC) || !OptionsMenuClass)
+		return;
 
+	UOptionsMenu* OptionsMenu = CreateWidget<UOptionsMenu>(PC, OptionsMenuClass);
+
+	if (!IsValid(OptionsMenu))
+		return;
+
+	OptionsMenu->InitializeMenu(this);
+
+	SetVisibility(ESlateVisibility::Collapsed);
+
+	OptionsMenu->AddToViewport();
 }
 
 void UMainMenuWidget::OnQuitButtonClicked()

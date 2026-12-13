@@ -6,9 +6,9 @@
 #include "Components/TextBlock.h"
 #include "PerformativeText.generated.h"
 
-/**
- * 
- */
+//Forward Declaration
+class USettingsSubsystem;
+
 UCLASS()
 class COMPATOLIFE_API UPerformativeText : public UTextBlock
 {
@@ -22,6 +22,8 @@ class COMPATOLIFE_API UPerformativeText : public UTextBlock
     protected:
 
         virtual TSharedRef<SWidget> RebuildWidget() override;
+
+        virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
         //====================================================================
         //======================Variable Declaration==========================
@@ -38,4 +40,13 @@ class COMPATOLIFE_API UPerformativeText : public UTextBlock
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text | Juice")
         float LetterOffset = 0.5f;
+
+        UPROPERTY()
+        TWeakObjectPtr<USettingsSubsystem> SettingsSubsystem;
+
+        UPROPERTY()
+        bool GlobalAnimationsEnabled = true;
+
+        UFUNCTION()
+        void HandleTextAnimateChanged(bool Enabled);
 };

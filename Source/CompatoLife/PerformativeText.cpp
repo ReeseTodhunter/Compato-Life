@@ -2,6 +2,10 @@
 
 #include "PerformativeText.h"
 
+#include "SettingsSubsystem.h"
+
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Fonts/FontMeasure.h"
 #include "Rendering/SlateRenderer.h"
@@ -109,22 +113,66 @@ TSharedRef<SWidget> UPerformativeText::RebuildWidget()
 {
     TSharedRef<SPerformativeText> CustomText = SNew(SPerformativeText);
 
-    // Keep inherited functions such as SetText connected to our custom widget.
+    //Connect inherited TextBlock functionality
     MyTextBlock = CustomText;
+
+    //Subscribe to global text animation settings
+    if (!IsDesignTime())
+    {
+        if (UWorld* World = GetWorld())
+        {
+            if (UGameInstance* GI = World->GetGameInstance())
+            {
+                SettingsSubsystem = GI->GetSubsystem<USettingsSubsystem>();
+
+                if (SettingsSubsystem.IsValid())
+                {
+                    SettingsSubsystem->OnUIAnimationsChanged.AddUniqueDynamic(this, &UPerformativeText::HandleTextAnimateChanged);
+
+                    HandleTextAnimateChanged(SettingsSubsystem->GetTextAnimated());
+                }
+            }
+        }
+    }
 
     return CustomText;
 }
 
 void UPerformativeText::SynchronizeProperties()
 {
-    // Apply the normal TextBlock settings, including text, font and colour.
+    //Apply normal TextBlock settings
     Super::SynchronizeProperties();
+
+    //Apply text animation settings
+    HandleTextAnimateChanged(GlobalAnimationsEnabled);
+}
+
+void UPerformativeText::HandleTextAnimateChanged(bool Enabled)
+{
+    //Store global animation state
+    GlobalAnimationsEnabled = Enabled;
 
     if (MyTextBlock.IsValid())
     {
-        // Access our custom widget through the inherited Slate pointer.
-        TSharedPtr<SPerformativeText> CustomText = StaticCastSharedPtr<SPerformativeText>(MyTextBlock);
+        TSharedPtr<SPerformativeText> CustomText =
+            StaticCastSharedPtr<SPerformativeText>(MyTextBlock);
 
-        CustomText->SetAnimationSettings(AnimateLetters, MovementAmount, MovementSpeed, LetterOffset);
+        //Apply individual and global animation settings
+        CustomText->SetAnimationSettings(AnimateLetters && GlobalAnimationsEnabled, MovementAmount, MovementSpeed, LetterOffset);
     }
+}
+
+void UPerformativeText::ReleaseSlateResources(bool bReleaseChildren)
+{
+    //Unsubscribe from global text animation settings
+    if (SettingsSubsystem.IsValid())
+    {
+        SettingsSubsystem->OnUIAnimationsChanged.RemoveDynamic(
+            this, &UPerformativeText::HandleTextAnimateChanged);
+    }
+
+    SettingsSubsystem.Reset();
+
+    //Release Slate resources
+    Super::ReleaseSlateResources(bReleaseChildren);
 }

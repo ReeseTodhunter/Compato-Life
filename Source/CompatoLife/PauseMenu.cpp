@@ -4,6 +4,7 @@
 #include "PauseMenu.h"
 
 #include "SaveMenu.h"
+#include "OptionsMenu.h"
 #include "PlayerPawn.h"
 #include "LevelManager.h"
 
@@ -27,6 +28,8 @@ void UPauseMenu::NativeConstruct()
 	
 	if (UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
 		LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
+
+	OptionsButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnOptionsClicked);
 	
 	MainMenuButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnMainMenuClicked);
 
@@ -69,6 +72,23 @@ void UPauseMenu::OnSaveClicked()
 void UPauseMenu::OnLoadClicked()
 {
 	OpenSaveMenu(ESaveMenuMode::Load);
+}
+
+void UPauseMenu::OnOptionsClicked()
+{
+	if (!IsValid(PC) || !OptionsMenuClass)
+		return;
+
+	UOptionsMenu* OptionsMenu = CreateWidget<UOptionsMenu>(PC, OptionsMenuClass);
+
+	if (!IsValid(OptionsMenu))
+		return;
+
+	OptionsMenu->InitializeMenu(this);
+
+	SetVisibility(ESlateVisibility::Collapsed);
+
+	OptionsMenu->AddToViewport();
 }
 
 void UPauseMenu::OnMainMenuClicked()

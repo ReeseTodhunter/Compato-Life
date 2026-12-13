@@ -102,6 +102,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void EndBlockSelected();
 
+
 	protected:
 		// Called when the game starts or when spawned
 		virtual void BeginPlay() override;
@@ -239,6 +240,19 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		ABlock* SelectedBlock;
+
+		//Audio settings assets
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TObjectPtr<USoundMix> VolumeMix;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TObjectPtr<USoundClass> MasterSoundClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TObjectPtr<USoundClass> MusicSoundClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TObjectPtr<USoundClass> SFXSoundClass;
 
 	public:	
 		// Called every frame

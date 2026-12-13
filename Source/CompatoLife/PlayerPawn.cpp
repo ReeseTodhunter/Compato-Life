@@ -5,6 +5,7 @@
 
 #include "MinigameSubsystem.h"
 #include "LevelManager.h"
+#include "SettingsSubsystem.h"
 
 #include "ShopWidget.h"
 #include "ShopItemWidget.h"
@@ -56,6 +57,10 @@ void APlayerPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	//Initialize audio settings
+	if (USettingsSubsystem* Settings = GetGameInstance()->GetSubsystem<USettingsSubsystem>())
+		Settings->InitializeAudio(VolumeMix, MasterSoundClass, MusicSoundClass, SFXSoundClass);
+
 	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 

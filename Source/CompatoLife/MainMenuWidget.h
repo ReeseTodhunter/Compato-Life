@@ -10,6 +10,7 @@
 class USaveMenu;
 class UButton;
 class UBorder;
+class UOptionsMenu;
 class ULevelManager;
 
 UCLASS()
@@ -60,6 +61,12 @@ class COMPATOLIFE_API UMainMenuWidget : public UUserWidget
 
 		UPROPERTY(meta = (BindWidget))
 		UBorder* MainMenuBorder;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Menu")
+		TSubclassOf<UOptionsMenu> OptionsMenuClass;
+
+		UPROPERTY()
+		APlayerController* PC;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Menu")
 		FName GameplayLevelName;

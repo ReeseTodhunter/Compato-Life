@@ -138,6 +138,24 @@ struct FSavedItemStack
 	int32 Quantity = 0;
 };
 
+USTRUCT()
+struct FSavedSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	float MasterVolume = 1.0f;
+
+	UPROPERTY(SaveGame)
+	float MusicVolume = 1.0f;
+
+	UPROPERTY(SaveGame)
+	float SFXVolume = 1.0f;
+
+	UPROPERTY(SaveGame)
+	bool TextAnimated = true;
+};
+
 UCLASS()
 class COMPATOLIFE_API UCompatoSaveGame : public USaveGame
 {
@@ -184,5 +202,8 @@ class COMPATOLIFE_API UCompatoSaveGame : public USaveGame
 
 		UPROPERTY(SaveGame)
 		int32 SaveVersion = 1;
+
+		UPROPERTY(SaveGame)
+		FSavedSettings SavedSettings;
 
 };
