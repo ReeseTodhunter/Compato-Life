@@ -120,6 +120,9 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		UFUNCTION()
 		void RegisterGameplayActor(AActor* Actor);
 
+		UFUNCTION()
+		void ReturnToMainMenu();
+
 	private:
 
 		UFUNCTION()

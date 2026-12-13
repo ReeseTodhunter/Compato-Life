@@ -328,6 +328,16 @@ bool ULevelManager::LoadGame(int32 SlotIndex)
     return true;
 }
 
+void ULevelManager::ReturnToMainMenu()
+{
+    IsGameplayStarted = false;
+    CurrentSave = nullptr;
+
+    UGameplayStatics::SetGamePaused(GetWorld(), false);
+
+    UGameplayStatics::OpenLevel(GetWorld(),FName(*UGameplayStatics::GetCurrentLevelName(this)));
+}
+
 void ULevelManager::StartNewGame()
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);

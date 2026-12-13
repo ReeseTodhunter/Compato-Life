@@ -34,6 +34,9 @@ protected:
 	TObjectPtr<UButton> LoadButton;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> MainMenuButton;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> QuitButton;
 
 	UPROPERTY(EditDefaultsOnly, Category = "PauseMenu|References")
@@ -60,6 +63,9 @@ protected:
 
 	UFUNCTION()
 	void OnQuitClicked();
+
+	UFUNCTION()
+	void OnMainMenuClicked();
 
 	void OpenSaveMenu(ESaveMenuMode Mode);
 };

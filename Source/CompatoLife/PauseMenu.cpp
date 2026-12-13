@@ -5,6 +5,7 @@
 
 #include "SaveMenu.h"
 #include "PlayerPawn.h"
+#include "LevelManager.h"
 
 #include "Components/Button.h"
 #include "Kismet/GameplayStatics.h"
@@ -27,6 +28,8 @@ void UPauseMenu::NativeConstruct()
 	if (UGameplayStatics::DoesSaveGameExist("CompatoSlot_1", 0))
 		LoadButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnLoadClicked);
 	
+	MainMenuButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnMainMenuClicked);
+
 	QuitButton->OnClicked.AddUniqueDynamic(this, &UPauseMenu::OnQuitClicked);
 
 	PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -66,6 +69,16 @@ void UPauseMenu::OnSaveClicked()
 void UPauseMenu::OnLoadClicked()
 {
 	OpenSaveMenu(ESaveMenuMode::Load);
+}
+
+void UPauseMenu::OnMainMenuClicked()
+{
+	ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+	if (!IsValid(LM))
+		return;
+
+	LM->ReturnToMainMenu();
 }
 
 void UPauseMenu::OpenSaveMenu(ESaveMenuMode Mode)
