@@ -47,6 +47,7 @@ enum class EBlockStatus : uint8
 	Buy,
 	Rent,
 	Needy,
+	Empty,
 	None
 };
 

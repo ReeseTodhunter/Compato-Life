@@ -1054,7 +1054,7 @@ void ABlock::DestroyFX(UNiagaraComponent* Effect)
 void ABlock::ResetBlock()
 {
 	Pato = nullptr;
-	CurrentBlockStatus = EBlockStatus::None;
+	CurrentBlockStatus = EBlockStatus::Empty;
 	ActiveMinigame = EMinigameType::None;
 	if(BlockStatusActive)
 		ToggleBlockStatus();
