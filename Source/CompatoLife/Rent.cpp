@@ -56,10 +56,9 @@ void URent::DisplayRent()
 	ParentBlock->ToggleBlockStatus();
 }
 
-float URent::GetCurrentRent()
+float URent::GetCurrentRent(bool ReturnBaseRent)
 {
-	if (!IsValid(ParentBlock))
-		ParentBlock = Cast<ABlock>(GetOwner());
+	ParentBlock = Cast<ABlock>(GetOwner());
 
 	if (!IsValid(ParentBlock) || !IsValid(ParentBlock->GetPato()))
 		return 0.0f;
@@ -68,8 +67,11 @@ float URent::GetCurrentRent()
 	Happiness = Pato->GetPatoNeeds()->GetHappiness();
 	
 	RentTimer = DefaultRentTimer;
-	
-	return (BaseRent * (Happiness / 100.0f));
+
+	if (ReturnBaseRent)
+		return BaseRent;
+	else
+		return (BaseRent * (Happiness / 100.0f));
 }
 
 void URent::SetRentTimer(float Timer)
@@ -79,5 +81,5 @@ void URent::SetRentTimer(float Timer)
 
 void URent::SetRent(float RoomScore)
 {
-	BaseRent += BaseRent * (RoomScore / 100.0f);
+	BaseRent = DefaultBaseRent * (1.0f + RoomScore / 100.0f);
 }

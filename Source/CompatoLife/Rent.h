@@ -26,7 +26,7 @@ public:
 	void DisplayRent();
 
 	UFUNCTION()
-	float GetCurrentRent();
+	float GetCurrentRent(bool ReturnBaseRent = false);
 
 	UFUNCTION()
 	float GetRentTimer() { return RentTimer; };
@@ -47,6 +47,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Base Rent")
 	int32 BaseRent = 100;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Base Rent")
+	int32 DefaultBaseRent = 100;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Pato Happiness")
 	float CurrentRent;

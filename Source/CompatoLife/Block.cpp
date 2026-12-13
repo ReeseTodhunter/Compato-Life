@@ -896,6 +896,14 @@ void ABlock::AddFurniture(UFurnitureData* Data, bool ReturnItem)
 		
 		RentComponent->SetRent(RoomScore);
 
+		if (IsValid(PC))
+		{
+			if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
+			{
+				PlayerPawn->UpdateBaseRentWidget(this);
+			}
+		}
+
 		if(IsValid(Pato))
 			Pato->UpdatePatoNeeds(FurnitureType);
 		

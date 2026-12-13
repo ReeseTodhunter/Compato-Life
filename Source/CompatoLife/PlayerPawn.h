@@ -22,6 +22,7 @@ class APato;
 class AGeneratorButton;
 class UPauseMenu;
 class UInventoryPanel;
+class UBaseRentWidget;
 class UUserWidget;
 
 UENUM(BlueprintType)
@@ -69,7 +70,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		void OpenShop(AActor* ShopActor);
 
 		UFUNCTION(BlueprintCallable, Category = "Pawn|BlockSelection")
-		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset = FVector::ZeroVector);
+		void ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset = FVector::ZeroVector, ABlock* Block = nullptr);
 
 		UFUNCTION()
 		AActor* LineTraceActor();
@@ -95,7 +96,11 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void SetPlayerState(EPlayerState State);
 
-		
+		UFUNCTION()
+		void UpdateBaseRentWidget(ABlock* Block);
+
+		UFUNCTION()
+		void EndBlockSelected();
 
 	protected:
 		// Called when the game starts or when spawned
@@ -185,6 +190,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		TSubclassOf<UPauseMenu> PauseMenuClass;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
+		TSubclassOf<UBaseRentWidget> BaseRentWidgetClass;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
 		TSubclassOf<ABlock> BlockClass;
 
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
@@ -201,6 +209,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		UPauseMenu* PauseMenu;
+
+		UPROPERTY()
+		UBaseRentWidget* BaseRentWidget;
 
 		UPROPERTY()
 		TMap<TObjectPtr<UUserWidget>, ESlateVisibility> GameplayUIStates;
@@ -225,6 +236,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		UInventoryPanel* InventoryPanelRef;
+
+		UPROPERTY()
+		ABlock* SelectedBlock;
 
 	public:	
 		// Called every frame

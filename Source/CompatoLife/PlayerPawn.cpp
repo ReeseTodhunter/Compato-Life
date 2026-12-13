@@ -10,6 +10,7 @@
 #include "ShopItemWidget.h"
 #include "PauseMenu.h"
 #include "InventoryPanel.h"
+#include "BaseRentWidget.h"
 
 #include "Block.h"
 #include "Furniture.h"
@@ -18,6 +19,7 @@
 #include "GeneratorButton.h"
 #include "BreakerMinigame.h"
 #include "TrashMinigame.h"
+#include "Rent.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Blueprint/UserWidget.h"
@@ -75,6 +77,10 @@ void APlayerPawn::BeginPlay()
 	ShopWidget->AddToViewport();
 	ShopWidget->SetVisibility(ESlateVisibility::Hidden);
 
+	BaseRentWidget = CreateWidget<UBaseRentWidget>(PC, BaseRentWidgetClass);
+	BaseRentWidget->AddToViewport();
+	BaseRentWidget->SetVisibility(ESlateVisibility::Hidden);
+
 	if (!IsValid(InventoryPanelRef))
 	{
 		TArray<UUserWidget*> FoundWidgets;
@@ -116,15 +122,24 @@ void APlayerPawn::Tick(float DeltaTime)
 	if (IsBlockSelected)
 	{
 		if (ABlock* PrevBlock = Cast<ABlock>(PrevActor))
+		{
 			PrevBlock->EndHover();
+
+			if (IsValid(PrevBlock->GetPato()))
+			{
+				if (PrevBlock->GetPato()->GetPatoState() == EPatoState::SELECTED)
+				{
+					if (IsValid(BaseRentWidget))
+						BaseRentWidget->SetVisibility(ESlateVisibility::Hidden);
+				}
+			}
+		}
 	}
 
 	if(MG->GetIsMinigameZoomedIn())
 	{
-		IsBlockSelected = false;
-
-		if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
-			InventoryPanelRef->ToggleInventory(false);
+		if (IsBlockSelected)
+			EndBlockSelected();
 	}
 }
 
@@ -294,10 +309,8 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 
 	PanSpeed = NewPanSpeed;
 
-	IsBlockSelected = false;
-
-	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
-		InventoryPanelRef->ToggleInventory(false);
+	if (IsBlockSelected)
+		EndBlockSelected();
 }
 
 void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
@@ -318,10 +331,8 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 
 	SetActorLocation(NewLocation);
 
-	IsBlockSelected = false;
-
-	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
-		InventoryPanelRef->ToggleInventory(false);
+	if (IsBlockSelected)
+		EndBlockSelected();
 }
 
 void APlayerPawn::DragCamera()
@@ -348,13 +359,11 @@ void APlayerPawn::DragCamera()
 
 	SetActorLocation(NewLocation);
 
-	IsBlockSelected = false;
-
-	if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
-		InventoryPanelRef->ToggleInventory(false);
+	if (IsBlockSelected)
+		EndBlockSelected();
 }
 
-void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
+void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset, ABlock* Block)
 {
 	//UE_LOG(LogTemp, Error, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
 
@@ -375,10 +384,8 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 		if (IsBlockSelected) // Is block is already selected go back to old world pos
 		{
 			SetActorLocation(OldWorldPos);
-			IsBlockSelected = false;
-
-			if (IsValid(InventoryPanelRef))
-				InventoryPanelRef->ToggleInventory(false);
+	
+			EndBlockSelected();
 
 			return;
 		}
@@ -397,7 +404,13 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 	SetActorLocation(NewLocation);
 
 	IsBlockSelected = true;
+	SelectedBlock = Block;
 
+	if (IsValid(BaseRentWidget) && IsValid(Block))
+	{
+		BaseRentWidget->SetVisibility(ESlateVisibility::Visible);
+		UpdateBaseRentWidget(Block);
+	}
 
 	if (IsValid(InventoryPanelRef))
 		InventoryPanelRef->OnFurnitureTabButtonClicked();
@@ -406,12 +419,41 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 	MovementSpeed = MinMaxMovementSpeed.X;
 }
 
+void APlayerPawn::EndBlockSelected()
+{
+	SelectedBlock = nullptr;
+
+	IsBlockSelected = false;
+
+	if (IsValid(BaseRentWidget))
+		BaseRentWidget->SetVisibility(ESlateVisibility::Hidden);
+
+	if (IsValid(InventoryPanelRef))
+		InventoryPanelRef->ToggleInventory(false);
+}
+
+void APlayerPawn::UpdateBaseRentWidget(ABlock* Block)
+{
+	if (!IsValid(BaseRentWidget) || !IsValid(Block))
+		return;
+
+	if (SelectedBlock != Block || !IsBlockSelected)
+		return;
+
+	if (!IsValid(Block->GetPato()))
+		return;
+
+	if (BaseRentWidget->GetVisibility() != ESlateVisibility::Visible)
+		return;
+
+	BaseRentWidget->UpdateText(FText::AsNumber(FMath::RoundToInt(Block->GetRentComponent()->GetCurrentRent(true))));
+}
+
 void APlayerPawn::SetIsBlockSelected(bool Selected)
 {
 	if (!Selected)
 	{
-		if (IsValid(InventoryPanelRef) && InventoryPanelRef->GetIsInventoryOpen())
-			InventoryPanelRef->ToggleInventory(false);
+			EndBlockSelected();
 	}
 
 	IsBlockSelected = Selected;
