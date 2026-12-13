@@ -12,6 +12,9 @@ class UWrapBox;
 class UBorder;
 class ULevelManager;
 class UInputAction;
+class UBorder;
+class UTextBlock;
+class UWrapBox;
 
 UCLASS()
 class COMPATOLIFE_API UInventoryPanel : public UUserWidget
@@ -37,6 +40,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	void RefreshInventory();
+
+	UFUNCTION()
+	void ClearAllWrapBoxes();
 
 	UFUNCTION()
 	void OnEscapeClicked();
@@ -67,7 +73,58 @@ protected:
 	UBorder* InventoryPanelBorder;
 
 	UPROPERTY(meta = (BindWidget))
-	UWrapBox* InventoryWrapBox;
+	UBorder* WrapBox1;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* WrapBox2;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* WrapBox3;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* WrapBox4;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* WrapBox5;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* WrapBox6;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox1Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox2Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox3Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox4Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox5Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WrapBox6Text;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox1;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox2;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox3;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox4;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox5;
+
+	UPROPERTY(meta = (BindWidget))
+	UWrapBox* InventoryWrapBox6;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Inventory|Widget")
 	TSubclassOf<UUserWidget> InventoryItemWidgetClass;

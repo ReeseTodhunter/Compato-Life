@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
 #include "Components/Button.h"
+#include "Components/TextBlock.h"
 #include "Components/Border.h"
 #include "Components/WrapBox.h"
 
@@ -71,6 +72,31 @@ void UInventoryPanel::OnFurnitureTabButtonClicked()
 {
     ToggleInventory(true);
     IsFurnitureTabOpen = true;
+
+    WrapBox1->SetVisibility(ESlateVisibility::Visible);
+    WrapBox1->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("9EB9F3")))); // Light Blue
+    WrapBox1Text->SetText(FText::FromString(TEXT("Beds")));
+
+    WrapBox2->SetVisibility(ESlateVisibility::Visible);
+    WrapBox2->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("66C5CC")))); // Blue
+    WrapBox2Text->SetText(FText::FromString(TEXT("Chair")));
+
+    WrapBox3->SetVisibility(ESlateVisibility::Visible);
+    WrapBox3->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("F6CF71")))); // Yellow
+    WrapBox3Text->SetText(FText::FromString(TEXT("Drawers")));
+
+    WrapBox4->SetVisibility(ESlateVisibility::Visible);
+    WrapBox4->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("DCB0F2")))); // Purple
+    WrapBox4Text->SetText(FText::FromString(TEXT("TV")));
+
+    WrapBox5->SetVisibility(ESlateVisibility::Visible);
+    WrapBox5->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("FE88B1")))); // Pink
+    WrapBox5Text->SetText(FText::FromString(TEXT("Mirror")));
+
+    WrapBox6->SetVisibility(ESlateVisibility::Visible);
+    WrapBox6->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("87C55F")))); // Green
+    WrapBox6Text->SetText(FText::FromString(TEXT("Wallpaper")));
+
     RefreshInventory();
 }
 
@@ -78,12 +104,22 @@ void UInventoryPanel::OnFoodTabButtonClicked()
 {
     ToggleInventory(true);
     IsFurnitureTabOpen = false;
+
+    WrapBox1->SetVisibility(ESlateVisibility::Visible);
+    WrapBox1->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("F89C74")))); // Orange
+
+    WrapBox2->SetVisibility(ESlateVisibility::Collapsed);
+    WrapBox3->SetVisibility(ESlateVisibility::Collapsed);
+    WrapBox4->SetVisibility(ESlateVisibility::Collapsed);
+    WrapBox5->SetVisibility(ESlateVisibility::Collapsed);
+    WrapBox6->SetVisibility(ESlateVisibility::Collapsed);
+
     RefreshInventory();
 }
 
 void UInventoryPanel::RefreshInventory()
 {
-    InventoryWrapBox->ClearChildren();
+    ClearAllWrapBoxes();
     LastItemCount = 0;
 
     for (FInventoryItem& Item : LM->InventoryRef->Items)
@@ -117,7 +153,56 @@ void UInventoryPanel::RefreshInventory()
             StackCountProperty->SetPropertyValue_InContainer(ItemWidget, Item.Quantity);
         }
 
-        InventoryWrapBox->AddChildToWrapBox(ItemWidget);
+        if (!IsFurnitureTabOpen)
+        {
+            InventoryWrapBox1->AddChildToWrapBox(ItemWidget);
+        }
+        else
+        {
+            UFurnitureData* ItemFurnitureData = ItemDef->FurnitureData;
+
+            if (!IsValid(ItemFurnitureData))
+                return;
+
+            switch (ItemFurnitureData->FurnitureType)
+            {
+                case EFurnitureType::Bed:
+                {
+                    InventoryWrapBox1->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+
+                case EFurnitureType::Chair:
+                {
+                    InventoryWrapBox2->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+
+                case EFurnitureType::TVSet:
+                {
+                    InventoryWrapBox3->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+
+                case EFurnitureType::TV:
+                {
+                    InventoryWrapBox4->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+
+                case EFurnitureType::Mirror:
+                {
+                    InventoryWrapBox5->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+
+                case EFurnitureType::Wallpaper:
+                {
+                    InventoryWrapBox6->AddChildToWrapBox(ItemWidget);
+                    break;
+                }
+            }
+        }
 
         LastItemCount += Item.Quantity;
     }
@@ -129,4 +214,14 @@ void UInventoryPanel::ToggleInventory(bool Open)
         //FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
         InventoryPanelBorder->SetVisibility(Open ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
         IsInventoryOpen = Open;
+}
+
+void UInventoryPanel::ClearAllWrapBoxes()
+{
+    InventoryWrapBox1->ClearChildren();
+    InventoryWrapBox2->ClearChildren();
+    InventoryWrapBox3->ClearChildren();
+    InventoryWrapBox4->ClearChildren();
+    InventoryWrapBox5->ClearChildren();
+    InventoryWrapBox6->ClearChildren();
 }

@@ -34,7 +34,7 @@ class COMPATOLIFE_API UPerformativeText : public UTextBlock
         float MovementAmount = 1.5f;
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text | Juice", meta = (ClampMin = "0.0"))
-        float MovementSpeed = 3.0f;
+        float MovementSpeed = 0.75f;
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text | Juice")
         float LetterOffset = 0.5f;
