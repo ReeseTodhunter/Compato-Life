@@ -24,6 +24,7 @@ void UPatoInfoWidget::NativeConstruct()
     PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
     CloseButton->OnClicked.AddDynamic(this, &UPatoInfoWidget::OnCloseButtonClicked);
+    EvictButton->OnClicked.AddDynamic(this, &UPatoInfoWidget::OnEvictButtonClicked);
 }
 
 void UPatoInfoWidget::SetWidgetVisibility(bool Visible)
@@ -73,7 +74,10 @@ void UPatoInfoWidget::UpdateAllBars()
 
 void UPatoInfoWidget::OnCloseButtonClicked()
 {
-    SelectedPato->SetPatoState(EPatoState::IDLE);
+    if (IsValid(SelectedPato) && SelectedPato->GetPatoState() == EPatoState::SELECTED)
+    {
+        SelectedPato->SetPatoState(EPatoState::IDLE);
+    }
 	SelectedPato->GetInventoryPanelRef()->ToggleInventory(false);
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
@@ -84,6 +88,11 @@ void UPatoInfoWidget::OnCloseButtonClicked()
     Cast<APlayerPawn>(PC->GetPawn())->SetIsBlockSelected(false);
 
     RemoveFromParent();
+}
+
+void UPatoInfoWidget::OnEvictButtonClicked()
+{
+    SelectedPato->SetPatoState(EPatoState::LEAVING);
 }
 
 void UPatoInfoWidget::UpdateCircularBar(UImage* Indicator, float CurrentValue)

@@ -39,6 +39,9 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		void OnCloseButtonClicked();
 
 		UFUNCTION()
+		void OnEvictButtonClicked();
+
+		UFUNCTION()
 		void UpdateCircularBar(UImage* Indicator, float CurrentValue);
 
 	protected:
@@ -51,6 +54,9 @@ class COMPATOLIFE_API UPatoInfoWidget : public UUserWidget
 		
 		UPROPERTY(meta = (BindWidget))
 		UButton* CloseButton;
+
+		UPROPERTY(meta = (BindWidget))
+		UButton* EvictButton;
 
 		UPROPERTY(meta = (BindWidget))
 		UBorder* PatoInfoBorder;

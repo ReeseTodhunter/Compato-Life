@@ -1108,7 +1108,7 @@ void APato::EndInteraction()
 
 void APato::SelectPato()
 {
-	if(CurrentState != EPatoState::IDLE)
+	if(CurrentState != EPatoState::IDLE && CurrentState != EPatoState::LEAVING)
 		return;
 
 	CurrentState = EPatoState::SELECTED;
@@ -1814,8 +1814,8 @@ void APato::PatoLeaves(float DeltaTime)
 	if (CurrentWaypoint == Door)
 	{
 		PatoManager->RemoveFromPatoList(this);
-		Destroy();
 		Home->ResetBlock();
+		Destroy();
 	}
 }
 
