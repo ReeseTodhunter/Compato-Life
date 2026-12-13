@@ -26,7 +26,7 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		FName ItemName;
 
 		UFUNCTION(BlueprintPure, Category = "Item")
-		bool IsConsumable() const {	return ItemType == EItemType::Food;	}
+		bool IsFood() const {	return ItemType == EItemType::Food;	}
 		
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Furniture", EditConditionHides))
 		TObjectPtr<UFurnitureData> FurnitureData = nullptr;
@@ -40,7 +40,7 @@ class COMPATOLIFE_API UItemDefinition : public UPrimaryDataAsset
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		EItemType ItemType;
 
-		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item", meta = (EditCondition = "ItemType == EItemType::Food", EditConditionHides))
+		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")
 		int32 MaxStackSize = 64;
 
 		UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item")

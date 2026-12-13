@@ -3,6 +3,7 @@
 #include "Block.h"
 
 #include "PlayerPawn.h"
+#include "Inventory.h"
 #include "Pato.h"
 #include "GridManager.h"
 #include "WaypointComponent.h"
@@ -840,7 +841,7 @@ void ABlock::EndHover()
 	BlockMesh->SetOverlayMaterial(nullptr);
 }
 
-void ABlock::AddFurniture(UFurnitureData* Data)
+void ABlock::AddFurniture(UFurnitureData* Data, bool ReturnItem)
 {
 	if (!IsValid(Data))
 	{
@@ -880,8 +881,16 @@ void ABlock::AddFurniture(UFurnitureData* Data)
 
 		//Remove the old furniture's score from the room score
 		RoomScore -= Furniture[i]->GetFurnitureScore();
+		
 		//Update the Room Furniture
+		UFurnitureData* OldData = Furniture[i]->GetFurnitureData();
 		Furniture[i]->SetFurniture(Data);
+		if (ReturnItem && IsValid(OldData) &&IsValid(LM) && IsValid(LM->InventoryRef) && Furniture[i]->GetFurnitureData() == Data)
+		{
+			LM->InventoryRef->RemoveFromInventory(Data->InventoryItem);
+			LM->InventoryRef->AddToInventory(OldData->InventoryItem, 1);
+		}
+
 		//Add the new furniture's score to the room score
 		RoomScore += Data->GetFurnitureScore();
 		

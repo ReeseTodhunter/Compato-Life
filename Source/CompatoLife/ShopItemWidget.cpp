@@ -39,12 +39,6 @@ void UShopItemWidget::OnItemButtonClicked()
 
     if (CurrentCash - ItemPrice >= 0)
     {
-        if (!Item->IsConsumable())
-        {
-            ShopWidgetRef->RemoveFurnitureItem(Item);
-            ShopWidgetRef->OnFurnitureTabButtonClicked();
-        }
-
         LM->InventoryRef->AddToInventory(Item, 1);
         LM->RemoveCash(ItemPrice);
     }

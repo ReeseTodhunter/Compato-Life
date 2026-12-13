@@ -106,7 +106,7 @@ void ULevelManager::FinishGameplayStart()
 
             FInventoryItem Item;
             Item.ItemDefinition = Definition;
-            Item.IsConsumable = Definition->IsConsumable();
+            Item.IsFood = Definition->IsFood();
             Item.Quantity = Stack.Quantity;
             InventoryRef->Items.Add(Item);
         }

@@ -168,7 +168,7 @@ public:
 	void EndHover();
 
 	UFUNCTION(BlueprintCallable, Category = "Block|Furniture")
-	void AddFurniture(UFurnitureData* Data);
+	void AddFurniture(UFurnitureData* Data, bool ReturnItem = false);
 
 	UFUNCTION()
 	void CollectRent(float RentAmt);

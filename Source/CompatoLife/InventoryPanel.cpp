@@ -49,7 +49,7 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         if (!Item.ItemDefinition)
             continue;
 
-        if (Item.ItemDefinition->IsConsumable() != IsFurnitureTabOpen)
+        if (Item.ItemDefinition->IsFood() != IsFurnitureTabOpen)
             CurrentItemCount += Item.Quantity;
     }
 
@@ -93,7 +93,7 @@ void UInventoryPanel::RefreshInventory()
         if (!ItemDef)
             continue;
 
-        if (ItemDef->IsConsumable() == IsFurnitureTabOpen)
+        if (ItemDef->IsFood() == IsFurnitureTabOpen)
             continue;
 
         UUserWidget* ItemWidget = CreateWidget<UUserWidget>(this, InventoryItemWidgetClass);
@@ -108,6 +108,9 @@ void UInventoryPanel::RefreshInventory()
         if (IconProperty)
             IconProperty->SetObjectPropertyValue_InContainer(ItemWidget, ItemDef->ItemTexture);
 
+        FObjectPropertyBase* InventoryPanelRef = CastField<FObjectPropertyBase>(ItemWidget->GetClass()->FindPropertyByName(TEXT("InventoryPanelRef")));
+
+		InventoryPanelRef->SetObjectPropertyValue_InContainer(ItemWidget, this);
 
         if (FIntProperty* StackCountProperty = FindFProperty<FIntProperty>(ItemWidget->GetClass(), TEXT("StackCount")))
         {

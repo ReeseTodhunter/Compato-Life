@@ -35,7 +35,7 @@ public:
 	UFUNCTION()
 	void ToggleInventory(bool Open);
 
-	UFUNCTION()
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	void RefreshInventory();
 
 	UFUNCTION()

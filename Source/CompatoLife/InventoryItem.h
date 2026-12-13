@@ -13,7 +13,7 @@ struct FInventoryItem
 	TObjectPtr<UItemDefinition> ItemDefinition = nullptr;
 
 	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
-	bool IsConsumable = false;
+	bool IsFood = false;
 
 	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
 	int32 Quantity = 0;

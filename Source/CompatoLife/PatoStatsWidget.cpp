@@ -29,10 +29,8 @@ FLinearColor UPatoStatsWidget::StatColor(int32 StatValue)
 {
     if (StatValue == 10)
         return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("66C5CC"))); // Blue
-
     else if (StatValue >= 7)
         return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("87C55F"))); // Green
-
 	else if (StatValue >= 4)
         return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("F6CF71"))); // Yellow
 	else if (StatValue >= 1)

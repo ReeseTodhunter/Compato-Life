@@ -356,7 +356,7 @@ void APlayerPawn::DragCamera()
 
 void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVector DefaultOffset)
 {
-	UE_LOG(LogTemp, Error, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
+	//UE_LOG(LogTemp, Error, TEXT("IsBlockSelected: %s"), IsBlockSelected ? TEXT("true") : TEXT("false"));
 
 	if (!IsValid(InventoryPanelRef))
 	{

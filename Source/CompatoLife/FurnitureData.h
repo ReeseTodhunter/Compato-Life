@@ -7,9 +7,9 @@
 #include "Engine/DataAsset.h"
 #include "FurnitureData.generated.h"
 
-/**
- * 
- */
+//Forward Declarations
+class UItemDefinition;
+
 UCLASS()
 class COMPATOLIFE_API UFurnitureData : public UPrimaryDataAsset
 {
@@ -65,4 +65,7 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture")
 	int32 FurnitureScore = 0.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Furniture|Inventory Item")
+	TObjectPtr<UItemDefinition> InventoryItem = nullptr;
 };
