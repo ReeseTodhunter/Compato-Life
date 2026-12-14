@@ -336,6 +336,8 @@ void APato::Tick(float DeltaTime)
 			{
 			}
 
+			Cast<APlayerPawn>(PlayerController->GetPawn())->EndBlockSelected();
+
 			break;
 		}
 
