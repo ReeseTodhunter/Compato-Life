@@ -5,8 +5,6 @@
 
 #include "Block.h"
 #include "PatoManager.h"
-#include "Pato.h"
-#include "PlayerPawn.h"
 
 #include "CompatoSaveGame.h"
 #include "MinigameSubsystem.h"
@@ -159,26 +157,6 @@ FVector AGridManager::GetInteractionPlane() const
 
 void AGridManager::OnLeftClickStarted()
 {
-	if (!IsValid(PC))
-		return;
-
-	APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn());
-	if (IsValid(PlayerPawn))
-	{
-		if (PlayerPawn->GetIsPatoSelected())
-			return;
-
-		if (!IsBuildMode)
-		{
-			AActor* HitActor = PlayerPawn->LineTraceActor();
-			ABlock* HitBlock = PlayerPawn->GetBlockFromActor(HitActor);
-
-			//A Pato in the queue can overlap a buyable block
-			if (Cast<APato>(HitActor) || (IsValid(HitBlock) && HitBlock->GetIsOwned()))
-				return;
-		}
-	}
-
 	FVector Intersection;
 
 	if (!GetMousePlaneIntersection(GetInteractionPlane(), Intersection))

@@ -71,8 +71,6 @@ void APlayerPawn::BeginPlay()
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(this->InputComponent))
 	{
 		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APlayerPawn::OnLeftClick);
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APlayerPawn::OnLeftClickCompleted);
-		EIC->BindAction(IA_LeftClick, ETriggerEvent::Canceled, this, &APlayerPawn::OnLeftClickCanceled);
 		EIC->BindAction(IA_RightClick, ETriggerEvent::Started, this, &APlayerPawn::OnRightClickStarted);
 		EIC->BindAction(IA_RightClick, ETriggerEvent::Completed, this, &APlayerPawn::OnRightClickCompleted);
 		EIC->BindAction(IA_ScrollWheel, ETriggerEvent::Triggered, this, &APlayerPawn::OnScrollWheelTriggered);
@@ -239,121 +237,43 @@ void APlayerPawn::OnHover()
 	PrevActor = HitActor;
 }
 
-ABlock* APlayerPawn::GetBlockFromActor(AActor* HitActor) const
-{
-	if (AFurniture* HitFurniture = Cast<AFurniture>(HitActor))
-		return HitFurniture->GetHomeBlock();
-
-	if (APato* HitPato = Cast<APato>(HitActor))
-		return HitPato->GetCurrentBlock();
-
-	return Cast<ABlock>(HitActor);
-}
-
 void APlayerPawn::OnLeftClick()
 {
-	OnLeftClickCanceled();
 	if (PlayerPawnState == EPlayerState::LOCKED)
 		return;
 
 	AActor* HitActor = LineTraceActor();
+
 	if (!IsValid(HitActor))
 		return;
 
-	if (AGeneratorButton* GeneratorButton = Cast<AGeneratorButton>(HitActor))
-	{
-		if (AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(GeneratorButton->GetAttachParentActor()))
-			Generator->OnLeftClickGeneratorButton();
-		return;
-	}
-
-	if (MG->GetIsMinigameZoomedIn())
-		return;
-	
-	if (ShopActorClass && HitActor->IsA(ShopActorClass))
-	{
+	if (HitActor->IsA(ShopActorClass))
 		OpenShop(HitActor);
-		return;
-	}
 
-	ABlock* HitBlock = GetBlockFromActor(HitActor);
-	if (IsValid(HitBlock) && !HitBlock->GetIsOwned())
-		return;
+	if (HitActor->IsA(BlockClass))
+		Cast<ABlock>(HitActor)->OnLeftClick();
 
-	PressedActor = HitActor;
-	SelectedBlockOnPress = SelectedBlock;
-	if (APato* HitPato = Cast<APato>(HitActor))
-		HitPato->StartDragging();
-}
-
-void APlayerPawn::OnLeftClickCompleted()
-{
-	if (PlayerPawnState == EPlayerState::LOCKED || MG->GetIsMinigameZoomedIn())
+	if (HitActor->IsA(FurnitureClass))
 	{
-		OnLeftClickCanceled();
-		return;
-	}
+		AFurniture* Furniture = Cast<AFurniture>(HitActor);
 
-
-	if (!IsValid(PressedActor))
-	{
-		PressedActor = nullptr;
-		SelectedBlockOnPress = nullptr;
-		return;
-	}
-
-	APato* HitPato = Cast<APato>(PressedActor);
-
-	if (IsValid(HitPato))
-	{
-		HitPato->StopDragging();
-
-		if (HitPato->GetPatoState() == EPatoState::DRAGGING)
+		if (IsValid(Furniture))
 		{
-			PressedActor = nullptr;
-			SelectedBlockOnPress = nullptr;
-
-			return;
+			Furniture->GetHomeBlock()->OnLeftClick();
 		}
 	}
 
-	ABlock* HitBlock = GetBlockFromActor(PressedActor);
+	if (APato* HitPato = Cast<APato>(HitActor))
+		if (IsValid(HitPato->GetHomeBlock()))
+			HitPato->GetHomeBlock()->OnLeftClick();
 
-	if (SelectedBlock != SelectedBlockOnPress || !IsValid(HitBlock) || !HitBlock->GetIsOwned())
+	if (HitActor->IsA(GeneratorButtonClass))
 	{
-		PressedActor = nullptr;
-		SelectedBlockOnPress = nullptr;
-		return;
+		AGeneratorButton* Button = Cast<AGeneratorButton>(HitActor);
+		AGeneratorMinigame* Generator = Cast<AGeneratorMinigame>(Button->GetAttachParentActor());
+		
+		Generator->OnLeftClickGeneratorButton();
 	}
-
-	if (!IsBlockSelected || HitBlock != SelectedBlock)
-	{
-		ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
-
-		PressedActor = nullptr;
-		SelectedBlockOnPress = nullptr;
-
-		return;
-	}
-
-	if (IsValid(HitPato))
-		HitPato->SelectPato();
-	else if (HitBlock->GetBlockStatusActive())
-		HitBlock->OnLeftClick();
-	//else
-	//	ToggleSelectedBlock(HitBlock->GetActorLocation(), false, FVector::ZeroVector, HitBlock);
-
-	PressedActor = nullptr;
-	SelectedBlockOnPress = nullptr;
-}
-
-void APlayerPawn::OnLeftClickCanceled()
-{
-	if (APato* HitPato = Cast<APato>(PressedActor))
-		HitPato->CancelDragging();
-
-	PressedActor = nullptr;
-	SelectedBlockOnPress = nullptr;
 }
 
 void APlayerPawn::OnRightClickStarted()
@@ -606,8 +526,6 @@ void APlayerPawn::OpenPauseMenu()
 
 	PauseMenu->AddToViewport(100);
 
-	OnLeftClickCanceled();
-
 	//Disable gameplay input
 	FInputModeUIOnly InputMode;
 
@@ -657,16 +575,5 @@ void APlayerPawn::SetIsPatoSelected(bool Selected)
 {
 	IsPatoSelected = Selected;
 
-	if (IsValid(BaseRentWidget))
-		BaseRentWidget->SetVisibility((!Selected && IsBlockSelected && IsValid(SelectedBlock)) ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
-
-	if (!IsValid(InventoryPanelRef))
-		return;
-
-	if (Selected)
-		InventoryPanelRef->OnFoodTabButtonClicked();
-	else if (!Selected && IsBlockSelected && IsValid(SelectedBlock))
-		InventoryPanelRef->OnFurnitureTabButtonClicked();
-	else
-		InventoryPanelRef->ToggleInventory(false);
+	InventoryPanelRef->ToggleInventory(false);
 }

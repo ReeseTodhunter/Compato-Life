@@ -88,6 +88,12 @@ void APato::BeginPlay()
 
 	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
+	{
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Started, this, &APato::StartDragging);
+		EIC->BindAction(IA_LeftClick, ETriggerEvent::Completed, this, &APato::StopDragging);
+	}
+
 	PatoEye->Setup();
 
 	OriginalScale = GetActorScale();
@@ -136,8 +142,6 @@ void APato::Tick(float DeltaTime)
 		}
 		else
 		{
-			if (CurrentState == EPatoState::NEEDY)
-				ResetPatoNeedyState();
 			AnimationBeforeGrab = nullptr;
 
 			if (PatoMesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
@@ -1104,28 +1108,34 @@ void APato::EndInteraction()
 
 void APato::SelectPato()
 {
-	if (!IsValid(PlayerController) || !IsValid(GetCurrentBlock()))
-		return;
-
-	if (CurrentState == EPatoState::SELECTED || CurrentState == EPatoState::DRAGGING || CurrentState == EPatoState::LEAVING || CurrentState == EPatoState::PAUSED || CurrentState == EPatoState::SPAWNED)
+	if(CurrentState != EPatoState::IDLE && CurrentState != EPatoState::LEAVING)
 		return;
 
 	APlayerPawn* PP = Cast<APlayerPawn>(PlayerController->GetPawn());
-	if (!IsValid(PP) || PP->GetIsPatoSelected() || PP->GetSelectedBlock() != GetCurrentBlock())
+
+	if (PP->GetIsBlockSelected())
+	{
+		PP->SetIsPatoSelected(true);
+		PP->SetIsBlockSelected(false);
+		Cast<APlayerPawn>(PlayerController->GetPawn())->EndBlockSelected();
+	}
+	else
 		return;
 
-	if (!IsValid(PatoInfoWidget) && PatoInfoWidgetClass)
-		PatoInfoWidget = CreateWidget<UPatoInfoWidget>(PlayerController, PatoInfoWidgetClass);
-	if (!IsValid(PatoInfoWidget))
-		return;
-
-	StateBeforeSelection = CurrentState;
 	CurrentState = EPatoState::SELECTED;
 
-	PP->SetIsPatoSelected(true);
-	PatoInfoWidget->AddToViewport();
-	PatoInfoWidget->InitializeWidget(this);
-	PatoInfoWidget->UpdateAllBars();
+	if(!IsValid(PatoInfoWidget))
+		PatoInfoWidget = CreateWidget<UPatoInfoWidget>(PlayerController, PatoInfoWidgetClass);
+
+	if (PatoInfoWidget)
+	{
+		PatoInfoWidget->AddToViewport();
+		PatoInfoWidget->InitializeWidget(this);
+		PatoInfoWidget->UpdateAllBars();
+	}
+	
+	if (IsValid(InventoryPanelRef))
+		InventoryPanelRef->OnFoodTabButtonClicked();
 
 	if (!IsValid(InventoryPanelRef))
 	{
@@ -1136,35 +1146,7 @@ void APato::SelectPato()
 		if (FoundWidgets.Num() > 0)
 			InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
 	}
-}
 
-ABlock* APato::GetCurrentBlock() const
-{
-	if (!IsValid(Home))
-		return nullptr;
-
-	return CurrentBlock;
-}
-
-void APato::EndPatoSelection()
-{
-	if (CurrentState == EPatoState::SELECTED)
-		CurrentState = StateBeforeSelection;
-}
-
-void APato::CancelDragging()
-{
-	PressCheck = false;
-	if (PressedThisPato && CurrentState == EPatoState::DRAGGING)
-	{
-		SetActorTransform(StartDragTransform);
-		SetPatoState(StateBeforePress);
-		if (IsValid(AnimationBeforeGrab))
-			PatoMesh->PlayAnimation(AnimationBeforeGrab, true);
-		else
-			PatoMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-	}
-	PressedThisPato = false;
 }
 
 void APato::StartDragging()
@@ -1237,6 +1219,51 @@ void APato::StartDragging()
 	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
 	//Face the plane towards the camera.
 	DragPlaneNormal = CameraRotation.Vector();
+
+	//===============================================================================
+	/*if (!Dragging)
+	{
+		if (FPlatformTime::Seconds() - PressStartTime < DragHoldSeconds)
+		{
+			return;
+		}
+
+		Dragging = true;
+		StateBeforePress = CurrentState;
+		CurrentState = EPatoState::DRAGGING;
+	}*/
+
+	if (!PlayerController->DeprojectMousePositionToWorld(RayOrigin, RayDirection))
+	{
+		return;
+	}
+
+	const double RayPlaneDot = FVector::DotProduct(RayDirection, DragPlaneNormal);
+
+	if (FMath::IsNearlyZero(RayPlaneDot))
+	{
+		return;
+	}
+
+	const double DistanceAlongRay =	FVector::DotProduct(DragPlanePoint - RayOrigin,	DragPlaneNormal) / RayPlaneDot;
+
+	if (DistanceAlongRay < 0.0)
+	{
+		return;
+	}
+
+	const FVector CursorWorldPosition =
+		RayOrigin + RayDirection * DistanceAlongRay;
+
+	SetActorLocation(CursorWorldPosition + DragOffset, false);
+
+	if (PressedThisPato)
+	{
+		if (CurrentState == EPatoState::NEEDY)
+		{
+			ResetPatoNeedyState();
+		}
+	}
 }
 
 void APato::StopDragging()
@@ -1514,6 +1541,7 @@ void APato::StopDragging()
 	else
 	{
 		PressedThisPato = false;
+		SelectPato();
 	}
 }
 

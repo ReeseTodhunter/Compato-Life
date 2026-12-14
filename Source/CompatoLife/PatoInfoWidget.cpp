@@ -74,18 +74,20 @@ void UPatoInfoWidget::UpdateAllBars()
 
 void UPatoInfoWidget::OnCloseButtonClicked()
 {
-    if (!IsInViewport())
-        return;
-
-    if (IsValid(SelectedPato))
-        SelectedPato->EndPatoSelection();
-
-    if (APlayerPawn* PP = Cast<APlayerPawn>(GetOwningPlayerPawn()))
+    if (IsValid(SelectedPato) && SelectedPato->GetPatoState() == EPatoState::SELECTED)
     {
-        PP->SetActorLocation(OldPos);
-        PP->SetIsPatoSelected(false);
-        PP->SetPlayerState(EPlayerState::UNLOCKED);
+        SelectedPato->SetPatoState(EPatoState::IDLE);
     }
+
+	SelectedPato->GetInventoryPanelRef()->ToggleInventory(false);
+
+    if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
+        PlayerPawn->SetPlayerState(EPlayerState::UNLOCKED);
+
+	PC->GetPawn()->SetActorLocation(OldPos);
+
+    Cast<APlayerPawn>(PC->GetPawn())->SetIsBlockSelected(false);
+    Cast<APlayerPawn>(PC->GetPawn())->SetIsPatoSelected(false);
 
     RemoveFromParent();
 }
