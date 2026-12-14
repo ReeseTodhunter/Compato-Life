@@ -4,6 +4,7 @@
 #include "SaveMenu.h"
 
 #include "LevelManager.h"
+#include "ConfirmationWidget.h"
 
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -87,23 +88,30 @@ void USaveMenu::SelectSlot(int32 SlotIndex)
 
     if (CurrentMode == ESaveMenuMode::Save)
     {
-        // Require confirmation before overwriting
-        if (LM->DoesSlotExist(SlotIndex) && PendingOverwriteSlot != SlotIndex)
+        if (LM->DoesSlotExist(SlotIndex))
         {
             PendingOverwriteSlot = SlotIndex;
 
-            StatusText->SetText(FText::FromString(TEXT("Click twice to overwrite.")));
+            if (!IsValid(ConfirmationWidget) && ConfirmationWidgetClass)
+            {
+                ConfirmationWidget = CreateWidget<UConfirmationWidget>(PC, ConfirmationWidgetClass);
+
+                if (IsValid(ConfirmationWidget))
+                {
+                    ConfirmationWidget->SaveMenuInitialization(this);
+                    ConfirmationWidget->AddToViewport(101);
+
+                    SetVisibility(ESlateVisibility::Collapsed);
+                }
+            }
 
             return;
         }
 
-        PendingOverwriteSlot = 0;
-
         const bool Success = LM->SaveGame(SlotIndex);
-
         StatusText->SetText(FText::FromString(Success ? TEXT("Game saved successfully!") : TEXT("Failed to save game.")));
-
         RefreshSlots();
+
         return;
     }
 
@@ -143,6 +151,8 @@ void USaveMenu::OnBackClicked()
 
     if (IsValid(ParentMenu))
         ParentMenu->SetVisibility(ESlateVisibility::Visible);
+    
+    CancelOverwrite();
 
     RemoveFromParent();
 }
@@ -170,4 +180,37 @@ void USaveMenu::OnSlot4Clicked()
 void USaveMenu::OnSlot5Clicked()
 {
     SelectSlot(5);
+}
+
+void USaveMenu::ConfirmOverwrite()
+{
+    int32 SlotIndex = PendingOverwriteSlot;
+
+    CancelOverwrite();
+
+    if (SlotIndex >= 1 && SlotIndex <= 5)
+    {
+        ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
+
+        if (!IsValid(LM))
+            return;
+
+        const bool Success = LM->SaveGame(SlotIndex);
+        StatusText->SetText(FText::FromString(Success ? TEXT("Game saved successfully!") : TEXT("Failed to save game.")));
+        RefreshSlots();
+
+    }
+}
+
+void USaveMenu::CancelOverwrite()
+{
+    PendingOverwriteSlot = 0;
+
+    if (IsValid(ConfirmationWidget))
+    {
+        ConfirmationWidget->RemoveFromParent();
+        ConfirmationWidget = nullptr;
+    }
+
+    SetVisibility(ESlateVisibility::Visible);
 }

@@ -11,6 +11,7 @@ class UButton;
 class UTextBlock;
 class ABlock;
 class AGridManager;
+class USaveMenu;
 
 UCLASS()
 class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
@@ -31,6 +32,9 @@ class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
 
 		UFUNCTION()
 		void OnYesButtonClicked();
+
+		UFUNCTION()
+		void SaveMenuInitialization(USaveMenu* Parent);
 
 	protected:
 
@@ -60,4 +64,10 @@ class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
 
 		UPROPERTY()
 		int32 IncrementCost = 250;
+
+		UPROPERTY()
+		TObjectPtr<USaveMenu> SaveMenu;
+
+		UPROPERTY()
+		bool IsSaveMenu = false;
 };
