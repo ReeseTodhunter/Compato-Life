@@ -49,6 +49,15 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		void OnLeftClick();
 
 		UFUNCTION()
+		void OnLeftClickCompleted();
+
+		UFUNCTION()
+		void OnLeftClickCanceled();
+
+		UFUNCTION()
+		ABlock* GetBlockFromActor(AActor* HitActor) const;
+
+		UFUNCTION()
 		void OnRightClickStarted();
 
 		UFUNCTION()
@@ -249,6 +258,12 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		ABlock* SelectedBlock = nullptr;
+
+		UPROPERTY()
+		AActor* PressedActor = nullptr;
+
+		UPROPERTY()
+		ABlock* SelectedBlockOnPress = nullptr;
 
 		UPROPERTY()
 		bool IsPatoSelected = false;
