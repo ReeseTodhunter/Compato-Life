@@ -78,6 +78,7 @@ void UPatoInfoWidget::OnCloseButtonClicked()
     {
         SelectedPato->SetPatoState(EPatoState::IDLE);
     }
+
 	SelectedPato->GetInventoryPanelRef()->ToggleInventory(false);
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
