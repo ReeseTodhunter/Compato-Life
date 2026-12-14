@@ -340,8 +340,8 @@ void APlayerPawn::OnLeftClickCompleted()
 		HitPato->SelectPato();
 	else if (HitBlock->GetBlockStatusActive())
 		HitBlock->OnLeftClick();
-	//else
-	//	ToggleSelectedBlock(HitBlock->GetActorLocation(), false, FVector::ZeroVector, HitBlock);
+	else
+		ToggleSelectedBlock(HitBlock->GetActorLocation(), false, FVector::ZeroVector, HitBlock);
 
 	PressedActor = nullptr;
 	SelectedBlockOnPress = nullptr;
