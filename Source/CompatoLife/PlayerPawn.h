@@ -102,6 +102,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void EndBlockSelected();
 
+		UFUNCTION()
+		ABlock* GetSelectedBlock() const { return SelectedBlock; };
+
 
 	protected:
 		// Called when the game starts or when spawned
@@ -239,7 +242,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UInventoryPanel* InventoryPanelRef;
 
 		UPROPERTY()
-		ABlock* SelectedBlock;
+		ABlock* SelectedBlock = nullptr;
 
 		//Audio settings assets
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")

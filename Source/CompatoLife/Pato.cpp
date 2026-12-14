@@ -1113,6 +1113,11 @@ void APato::SelectPato()
 	if(CurrentState != EPatoState::IDLE && CurrentState != EPatoState::LEAVING)
 		return;
 
+	APlayerPawn* PP = Cast<APlayerPawn>(PlayerController->GetPawn());
+
+	if (!PP->GetIsBlockSelected() && Home != PP->GetSelectedBlock())
+		return;
+
 	CurrentState = EPatoState::SELECTED;
 
 	if(!IsValid(PatoInfoWidget))
