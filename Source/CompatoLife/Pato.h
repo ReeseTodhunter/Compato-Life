@@ -199,6 +199,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Selection")
 	void SelectPato();
 
+	UFUNCTION()
+	void EndPatoSelection();
+
+	UFUNCTION()
+	void CancelDragging();
+
+	UFUNCTION()
+	ABlock* GetCurrentBlock() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Pato Variables|Dragging")
 	void StartDragging();
 
@@ -432,6 +441,9 @@ protected:
 
 	UPROPERTY()
 	EPatoState StateBeforePress = EPatoState::IDLE;
+
+	UPROPERTY()
+	EPatoState StateBeforeSelection = EPatoState::IDLE;
 
 	UPROPERTY()
 	TObjectPtr <UAnimSequence> AnimationBeforeGrab = nullptr;

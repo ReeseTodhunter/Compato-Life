@@ -41,10 +41,17 @@ void URent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentT
 
 void URent::DisplayRent()
 {
-	if (ParentBlock->GetBlockStatusActive())
+	if (!IsValid(ParentBlock) || ParentBlock->GetBlockStatusActive())
 		return;
 
 	APato* Pato = ParentBlock->GetPato();
+	if (!IsValid(Pato))
+		return;
+
+	EPatoState PatoState = Pato->GetPatoState();
+	if (PatoState == EPatoState::SELECTED || PatoState == EPatoState::DRAGGING)
+		return;
+
 	Pato->SetPatoState(EPatoState::RENT);
 	
 	ParentBlock->UpdateBlockStatusMesh(EBlockStatus::Rent);
