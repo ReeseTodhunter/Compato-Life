@@ -78,6 +78,7 @@ void UPatoInfoWidget::OnCloseButtonClicked()
     {
         SelectedPato->SetPatoState(EPatoState::IDLE);
     }
+
 	SelectedPato->GetInventoryPanelRef()->ToggleInventory(false);
 
     if (APlayerPawn* PlayerPawn = Cast<APlayerPawn>(PC->GetPawn()))
@@ -86,6 +87,7 @@ void UPatoInfoWidget::OnCloseButtonClicked()
 	PC->GetPawn()->SetActorLocation(OldPos);
 
     Cast<APlayerPawn>(PC->GetPawn())->SetIsBlockSelected(false);
+    Cast<APlayerPawn>(PC->GetPawn())->SetIsPatoSelected(false);
 
     RemoveFromParent();
 }

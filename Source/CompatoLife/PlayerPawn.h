@@ -105,6 +105,12 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		ABlock* GetSelectedBlock() const { return SelectedBlock; };
 
+		UFUNCTION()
+		bool GetIsPatoSelected() const { return IsPatoSelected; };
+
+		UFUNCTION()
+		void SetIsPatoSelected(bool Selected);
+
 
 	protected:
 		// Called when the game starts or when spawned
@@ -243,6 +249,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UPROPERTY()
 		ABlock* SelectedBlock = nullptr;
+
+		UPROPERTY()
+		bool IsPatoSelected = false;
 
 		//Audio settings assets
 		UPROPERTY(EditDefaultsOnly, Category = "Pawn|References")
