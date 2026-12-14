@@ -2,9 +2,12 @@
 
 
 #include "ConfirmationWidget.h"
+
 #include "LevelManager.h"
 #include "Block.h"
 #include "GridManager.h"
+#include "SaveMenu.h"
+
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
 
@@ -29,11 +32,24 @@ void UConfirmationWidget::SpawnConfirmationWidget(int32 Cost, ABlock* BlockRef, 
 
 void UConfirmationWidget::OnNoButtonClicked()
 {
+    if (IsSaveMenu)
+    {
+        IsSaveMenu = false;
+        SaveMenu->CancelOverwrite();
+        return;
+    }
+
     GridManagerRef->RemoveConfirmationWidget();
 }
 
 void UConfirmationWidget::OnYesButtonClicked()
 {
+    if (IsSaveMenu)
+    {
+        SaveMenu->ConfirmOverwrite();
+        return;
+    }
+
     ULevelManager* LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
     if ((LM->GetCurrentCash() - BlockCost) >= 0.0f)
@@ -45,4 +61,11 @@ void UConfirmationWidget::OnYesButtonClicked()
 
         GridManagerRef->RemoveConfirmationWidget();
     }
+}
+
+void UConfirmationWidget::SaveMenuInitialization(USaveMenu* Parent)
+{
+    ConfirmationMsg->SetText(FText::FromString(TEXT("This will overwrite your previous save")));
+    SaveMenu = Parent;
+    IsSaveMenu = true;
 }

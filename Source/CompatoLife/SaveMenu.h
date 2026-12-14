@@ -10,6 +10,7 @@
 class UButton;
 class UTextBlock;
 class UInputAction;
+class UConfirmationWidget;
 
 UENUM(BlueprintType)
 enum class ESaveMenuMode : uint8
@@ -55,6 +56,12 @@ class COMPATOLIFE_API USaveMenu : public UUserWidget
 
         UFUNCTION()
         void OnBackClicked();
+
+        UFUNCTION(BlueprintCallable)
+        void ConfirmOverwrite();
+
+        UFUNCTION(BlueprintCallable)
+        void CancelOverwrite();
 
     protected:
 
@@ -105,6 +112,12 @@ class COMPATOLIFE_API USaveMenu : public UUserWidget
 
         UPROPERTY()
         APlayerController* PC;
+
+        UPROPERTY(EditDefaultsOnly, Category = "UI")
+        TSubclassOf<UConfirmationWidget> ConfirmationWidgetClass;
+
+        UPROPERTY()
+        TObjectPtr<UConfirmationWidget> ConfirmationWidget;
 
     private:
 };

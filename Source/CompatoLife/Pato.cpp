@@ -336,6 +336,8 @@ void APato::Tick(float DeltaTime)
 			{
 			}
 
+			Cast<APlayerPawn>(PlayerController->GetPawn())->EndBlockSelected();
+
 			break;
 		}
 
@@ -1109,6 +1111,11 @@ void APato::EndInteraction()
 void APato::SelectPato()
 {
 	if(CurrentState != EPatoState::IDLE && CurrentState != EPatoState::LEAVING)
+		return;
+
+	APlayerPawn* PP = Cast<APlayerPawn>(PlayerController->GetPawn());
+
+	if (!PP->GetIsBlockSelected() && Home != PP->GetSelectedBlock())
 		return;
 
 	CurrentState = EPatoState::SELECTED;
