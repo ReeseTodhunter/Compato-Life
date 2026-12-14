@@ -306,13 +306,14 @@ void APlayerPawn::OnLeftClickCompleted()
 
 	if (IsValid(HitPato))
 	{
+		bool WasDraggingPato = HitPato->GetPatoState() == EPatoState::DRAGGING;
+
 		HitPato->StopDragging();
 
-		if (HitPato->GetPatoState() == EPatoState::DRAGGING)
+		if (WasDraggingPato)
 		{
 			PressedActor = nullptr;
 			SelectedBlockOnPress = nullptr;
-
 			return;
 		}
 	}

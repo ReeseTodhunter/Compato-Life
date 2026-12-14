@@ -1107,7 +1107,7 @@ void APato::SelectPato()
 	if (!IsValid(PlayerController) || !IsValid(GetCurrentBlock()))
 		return;
 
-	if (CurrentState == EPatoState::SELECTED || CurrentState == EPatoState::DRAGGING || CurrentState == EPatoState::LEAVING || CurrentState == EPatoState::PAUSED || CurrentState == EPatoState::SPAWNED)
+	if (CurrentState != EPatoState::IDLE)
 		return;
 
 	APlayerPawn* PP = Cast<APlayerPawn>(PlayerController->GetPawn());
