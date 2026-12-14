@@ -326,10 +326,18 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
-	if (!IsBlockSelected || HitBlock != SelectedBlock)
+	if (!IsBlockSelected)
 	{
 		ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
 
+		PressedActor = nullptr;
+		SelectedBlockOnPress = nullptr;
+
+		return;
+	}
+
+	if (HitBlock != SelectedBlock)
+	{
 		PressedActor = nullptr;
 		SelectedBlockOnPress = nullptr;
 
