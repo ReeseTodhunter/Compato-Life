@@ -434,7 +434,10 @@ void APlayerPawn::EndBlockSelected()
 		BaseRentWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	if (IsValid(InventoryPanelRef))
-		InventoryPanelRef->ToggleInventory(false);
+		if(IsPatoSelected)
+			InventoryPanelRef->OnFoodTabButtonClicked();
+		else
+			InventoryPanelRef->ToggleInventory(false);
 }
 
 void APlayerPawn::UpdateBaseRentWidget(ABlock* Block)
@@ -566,4 +569,11 @@ void APlayerPawn::RestoreGameplayUI()
 void APlayerPawn::SetPlayerState(EPlayerState State)
 {
 	PlayerPawnState = State;
+}
+
+void APlayerPawn::SetIsPatoSelected(bool Selected)
+{
+	IsPatoSelected = Selected;
+
+	InventoryPanelRef->ToggleInventory(false);
 }

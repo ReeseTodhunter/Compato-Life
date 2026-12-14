@@ -336,8 +336,6 @@ void APato::Tick(float DeltaTime)
 			{
 			}
 
-			Cast<APlayerPawn>(PlayerController->GetPawn())->EndBlockSelected();
-
 			break;
 		}
 
@@ -1115,7 +1113,13 @@ void APato::SelectPato()
 
 	APlayerPawn* PP = Cast<APlayerPawn>(PlayerController->GetPawn());
 
-	if (!PP->GetIsBlockSelected() && Home != PP->GetSelectedBlock())
+	if (PP->GetIsBlockSelected())
+	{
+		PP->SetIsPatoSelected(true);
+		PP->SetIsBlockSelected(false);
+		Cast<APlayerPawn>(PlayerController->GetPawn())->EndBlockSelected();
+	}
+	else
 		return;
 
 	CurrentState = EPatoState::SELECTED;
@@ -1130,6 +1134,9 @@ void APato::SelectPato()
 		PatoInfoWidget->UpdateAllBars();
 	}
 	
+	if (IsValid(InventoryPanelRef))
+		InventoryPanelRef->OnFoodTabButtonClicked();
+
 	if (!IsValid(InventoryPanelRef))
 	{
 		TArray<UUserWidget*> FoundWidgets;
@@ -1139,9 +1146,6 @@ void APato::SelectPato()
 		if (FoundWidgets.Num() > 0)
 			InventoryPanelRef = Cast<UInventoryPanel>(FoundWidgets[0]);
 	}
-	
-	if (IsValid(InventoryPanelRef))
-		InventoryPanelRef->OnFoodTabButtonClicked();
 
 }
 
