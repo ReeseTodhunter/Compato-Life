@@ -306,13 +306,14 @@ void APlayerPawn::OnLeftClickCompleted()
 
 	if (IsValid(HitPato))
 	{
+		bool WasDraggingPato = HitPato->GetPatoState() == EPatoState::DRAGGING;
+
 		HitPato->StopDragging();
 
-		if (HitPato->GetPatoState() == EPatoState::DRAGGING)
+		if (WasDraggingPato)
 		{
 			PressedActor = nullptr;
 			SelectedBlockOnPress = nullptr;
-
 			return;
 		}
 	}
@@ -326,10 +327,18 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
-	if (!IsBlockSelected || HitBlock != SelectedBlock)
+	if (!IsBlockSelected)
 	{
 		ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
 
+		PressedActor = nullptr;
+		SelectedBlockOnPress = nullptr;
+
+		return;
+	}
+
+	if (HitBlock != SelectedBlock)
+	{
 		PressedActor = nullptr;
 		SelectedBlockOnPress = nullptr;
 
