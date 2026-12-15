@@ -128,6 +128,11 @@ void AFurniture::SetFurniture(UFurnitureData* Furniture)
 			}
 		}
 	}
+
+	if (FurnitureType == EFurnitureType::Mirror)
+	{
+		HitBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 }
 
 void AFurniture::AddToConnectedFurniture(AFurniture* Furniture)
