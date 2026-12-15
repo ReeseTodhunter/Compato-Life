@@ -289,6 +289,9 @@ public:
 	UFUNCTION()
 	bool GetEvicted() const;
 
+	UFUNCTION()
+	bool GetIsClicked() const { return PressedThisPato; };
+
 protected:
 	//Called when the game starts or when spawned
 	virtual void BeginPlay() override;

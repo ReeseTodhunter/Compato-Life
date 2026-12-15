@@ -537,7 +537,7 @@ void APlayerPawn::EndBlockSelected()
 		BaseRentWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	if (IsValid(InventoryPanelRef))
-		if(IsPatoSelected)
+		if (IsPatoSelected)
 			InventoryPanelRef->OnFoodTabButtonClicked();
 		else
 			InventoryPanelRef->ToggleInventory(false);

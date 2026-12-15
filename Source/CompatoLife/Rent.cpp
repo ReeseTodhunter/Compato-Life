@@ -73,7 +73,7 @@ float URent::GetCurrentRent(bool ReturnBaseRent)
 	if (ReturnBaseRent)
 		return BaseRent;
 	else
-		return (BaseRent * (Happiness / 100.0f));
+		return (BaseRent * (1.0f + (Happiness / 100.0f)));
 }
 
 void URent::SetRentTimer(float Timer)
@@ -84,4 +84,11 @@ void URent::SetRentTimer(float Timer)
 void URent::SetRent(float RoomScore)
 {
 	BaseRent = DefaultBaseRent * (1.0f + RoomScore / 100.0f);
+}
+
+
+void URent::ResetRent()
+{
+	RentTimer = DefaultRentTimer;
+	SetRent(0);
 }

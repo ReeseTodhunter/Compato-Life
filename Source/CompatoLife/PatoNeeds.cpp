@@ -253,13 +253,13 @@ void UPatoNeeds::RandomPatocon(EPatoNeed ActivatedNeed)
 		{
 		case EPatoNeed::Boredom:
 
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001FAE5")), 1000.0f);
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F4BB")), 1000.0f);
 
 			break;
 
 		case EPatoNeed::Energy:
 
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F634")), 1000.0f);
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F6CF\uFE0E")), 1000.0f);
 
 			break;
 
