@@ -37,7 +37,7 @@ void UShopItemWidget::OnItemButtonClicked()
     int32 CurrentCash = LM->GetCurrentCash();
     int32 ItemPrice = Item->ItemCost;
 
-    const float Pitch = FMath::FRandRange(0.8f, 1.2f);
+    const float Pitch = FMath::FRandRange(0.9f, 1.1f);
     const float Volume = 1.0f;
 
     if (CurrentCash - ItemPrice >= 0)
@@ -57,7 +57,7 @@ void UShopItemWidget::OnItemButtonClicked()
         if (!FailClickSounds.IsEmpty())
         {
             const int32 RandomIndex = FMath::RandRange(0, FailClickSounds.Num() - 1);
-            UGameplayStatics::PlaySound2D(this, SuccessClickSounds[RandomIndex], Volume, Pitch);
+            UGameplayStatics::PlaySound2D(this, FailClickSounds[RandomIndex], Volume, Pitch);
             UE_LOG(LogTemp, Log, TEXT("Played Item Bought"));
         }
     }
