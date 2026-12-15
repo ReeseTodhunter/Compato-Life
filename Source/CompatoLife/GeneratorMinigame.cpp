@@ -3,6 +3,7 @@
 
 #include "GeneratorMinigame.h"
 #include "GeneratorButton.h"
+#include "PlayerPawn.h"
 
 #include "MinigameSubsystem.h"
 #include "CompatoSaveGame.h"
@@ -156,6 +157,8 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 	if (CurrentTick < 0)
 	{
 		MinigameSubsystem->StartGroupMinigame(EAptMinigameType::Generator);
+		APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
+		Pawn->EndBlockSelected();
 		StartGame();
 	}
 	else

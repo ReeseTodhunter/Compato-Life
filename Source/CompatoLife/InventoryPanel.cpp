@@ -229,10 +229,13 @@ void UInventoryPanel::RefreshInventory()
 
 void UInventoryPanel::ToggleInventory(bool Open)
 {
-        //FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
-        //FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
-        InventoryPanelBorder->SetVisibility(Open ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
-        IsInventoryOpen = Open;
+    //FurnitureTabButton->SetVisibility(ESlateVisibility::Hidden);
+    //FoodTabButton->SetVisibility(ESlateVisibility::Hidden);
+    InventoryPanelBorder->SetVisibility(Open ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+    IsInventoryOpen = Open;
+
+    if (!Open)
+        BackButton->SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UInventoryPanel::ClearAllWrapBoxes()
