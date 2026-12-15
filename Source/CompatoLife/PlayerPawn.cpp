@@ -117,8 +117,7 @@ void APlayerPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
-	if (!IsBlockSelected)
-		OnHover();
+	OnHover();
 
 	if (IsDragging)
 	{
@@ -194,37 +193,40 @@ void APlayerPawn::OnHover()
 
 	if (IsValid(HitActor))
 	{
-		if (ABlock* HitBlock = Cast<ABlock>(HitActor))
+		if (!IsBlockSelected)
 		{
-			if (HitBlock->GetCurrentBlockStatus() == EBlockStatus::None)
+			if (ABlock* HitBlock = Cast<ABlock>(HitActor))
 			{
-				if (IsValid(RedOverlayMaterial))
+				if (HitBlock->GetCurrentBlockStatus() == EBlockStatus::None)
 				{
-					CurrentHoverMaterial = UMaterialInstanceDynamic::Create(RedOverlayMaterial, this);
-
-					if (IsValid(CurrentHoverMaterial))
+					if (IsValid(RedOverlayMaterial))
 					{
-						float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
-						ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+						CurrentHoverMaterial = UMaterialInstanceDynamic::Create(RedOverlayMaterial, this);
 
-						CurrentHoverMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
-						HitBlock->StartHover(CurrentHoverMaterial);
+						if (IsValid(CurrentHoverMaterial))
+						{
+							float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
+							ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+
+							CurrentHoverMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
+							HitBlock->StartHover(CurrentHoverMaterial);
+						}
 					}
 				}
-			}
-			else
-			{
-				if (IsValid(GreenOverlayMaterial))
+				else
 				{
-					CurrentHoverMaterial = UMaterialInstanceDynamic::Create(GreenOverlayMaterial, this);
-
-					if (IsValid(CurrentHoverMaterial))
+					if (IsValid(GreenOverlayMaterial))
 					{
-						float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
-						ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+						CurrentHoverMaterial = UMaterialInstanceDynamic::Create(GreenOverlayMaterial, this);
 
-						CurrentHoverMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
-						HitBlock->StartHover(CurrentHoverMaterial);
+						if (IsValid(CurrentHoverMaterial))
+						{
+							float ZoomLevel = (CurrentLocation.Y / -1700.0f) * 10.0f;
+							ZoomLevel = FMath::Clamp(ZoomLevel, 1.0f, 10.0f);
+
+							CurrentHoverMaterial->SetScalarParameterValue(FName("OffSet"), ZoomLevel);
+							HitBlock->StartHover(CurrentHoverMaterial);
+						}
 					}
 				}
 			}
