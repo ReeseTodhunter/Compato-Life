@@ -1079,6 +1079,8 @@ void ABlock::DestroyFX(UNiagaraComponent* Effect)
 void ABlock::ResetBlock()
 {
 	Pato = nullptr;
+	TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
+	RentComponent->ResetRent();
 	CurrentBlockStatus = EBlockStatus::Empty;
 	ActiveMinigame = EMinigameType::None;
 	if(BlockStatusActive)
