@@ -195,7 +195,7 @@ void AGridManager::OnLeftClickStarted()
 		return;
 	}
 
-	if (!SelectedBlock->GetIsOwned() && !IsValid(ConfirmationWidget))
+	if (!SelectedBlock->GetIsOwned() && !IsValid(ConfirmationWidget) && !PlayerPawn->GetIsBlockSelected())
 	{
 		if (AttemptBuyBlock(SelectedBlock))
 			return;

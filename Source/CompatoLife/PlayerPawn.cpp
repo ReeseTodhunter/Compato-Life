@@ -294,7 +294,6 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
-
 	if (!IsValid(PressedActor))
 	{
 		PressedActor = nullptr;
@@ -327,6 +326,14 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
+	if (HitBlock != SelectedBlock && IsBlockSelected)
+	{
+		PressedActor = nullptr;
+		SelectedBlockOnPress = nullptr;
+
+		return;
+	}
+
 	if (!IsBlockSelected)
 	{
 		if(HitBlock->GetBlockStatusActive())
@@ -334,14 +341,6 @@ void APlayerPawn::OnLeftClickCompleted()
 		else
 			ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
 
-		PressedActor = nullptr;
-		SelectedBlockOnPress = nullptr;
-
-		return;
-	}
-
-	if (HitBlock != SelectedBlock)
-	{
 		PressedActor = nullptr;
 		SelectedBlockOnPress = nullptr;
 
@@ -686,6 +685,7 @@ void APlayerPawn::SetIsPatoSelected(bool Selected)
 		const bool ShowRent = !Selected && IsBlockSelected && IsValid(SelectedBlock);
 		BaseRentWidget->SetVisibility(ShowRent ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
 	}
+
 	if (!IsValid(InventoryPanelRef))
 		return;
 
