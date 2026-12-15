@@ -365,7 +365,10 @@ void ABlock::ExitMinigame()
 	if (IsValid(PC) && IsValid(PC->GetPawn()))
 	{
 		PC->GetPawn()->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
-		if(OldPos == FVector(0.0f,0.0f,0.0f))
+
+		if (ActiveMinigame == EMinigameType::AptGenerator)
+			PC->GetPawn()->SetActorLocation(FVector(525.0f, -600.0f, 970.0f));
+		else if(OldPos == FVector(0.0f,0.0f,0.0f))
 			PC->GetPawn()->SetActorLocation(FVector(0.0f, -1200.0f, 500.0f));
 		else
 			PC->GetPawn()->SetActorLocation(OldPos);

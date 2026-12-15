@@ -102,7 +102,7 @@ bool UTrashMinigame::StartGame(APato* Pato)
 
 	if (State == EPatoState::MINIGAME)
 	{
-		int32 TrashQuantity = FMath::RandRange(3, 6);
+		int32 TrashQuantity = FMath::RandRange(2, 4);
 
 		for (int32 i = 0; i < TrashQuantity; i++)
 		{
@@ -112,7 +112,9 @@ bool UTrashMinigame::StartGame(APato* Pato)
 
 			SpawnedTrash->AttachToActor(ParentBlock, FAttachmentTransformRules::KeepWorldTransform);
 
-			SpawnedTrash->SetStaticMeshComponent(TrashMeshes[FMath::RandRange(0, TrashMeshes.Num() - 1)]);
+			int32 RandomIndex = FMath::RandRange(0, TrashMeshes.Num() - 1);
+
+			SpawnedTrash->SetStaticMeshComponent(TrashMeshes[RandomIndex]);
 
 			SpawnedTrash->SetBaseLocation(FVector(RandomLocation.X, RandomLocation.Y, ZOffset));
 
