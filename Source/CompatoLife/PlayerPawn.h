@@ -120,6 +120,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void SetIsPatoSelected(bool Selected);
 
+		UFUNCTION()
+		void SetBaseRentWidgetVisibility(bool Visible);
+
 
 	protected:
 		// Called when the game starts or when spawned

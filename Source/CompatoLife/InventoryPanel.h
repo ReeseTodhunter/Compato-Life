@@ -45,7 +45,7 @@ public:
 	void ClearAllWrapBoxes();
 
 	UFUNCTION()
-	void OnEscapeClicked();
+	void OnBackButtonClicked();
 
 	UFUNCTION()
 	bool GetIsInventoryOpen() const { return IsInventoryOpen; };
@@ -66,8 +66,8 @@ protected:
 	//UPROPERTY(meta = (BindWidget))
 	//UButton* FurnitureTabButton;
 
-	//UPROPERTY(meta = (BindWidget))
-	//UButton* FoodTabButton;
+	UPROPERTY(meta = (BindWidget))
+	UButton* BackButton;
 
 	UPROPERTY(meta = (BindWidget))
 	UBorder* InventoryPanelBorder;
