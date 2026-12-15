@@ -62,4 +62,10 @@ class COMPATOLIFE_API UShopItemWidget : public UUserWidget
 
 		UPROPERTY()
 		UShopWidget* ShopWidgetRef;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Audio")
+		TArray<TObjectPtr<USoundBase>> SuccessClickSounds;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Audio")
+		TArray<TObjectPtr<USoundBase>> FailClickSounds;
 };
