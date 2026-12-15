@@ -142,6 +142,9 @@ public:
 	bool GetSelfMinigameViewActive() const { return SelfMinigameViewActive; };
 
 	UFUNCTION()
+	void OnGeneratorRepaired();
+
+	UFUNCTION()
 	void ToggleBlockStatus();
 
 	UFUNCTION()
