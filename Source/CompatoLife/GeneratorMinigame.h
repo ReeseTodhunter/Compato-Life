@@ -110,7 +110,7 @@ protected:
 	FVector DefaultGaugeRotation = FVector(0.0f, 118.0f, 0.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Generator|Max Gauge Rotation")
-	FVector MaxGaugeRotation = FVector(0.0f, -118.0f, 0.0f);
+	FVector MaxGaugeRotation = FVector(0.0f, -110.0f, 0.0f);
 
 	UPROPERTY()
 	float CurrentRotation;
