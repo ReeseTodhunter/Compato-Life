@@ -169,13 +169,31 @@ void ABlock::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!IsValid(Pato))
+	if (!IsValid(MG))
 		return;
 
-	if (Pato->GetPatoState() != EPatoState::IDLE)
-		return;
+	bool ApartmentMinigameActive = MG->GetIsAptMinigameActive();
+	bool BlockHasApartmentMinigame = (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster);
 
-	if (Pato->GetIsClicked())
+	if (!ApartmentMinigameActive && BlockHasApartmentMinigame)
+	{
+		if (SelfMinigameViewActive)
+			ExitMinigame();
+		else
+		{
+			UpdateBlockStatusMesh(EBlockStatus::Empty);
+			BlockStatusMesh->SetVisibility(false);
+			BlockStatusActive = false;
+
+			if (IsValid(Pato) && Pato->GetPatoState() == EPatoState::MINIGAME)
+				Pato->SetPatoState(EPatoState::IDLE);
+		}
+
+		ActiveMinigame = EMinigameType::None;
+		return;
+	}
+
+	if (!IsValid(Pato) || Pato->GetIsClicked())
 		return;
 
 	if (BlockStatusActive)
@@ -188,61 +206,87 @@ void ABlock::Tick(float DeltaTime)
 		FRotator TargetRotation = BlockStatusMesh->GetRelativeRotation();
 		TargetRotation.Yaw += DeltaTime * 50.0f;
 
-		float Offset = RandomSeed * PI;
-		float CurrentHeight = FMath::Sin(ElapsedTime * 2.0f + Offset) * 5.0f;
-
+		const float Offset = RandomSeed * PI;
 		FVector NewPos = BlockStatusBaseLocation;
-
-		NewPos.Z += CurrentHeight;
+		NewPos.Z += FMath::Sin(ElapsedTime * 2.0f + Offset) * 5.0f;
 
 		BlockStatusMesh->SetRelativeLocation(NewPos);
 		BlockStatusMesh->SetRelativeRotation(TargetRotation);
 	}
 
-	if (MG->GetIsAptMinigameActive() && (Pato->GetPatoState() == EPatoState::IDLE || Pato->GetPatoState() == EPatoState::MINIGAME))
-	{
-		if (!BlockStatusActive)
-			ToggleBlockStatus();
+	EPatoState PatoState = Pato->GetPatoState();
 
-		if (CurrentBlockStatus == EBlockStatus::Minigame)
+	if (ApartmentMinigameActive)
+	{
+		if (PatoState != EPatoState::IDLE && PatoState != EPatoState::MINIGAME)
+			return;
+
+		if (BlockStatusActive && CurrentBlockStatus == EBlockStatus::Minigame)
 			return;
 
 		if (MG->GetActiveAptMinigame() == EAptMinigameType::Generator)
-		{
 			ActiveMinigame = EMinigameType::AptGenerator;
-			CurrentBlockStatus = EBlockStatus::Minigame;
-		}
 		else
-		{
 			ActiveMinigame = EMinigameType::AptDumpster;
-			CurrentBlockStatus = EBlockStatus::Minigame;
-		}
 
-		UpdateBlockStatusMesh(CurrentBlockStatus);
+		UpdateBlockStatusMesh(EBlockStatus::Minigame);
+
+		if (!BlockStatusActive)
+			ToggleBlockStatus();
 
 		return;
 	}
-	else if (!MG->GetIsAptMinigameActive() && (ActiveMinigame == EMinigameType::AptGenerator || ActiveMinigame == EMinigameType::AptDumpster))
+
+	if (BlockStatusActive || SelfMinigameViewActive || PatoState != EPatoState::IDLE)
+		return;
+
+	if (TimeTillMinigame > 0.0f)
 	{
-		ExitMinigame();
-		ActiveMinigame = EMinigameType::None;
-		return;
-	}
-
-	if (BlockStatusActive || SelfMinigameViewActive)
-		return;
-
-	if (TimeTillMinigame <= 0)
-	{
-		CurrentBlockStatus = EBlockStatus::Minigame;
-		UpdateBlockStatusMesh(CurrentBlockStatus);
-		APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
-		if(this == Pawn->GetSelectedBlock())
-			Pawn->EndBlockSelected();
-		ToggleBlockStatus();
-	}
-	else
 		TimeTillMinigame -= DeltaTime;
+		return;
+	}
+
+	UpdateBlockStatusMesh(EBlockStatus::Minigame);
+
+	APlayerPawn* Pawn = IsValid(PC) ? Cast<APlayerPawn>(PC->GetPawn()) : nullptr;
+	if (IsValid(Pawn) && Pawn->GetSelectedBlock() == this)
+		Pawn->EndBlockSelected();
+
+	ToggleBlockStatus();
+}
+
+void ABlock::OnGeneratorRepaired()
+{
+	bool GeneratorRoom = ActiveMinigame == EMinigameType::AptGenerator;
+	bool MinigameStatus = CurrentBlockStatus == EBlockStatus::Minigame;
+	bool EarlyBlockStatus = MinigameStatus && BlockStatusActive && TimeTillMinigame > 0.0f;
+
+	if (ActiveMinigame == EMinigameType::AptDumpster || (!GeneratorRoom && !EarlyBlockStatus))
+		return;
+
+	if (GeneratorRoom && SelfMinigameViewActive)
+		ExitMinigame();
+
+	bool BreakerRunning = IsValid(Breaker) && Breaker->GetIsMinigameActive();
+	bool TrashRunning = IsValid(TrashC) && TrashC->GetIsMinigameActive();
+
+	if (BreakerRunning || TrashRunning)
+	{
+		ActiveMinigame = BreakerRunning ? EMinigameType::BlockBreaker : EMinigameType::BlockTrash;
+		return;
+	}
+
+	ActiveMinigame = EMinigameType::None;
+
+	if (!MinigameStatus)
+		return;
+
+	UpdateBlockStatusMesh(EBlockStatus::Empty);
+	BlockStatusActive = false;
+	BlockStatusMesh->SetVisibility(false);
+
+	if (IsValid(Pato) && Pato->GetPatoState() == EPatoState::MINIGAME)
+		Pato->SetPatoState(EPatoState::IDLE);
 }
 
 void ABlock::OnLeftClick()
@@ -381,7 +425,7 @@ void ABlock::ExitMinigame()
 
 	SelfMinigameViewActive = false;
 
-	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive())
+	if (!Breaker->GetIsMinigameActive() && !TrashC->GetIsMinigameActive() && !MG->GetIsAptMinigameActive())
 	{
 		CurrentBlockStatus = EBlockStatus::Empty;
 		ActiveMinigame = EMinigameType::None;

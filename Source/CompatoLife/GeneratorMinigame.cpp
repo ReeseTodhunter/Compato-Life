@@ -8,7 +8,9 @@
 #include "MinigameSubsystem.h"
 #include "CompatoSaveGame.h"
 #include "LevelManager.h"
+#include "Block.h"
 
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -158,7 +160,7 @@ void AGeneratorMinigame::Tick(float DeltaTime)
 	{
 		MinigameSubsystem->StartGroupMinigame(EAptMinigameType::Generator);
 		APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
-		Pawn->EndBlockSelected();
+			Pawn->EndBlockSelected();
 		StartGame();
 	}
 	else
@@ -296,8 +298,14 @@ void AGeneratorMinigame::StartGame()
 
 void AGeneratorMinigame::ResolveGame()
 {
+	if (!IsValid(MinigameSubsystem) || !MinigameSubsystem->GetIsAptMinigameActive() || MinigameSubsystem->GetActiveAptMinigame() != EAptMinigameType::Generator)
+		return;
+
 	MinigameSubsystem->SetIsAptMinigameActive(false);
 	MinigameSubsystem->ResetActiveAptMinigame();
+
+	for (TActorIterator<ABlock> Block(GetWorld()); Block; ++Block)
+		Block->OnGeneratorRepaired();
 }
 
 UPrimitiveComponent* AGeneratorMinigame::GetHitComponent()
