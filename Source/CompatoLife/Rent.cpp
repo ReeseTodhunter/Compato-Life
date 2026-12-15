@@ -89,6 +89,6 @@ void URent::SetRent(float RoomScore)
 
 void URent::ResetRent()
 {
-	RentTimer = FMath::RandRange(DefaultRentTimer.X, DefaultRentTimer.Y);;
+	RentTimer = FMath::RandRange(DefaultRentTimer.X, DefaultRentTimer.Y);
 	SetRent(0);
 }
