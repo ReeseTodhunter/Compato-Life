@@ -320,7 +320,7 @@ void APlayerPawn::OnLeftClickCompleted()
 
 	ABlock* HitBlock = GetBlockFromActor(PressedActor);
 
-	if (SelectedBlock != SelectedBlockOnPress || !IsValid(HitBlock) || !HitBlock->GetIsOwned())
+	if (!IsValid(HitBlock) || !HitBlock->GetIsOwned())
 	{
 		PressedActor = nullptr;
 		SelectedBlockOnPress = nullptr;
@@ -329,7 +329,10 @@ void APlayerPawn::OnLeftClickCompleted()
 
 	if (!IsBlockSelected)
 	{
-		ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
+		if(HitBlock->GetBlockStatusActive())
+			HitBlock->OnLeftClick();
+		else
+			ToggleSelectedBlock(HitBlock->GetActorLocation(), IsBlockSelected, FVector::ZeroVector, HitBlock);
 
 		PressedActor = nullptr;
 		SelectedBlockOnPress = nullptr;

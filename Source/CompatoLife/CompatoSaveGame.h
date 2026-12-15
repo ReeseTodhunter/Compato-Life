@@ -45,6 +45,9 @@ struct FSavedBlock
 	TArray<TSoftObjectPtr<UFurnitureData>> FurnitureSlots;
 
 	UPROPERTY(SaveGame)
+	TSoftObjectPtr<UMaterialInterface> Wallpaper;
+
+	UPROPERTY(SaveGame)
 	float RentTimer = 0.0f;
 };
 

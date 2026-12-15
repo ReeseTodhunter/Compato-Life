@@ -959,6 +959,8 @@ void ABlock::SaveFurnitureData(FSavedBlock& SavedBlock) const
 		if (IsValid(Furniture[i]))
 			SavedBlock.FurnitureSlots[i] = Furniture[i]->GetFurnitureData();
 	}
+
+	SavedBlock.Wallpaper = BlockMaterial;
 }
 
 void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, bool HasGeneratorOutage)
@@ -987,6 +989,14 @@ void ABlock::RestoreSavedData(const FSavedBlock& SavedBlock, int32 SaveVersion, 
 		for (UFurnitureData* Data : DefaultFurniture)
 			AddFurniture(Data);
 	}
+
+	if (UMaterialInterface* SavedWallpaper = SavedBlock.Wallpaper.LoadSynchronous())
+	{
+		BlockMaterial = SavedWallpaper;
+		BlockMesh->SetMaterial(1, SavedWallpaper);
+	}
+
+
 
 	SetLightOn(SaveVersion >= 2 ? SavedBlock.LightIsOn : IsOwned);
 
