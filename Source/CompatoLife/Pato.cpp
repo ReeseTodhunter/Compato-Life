@@ -392,7 +392,7 @@ void APato::Tick(float DeltaTime)
 						}
 						else if(ActiveNeedFurniture->GetFurnitureType() == EFurnitureType::Chair)
 						{
-							FXSpawnLocation += FVector(0.0f, 0.0f, 120.0f);
+							FXSpawnLocation += FVector(0.0f, 0.0f, 80.0f);
 							Home->SpawnFX(FXSpawnLocation, Laughing, FVector(1.0f, 1.0f, 1.0f), false);
 						}
 					}
