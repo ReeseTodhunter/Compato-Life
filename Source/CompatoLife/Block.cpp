@@ -172,9 +172,14 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
+	if (Pato->GetPatoState() != EPatoState::IDLE)
+		return;
+
+	if (Pato->GetIsClicked())
+		return;
+
 	if (BlockStatusActive)
 	{
-
 		if (ElapsedTime > 100.0f)
 			ElapsedTime = 0.0f;
 
@@ -223,9 +228,6 @@ void ABlock::Tick(float DeltaTime)
 		ActiveMinigame = EMinigameType::None;
 		return;
 	}
-
-	if (Pato->GetPatoState() != EPatoState::IDLE)
-		return;
 
 	if (BlockStatusActive || SelfMinigameViewActive)
 		return;
