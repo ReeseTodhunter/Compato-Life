@@ -171,7 +171,9 @@ void ULevelManager::AddCash(int32 CashAmt)
 void ULevelManager::RemoveCash(int32 CashAmt)
 {
     CurrentCash -= CashAmt;
-    CashWidget->UpdateText(FText::AsNumber(CurrentCash));
+
+    if (IsValid(CashWidget))
+        CashWidget->UpdateText(FText::AsNumber(CurrentCash));
 }
 
 int32 ULevelManager::CalculateLevelThreshold(int32 PrevLevel)
@@ -342,7 +344,7 @@ void ULevelManager::StartNewGame()
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 
-    //Restore player input
+    // Restore player input
     FInputModeGameAndUI InputMode;
     InputMode.SetHideCursorDuringCapture(false);
 
@@ -353,11 +355,9 @@ void ULevelManager::StartNewGame()
     CurrentSave = nullptr;
     PurchasedFurniture.Empty();
 
-    CurrentSave = nullptr;
-
     CurrentLevel = 1;
     CurrentLevelThreshold = 1000;
-    CurrentCash = 0;
+    CurrentCash = 250;
     TotalEarnedCash = 0;
 
     IsGameplayStarted = true;

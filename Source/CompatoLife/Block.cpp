@@ -89,8 +89,6 @@ void ABlock::BeginPlay()
 	MG = GetGameInstance()->GetSubsystem<UMinigameSubsystem>();
 	LM = GetGameInstance()->GetSubsystem<ULevelManager>();
 
-	LM->AddCash(10.0f);
-
 	UpdateBlockStatusMesh(EBlockStatus::None);
 
 	if (!IsValid(FurnitureClass.Get()) || Boxes.IsEmpty())

@@ -11,5 +11,6 @@ void UCashWidget::NativeConstruct()
 
 void UCashWidget::UpdateText(const FText& UpdatedText)
 {
-	CashCounter->SetText(UpdatedText);
+    if (IsValid(CashCounter))
+        CashCounter->SetText(UpdatedText);
 }

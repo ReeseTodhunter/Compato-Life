@@ -48,7 +48,7 @@ class COMPATOLIFE_API ULevelManager : public UGameInstanceSubsystem
 		int32 CurrentLevelThreshold = 1000;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level|Cash")
-		int32 CurrentCash = 0;
+		int32 CurrentCash = 250;
 
 		UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 		int32 TotalEarnedCash = 0;
