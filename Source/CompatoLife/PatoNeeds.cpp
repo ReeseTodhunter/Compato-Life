@@ -145,9 +145,9 @@ void UPatoNeeds::DecayNeed(float DeltaTime, EPatoNeed Need)
 		if (NeedAmounts[Need] > 0)
 		{
 			if(Need == EPatoNeed::Hunger)
-				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.25f);
+				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.3f);
 			else
-				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.4f);
+				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.5f);
 		}
 	}
 }

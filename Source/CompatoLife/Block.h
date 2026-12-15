@@ -390,6 +390,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UNiagaraComponent> ActiveFX;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Audio")
+	TObjectPtr<USoundBase> MoneySoundEffect;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
