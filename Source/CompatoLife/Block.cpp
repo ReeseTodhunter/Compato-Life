@@ -237,7 +237,8 @@ void ABlock::Tick(float DeltaTime)
 		CurrentBlockStatus = EBlockStatus::Minigame;
 		UpdateBlockStatusMesh(CurrentBlockStatus);
 		APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
-		Pawn->EndBlockSelected();
+		if(this == Pawn->GetSelectedBlock())
+			Pawn->EndBlockSelected();
 		ToggleBlockStatus();
 	}
 	else
