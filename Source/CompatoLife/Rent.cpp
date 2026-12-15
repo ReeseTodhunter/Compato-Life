@@ -49,7 +49,7 @@ void URent::DisplayRent()
 		return;
 
 	EPatoState PatoState = Pato->GetPatoState();
-	if (PatoState == EPatoState::SELECTED || PatoState == EPatoState::DRAGGING)
+	if (PatoState != EPatoState::IDLE)
 		return;
 
 	Pato->SetPatoState(EPatoState::RENT);
