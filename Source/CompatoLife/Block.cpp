@@ -965,6 +965,16 @@ void ABlock::CollectRent(float RentAmt)
 {
 	LM->AddCash(FMath::RoundToInt32(RentAmt));
 
+	//Play SoundFX
+	if (IsValid(MoneySoundEffect))
+	{
+		const float Pitch = FMath::FRandRange(0.9f, 1.1f);
+		const float Volume = 1.0f;
+		UGameplayStatics::PlaySound2D(this, MoneySoundEffect, Volume, Pitch);
+		UE_LOG(LogTemp, Log, TEXT("Played Rent Collected Sound"));
+	}
+	
+
 	SpawnFX(GetBlockMesh()->GetComponentLocation() + FVector(0.0f, -100.0f, 75.0f), CoinEffect, FVector(1.0f));
 
 	CurrentBlockStatus = EBlockStatus::Empty;

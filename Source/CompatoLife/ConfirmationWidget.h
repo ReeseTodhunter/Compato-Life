@@ -70,4 +70,10 @@ class COMPATOLIFE_API UConfirmationWidget : public UUserWidget
 
 		UPROPERTY()
 		bool IsSaveMenu = false;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Audio")
+		TObjectPtr<USoundBase> MoneySoundEffect;
+
+		UPROPERTY(EditDefaultsOnly, Category = "Audio")
+		TObjectPtr<USoundBase> DeniedSoundEffect;
 };

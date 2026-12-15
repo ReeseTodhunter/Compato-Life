@@ -10,6 +10,7 @@
 
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
+#include "Kismet/GameplayStatics.h"
 
 void UConfirmationWidget::NativeConstruct()
 {
@@ -59,7 +60,26 @@ void UConfirmationWidget::OnYesButtonClicked()
         Block->SetIsOwned(true, BlockCost);
         Block->UpdateBlockStatusMesh(EBlockStatus::Empty);
 
+        //Play SFX
+        if (IsValid(MoneySoundEffect))
+        {
+            const float Pitch = FMath::FRandRange(0.9f, 1.1f);
+            const float Volume = 1.0f;
+            UGameplayStatics::PlaySound2D(this, MoneySoundEffect, Volume, Pitch);
+            UE_LOG(LogTemp, Log, TEXT("Played Block Bought Sound"));
+        }
+
         GridManagerRef->RemoveConfirmationWidget();
+    }
+    else
+    {
+        if (IsValid(DeniedSoundEffect))
+        {
+            const float Pitch = FMath::FRandRange(0.9f, 1.1f);
+            const float Volume = 1.0f;
+            UGameplayStatics::PlaySound2D(this, DeniedSoundEffect, Volume, Pitch);
+            UE_LOG(LogTemp, Log, TEXT("Played Block Bought Sound"));
+        }
     }
 }
 
