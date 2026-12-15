@@ -514,6 +514,12 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "FX")
 	TObjectPtr<UNiagaraSystem> Laughing;
 
+	UPROPERTY(EditAnywhere, Category = "Overlay")
+	TObjectPtr<UMaterialInterface> PatoOverlayMaterial;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> CurrentOverlayMaterial;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

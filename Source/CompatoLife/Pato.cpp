@@ -1519,6 +1519,14 @@ void APato::StopDragging()
 
 void APato::StartHover()
 {
+	if (CurrentState == EPatoState::SPAWNED || CurrentState == EPatoState::IDLE || CurrentState == EPatoState::NEEDY)
+	{
+		if (IsValid(PatoOverlayMaterial))
+		{
+			PatoMesh->SetOverlayMaterial(PatoOverlayMaterial);
+		}
+	}
+
 	if (CurrentState == EPatoState::SPAWNED)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Attempting to show stats widget"));
@@ -1558,6 +1566,10 @@ void APato::StartHover()
 
 void APato::EndHover()
 {
+	if (IsValid(PatoMesh->GetOverlayMaterial()))
+	{
+		PatoMesh->SetOverlayMaterial(nullptr);
+	}
 	StatsWidget->SetVisibility(false);
 }
 
