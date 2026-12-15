@@ -1716,7 +1716,7 @@ void APato::WanderOutside(float DeltaTime)
 		SetActorLocation(CurrentOutsideWaypoint->GetPositionInWaypoint());
 	}
 
-	if (CurrentLocation != TargetLocation)
+	if (FVector::Distance(CurrentLocation, TargetLocation) >= ThresholdDistance)
 	{
 		MovePato(DeltaTime, TargetLocation);
 		return;
