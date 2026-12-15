@@ -560,6 +560,8 @@ void ABlock::AddPatoToBlock(APato* NewPato)
 	Pato->SetHomeBlock(this);
 	Pato->FindNeighbours();
 
+
+
 	for (ABlock* NeighbourBlock : GetNeighbours())
 	{
 		if (!IsValid(NeighbourBlock))

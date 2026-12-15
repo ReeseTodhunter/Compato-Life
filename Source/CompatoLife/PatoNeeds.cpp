@@ -26,10 +26,10 @@ void UPatoNeeds::BeginPlay()
 	Super::BeginPlay();
 
 	//Setup the initial need amounts
-	NeedAmounts.Add(EPatoNeed::Hunger, MAX_NEED);
-	NeedAmounts.Add(EPatoNeed::Boredom, MAX_NEED);
-	NeedAmounts.Add(EPatoNeed::Social, MAX_NEED);
-	NeedAmounts.Add(EPatoNeed::Energy, MAX_NEED);
+	NeedAmounts.Add(EPatoNeed::Hunger, MAX_NEED / 2.0f);
+	NeedAmounts.Add(EPatoNeed::Boredom, MAX_NEED / 2.0f);
+	NeedAmounts.Add(EPatoNeed::Social, MAX_NEED / 2.0f);
+	NeedAmounts.Add(EPatoNeed::Energy, MAX_NEED / 2.0f);
 
 	DecayRates.Add(EPatoNeed::Hunger, 1);
 	DecayRates.Add(EPatoNeed::Boredom, 1);
@@ -145,7 +145,7 @@ void UPatoNeeds::DecayNeed(float DeltaTime, EPatoNeed Need)
 		if (NeedAmounts[Need] > 0)
 		{
 			if(Need == EPatoNeed::Hunger)
-				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.3f);
+				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.35f);
 			else
 				NeedAmounts[Need] -= (DecayRates[Need] * DeltaTime * 0.5f);
 		}

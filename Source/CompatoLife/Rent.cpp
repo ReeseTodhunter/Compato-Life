@@ -21,7 +21,7 @@ void URent::BeginPlay()
 	Super::BeginPlay();
 
 	ParentBlock = Cast<ABlock>(GetOwner());
-	RentTimer = DefaultRentTimer;
+	RentTimer = FMath::RandRange(DefaultRentTimer.X, DefaultRentTimer.Y);
 	
 }
 
@@ -68,7 +68,7 @@ float URent::GetCurrentRent(bool ReturnBaseRent)
 	APato* Pato = ParentBlock->GetPato();
 	Happiness = Pato->GetPatoNeeds()->GetHappiness();
 	
-	RentTimer = DefaultRentTimer;
+	RentTimer = FMath::RandRange(DefaultRentTimer.X, DefaultRentTimer.Y);
 
 	if (ReturnBaseRent)
 		return BaseRent;
@@ -89,6 +89,6 @@ void URent::SetRent(float RoomScore)
 
 void URent::ResetRent()
 {
-	RentTimer = DefaultRentTimer;
+	RentTimer = FMath::RandRange(DefaultRentTimer.X, DefaultRentTimer.Y);;
 	SetRent(0);
 }

@@ -64,7 +64,7 @@ protected:
 	float RentTimer;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rent|Default Rent Timer")
-	float DefaultRentTimer = 300.0f;
+	FIntPoint DefaultRentTimer = FIntPoint(150,350);
 
 	UPROPERTY()
 	ABlock* ParentBlock;
