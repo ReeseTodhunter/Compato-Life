@@ -324,13 +324,8 @@ void APato::Tick(float DeltaTime)
 				PatoInfoWidget->UpdateAllBars();
 			}
 
-			FVector PlayerPos = GetActorLocation();
-			PlayerPos.Y = -1000.0f;
-			PlayerPos.Z -= 200.0f;
-
-			if (!RotateToFace(PlayerPos, DeltaTime))
-			{
-			}
+			FRotator RotateAngle = FRotator(0.f, -90.f, 0.f);
+			SetActorRotation(RotateAngle);
 
 			break;
 		}
