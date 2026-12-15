@@ -30,7 +30,7 @@ class COMPATOLIFE_API UPerformativeText : public UTextBlock
         //====================================================================
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text | Juice")
-        bool AnimateLetters = true;
+        bool AnimateLetters = false;
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text | Juice", meta = (ClampMin = "0.0"))
         float MovementAmount = 1.5f;
@@ -45,7 +45,7 @@ class COMPATOLIFE_API UPerformativeText : public UTextBlock
         TWeakObjectPtr<USettingsSubsystem> SettingsSubsystem;
 
         UPROPERTY()
-        bool GlobalAnimationsEnabled = true;
+        bool GlobalAnimationsEnabled = false;
 
         UFUNCTION()
         void HandleTextAnimateChanged(bool Enabled);

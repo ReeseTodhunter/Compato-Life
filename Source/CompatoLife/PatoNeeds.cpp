@@ -249,31 +249,28 @@ void UPatoNeeds::RandomPatocon(EPatoNeed ActivatedNeed)
 	{
 		ActiveNeed = ActivatedNeed;
 
+		float RandomTimer = 1000.0f;
+
 		switch (ActiveNeed)
 		{
-		case EPatoNeed::Boredom:
+			case EPatoNeed::Boredom:
+				SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F4FA")), RandomTimer);
+				break;
 
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F4BB")), 1000.0f);
+			case EPatoNeed::Energy:
+				SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F6CF")), RandomTimer);
+				break;
 
-			break;
+			case EPatoNeed::Hunger:
+				SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F35E")), RandomTimer);
+				break;
 
-		case EPatoNeed::Energy:
+			case EPatoNeed::Social:
+				SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F425")), RandomTimer);
+				break;
 
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F6CF\uFE0E")), 1000.0f);
-
-			break;
-
-		case EPatoNeed::Hunger:
-
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F35E")), 1000.0f);
-
-			break;
-
-		case EPatoNeed::Social:
-
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F425")), 1000.0f);
-
-			break;
+			default:
+				break;
 		}
 
 		return;
@@ -305,27 +302,22 @@ void UPatoNeeds::RandomPatocon(EPatoNeed ActivatedNeed)
 	switch (ActiveNeed)
 	{
 		case EPatoNeed::Boredom:
-
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001FAE5")), RandomTimer);
-
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F4FA")), RandomTimer);
 			break;
 
 		case EPatoNeed::Energy:
-
-			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F634")), RandomTimer);
-
+			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F6CF")), RandomTimer);
 			break;
 
 		case EPatoNeed::Hunger:
-
 			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F35E")), RandomTimer);
-
 			break;
 
 		case EPatoNeed::Social:
-
 			SpawnPatocon(FText::FromString(UTF8_TO_TCHAR(u8"\U0001F425")), RandomTimer);
+			break;
 
+		default:
 			break;
 	}
 }
