@@ -61,8 +61,7 @@ protected:
 	float RandomSeed;
 
 	UPROPERTY()
-	FVector BaseLocation;
-
+	FVector BaseLocation = FVector(7.0f, -90.0f, 220.0f);
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
