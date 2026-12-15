@@ -172,9 +172,14 @@ void ABlock::Tick(float DeltaTime)
 	if (!IsValid(Pato))
 		return;
 
+	if (Pato->GetPatoState() != EPatoState::IDLE)
+		return;
+
+	if (Pato->GetIsClicked())
+		return;
+
 	if (BlockStatusActive)
 	{
-
 		if (ElapsedTime > 100.0f)
 			ElapsedTime = 0.0f;
 
@@ -224,9 +229,6 @@ void ABlock::Tick(float DeltaTime)
 		return;
 	}
 
-	if (Pato->GetPatoState() != EPatoState::IDLE)
-		return;
-
 	if (BlockStatusActive || SelfMinigameViewActive)
 		return;
 
@@ -234,6 +236,8 @@ void ABlock::Tick(float DeltaTime)
 	{
 		CurrentBlockStatus = EBlockStatus::Minigame;
 		UpdateBlockStatusMesh(CurrentBlockStatus);
+		APlayerPawn* Pawn = Cast<APlayerPawn>(PC->GetPawn());
+		Pawn->EndBlockSelected();
 		ToggleBlockStatus();
 	}
 	else
@@ -1075,6 +1079,8 @@ void ABlock::DestroyFX(UNiagaraComponent* Effect)
 void ABlock::ResetBlock()
 {
 	Pato = nullptr;
+	TimeTillMinigame = FMath::RandRange(MinigameTimerRange.X, MinigameTimerRange.Y);
+	RentComponent->ResetRent();
 	CurrentBlockStatus = EBlockStatus::Empty;
 	ActiveMinigame = EMinigameType::None;
 	if(BlockStatusActive)

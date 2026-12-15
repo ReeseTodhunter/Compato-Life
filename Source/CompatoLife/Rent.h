@@ -37,6 +37,9 @@ public:
 	UFUNCTION()
 	void SetRent(float RoomScore);
 
+	UFUNCTION()
+	void ResetRent();
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
