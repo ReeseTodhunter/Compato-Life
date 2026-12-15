@@ -2,11 +2,14 @@
 
 
 #include "InventoryPanel.h"
+
 #include "ShopItemWidget.h"
 #include "ItemDefinition.h"
 #include "LevelManager.h"
 #include "Inventory.h"
 #include "InventoryItem.h"
+#include "PlayerPawn.h"
+
 #include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -22,7 +25,7 @@ void UInventoryPanel::NativeConstruct()
 
     //InventoryPanelButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnInventoryButtonClicked);
     //FurnitureTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFurnitureTabButtonClicked);
-    //FoodTabButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnFoodTabButtonClicked);
+    BackButton->OnClicked.AddDynamic(this, &UInventoryPanel::OnBackButtonClicked);
 
 	ToggleInventory(false);
 
@@ -58,9 +61,20 @@ void UInventoryPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         RefreshInventory();
 }
 
-void UInventoryPanel::OnEscapeClicked()
+void UInventoryPanel::OnBackButtonClicked()
 {
+    APlayerPawn* PP = Cast<APlayerPawn>(GetOwningPlayerPawn());
+
+    BackButton->SetVisibility(ESlateVisibility::Collapsed);
+
     ToggleInventory(!IsInventoryOpen);
+
+    if (!IsValid(PP) || !PP->GetIsBlockSelected())
+        return;
+
+    PP->SetPlayerState(EPlayerState::UNLOCKED);
+    PP->ToggleSelectedBlock(FVector::ZeroVector, false);
+    PP->SetBaseRentWidgetVisibility(false);
 }
 
 void UInventoryPanel::OnInventoryButtonClicked()
@@ -70,6 +84,8 @@ void UInventoryPanel::OnInventoryButtonClicked()
 
 void UInventoryPanel::OnFurnitureTabButtonClicked()
 {
+    BackButton->SetVisibility(ESlateVisibility::Visible);
+
     ToggleInventory(true);
     IsFurnitureTabOpen = true;
 
@@ -104,6 +120,8 @@ void UInventoryPanel::OnFoodTabButtonClicked()
 {
     ToggleInventory(true);
     IsFurnitureTabOpen = false;
+
+    BackButton->SetVisibility(ESlateVisibility::Collapsed);
 
     WrapBox1->SetVisibility(ESlateVisibility::Visible);
     WrapBox1->SetBrushColor(FLinearColor(FColor::FromHex(TEXT("F89C74")))); // Orange

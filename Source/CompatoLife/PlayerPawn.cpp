@@ -294,7 +294,6 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
-
 	if (!IsValid(PressedActor))
 	{
 		PressedActor = nullptr;
@@ -327,6 +326,14 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
+	if (HitBlock != SelectedBlock && IsBlockSelected)
+	{
+		PressedActor = nullptr;
+		SelectedBlockOnPress = nullptr;
+
+		return;
+	}
+
 	if (!IsBlockSelected)
 	{
 		if(HitBlock->GetBlockStatusActive())
@@ -340,20 +347,12 @@ void APlayerPawn::OnLeftClickCompleted()
 		return;
 	}
 
-	if (HitBlock != SelectedBlock)
-	{
-		PressedActor = nullptr;
-		SelectedBlockOnPress = nullptr;
-
-		return;
-	}
-
 	if (IsValid(HitPato))
 		HitPato->SelectPato();
 	else if (HitBlock->GetBlockStatusActive())
 		HitBlock->OnLeftClick();
-	else
-		ToggleSelectedBlock(HitBlock->GetActorLocation(), false, FVector::ZeroVector, HitBlock);
+	//else
+	//	ToggleSelectedBlock(HitBlock->GetActorLocation(), false, FVector::ZeroVector, HitBlock);
 
 	PressedActor = nullptr;
 	SelectedBlockOnPress = nullptr;
@@ -370,6 +369,9 @@ void APlayerPawn::OnLeftClickCanceled()
 
 void APlayerPawn::OnRightClickStarted()
 {
+	if (IsBlockSelected)
+		return;
+
 	if(!MG->GetIsMinigameZoomedIn())
 		IsDragging = true;
 }
@@ -381,6 +383,9 @@ void APlayerPawn::OnRightClickCompleted()
 
 void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 {
+	if (IsBlockSelected)
+		return;
+
 	if (PlayerPawnState == EPlayerState::LOCKED || IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
@@ -390,7 +395,7 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 	FVector NewLocation = CurrentLocation;
 
 	NewLocation.Y += Input * 100.0f;
-	NewLocation.Y = FMath::Clamp(NewLocation.Y, -1700.0f, -115.0f);
+	NewLocation.Y = FMath::Clamp(NewLocation.Y, -1700.0f, -300.0f);
 
 	SetActorLocation(NewLocation);
 
@@ -412,6 +417,9 @@ void APlayerPawn::OnScrollWheelTriggered(const FInputActionValue& Value)
 
 void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 {
+	if (IsBlockSelected)
+		return;
+
 	if (PlayerPawnState == EPlayerState::LOCKED ||IsBuildMode || MG->GetIsMinigameZoomedIn())
 		return;
 
@@ -434,6 +442,9 @@ void APlayerPawn::OnMovementTriggered(const FInputActionValue& Value)
 
 void APlayerPawn::DragCamera()
 {
+	if (IsBlockSelected)
+		return;
+
 	if (PlayerPawnState == EPlayerState::LOCKED)
 		return;
 
@@ -505,7 +516,7 @@ void APlayerPawn::ToggleSelectedBlock(FVector WorldPos, bool SwitchSeleted, FVec
 
 	if (IsValid(BaseRentWidget) && IsValid(Block))
 	{
-		BaseRentWidget->SetVisibility(ESlateVisibility::Visible);
+		BaseRentWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
 		UpdateBaseRentWidget(Block);
 	}
 
@@ -543,7 +554,7 @@ void APlayerPawn::UpdateBaseRentWidget(ABlock* Block)
 	if (!IsValid(Block->GetPato()))
 		return;
 
-	if (BaseRentWidget->GetVisibility() != ESlateVisibility::Visible)
+	if (!BaseRentWidget->IsVisible())
 		return;
 
 	BaseRentWidget->UpdateText(FText::AsNumber(FMath::RoundToInt(Block->GetRentComponent()->GetCurrentRent(true))));
@@ -553,7 +564,7 @@ void APlayerPawn::SetIsBlockSelected(bool Selected)
 {
 	if (!Selected)
 	{
-			EndBlockSelected();
+		EndBlockSelected();
 	}
 
 	IsBlockSelected = Selected;
@@ -670,7 +681,10 @@ void APlayerPawn::SetIsPatoSelected(bool Selected)
 	IsPatoSelected = Selected;
 
 	if (IsValid(BaseRentWidget))
-		BaseRentWidget->SetVisibility((!Selected && IsBlockSelected && IsValid(SelectedBlock)) ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	{
+		const bool ShowRent = !Selected && IsBlockSelected && IsValid(SelectedBlock);
+		BaseRentWidget->SetVisibility(ShowRent ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+	}
 
 	if (!IsValid(InventoryPanelRef))
 		return;
@@ -681,4 +695,10 @@ void APlayerPawn::SetIsPatoSelected(bool Selected)
 		InventoryPanelRef->OnFurnitureTabButtonClicked();
 	else
 		InventoryPanelRef->ToggleInventory(false);
+}
+
+
+void APlayerPawn::SetBaseRentWidgetVisibility(bool Visible)
+{
+	BaseRentWidget->SetVisibility(Visible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }

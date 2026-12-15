@@ -99,7 +99,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void RestoreGameplayUI();
 
-		UFUNCTION()
+		UFUNCTION(BlueprintCallable)
 		bool GetIsBlockSelected() const { return IsBlockSelected; };
 
 		UFUNCTION()
@@ -111,7 +111,7 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 		UFUNCTION()
 		void EndBlockSelected();
 
-		UFUNCTION()
+		UFUNCTION(BlueprintCallable)
 		ABlock* GetSelectedBlock() const { return SelectedBlock; };
 
 		UFUNCTION()
@@ -119,6 +119,9 @@ class COMPATOLIFE_API APlayerPawn : public APawn
 
 		UFUNCTION()
 		void SetIsPatoSelected(bool Selected);
+
+		UFUNCTION()
+		void SetBaseRentWidgetVisibility(bool Visible);
 
 
 	protected:
